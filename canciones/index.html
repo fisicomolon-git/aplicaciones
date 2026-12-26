@@ -101,6 +101,11 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 .palabra{background:var(--tinta);color:#fff;border-radius:18px;padding:22px 16px 30px;text-align:center}
 .palabra p{font:400 clamp(2.6rem,14vw,4rem)/1.1 var(--titulo);overflow-wrap:anywhere;margin-top:10px}
 .palabra small{font-size:.95rem}
+.titulo p{font-size:clamp(1.9rem,9.5vw,2.8rem);text-wrap:balance;margin:10px 0 8px}
+.titulo strong{font-size:1.25rem}
+.crono{background:var(--papel);color:var(--tinta);border-radius:18px;padding:10px;text-align:center;font:400 3.4rem/1.1 var(--titulo);font-variant-numeric:tabular-nums}
+.crono.poco{background:var(--c);color:#fff}
+.si{background:var(--c);min-height:84px;font-size:1.35rem}
 .huecos{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
 .huecos i{width:64px;height:40px;border-bottom:4px solid var(--tinta)}
 .huecos b{font:400 1.6rem/1.2 var(--titulo);border-bottom:4px solid var(--tinta)}
@@ -158,6 +163,7 @@ td small{display:block;color:var(--suave)}
       <fieldset id="fs-idioma"><legend>Idioma</legend><div class="chips" id="f-idioma"></div></fieldset>
       <fieldset><legend id="ley-n">Canciones en la ronda</legend><div class="chips" id="f-n"></div></fieldset>
       <fieldset id="fs-quien"><legend>¿Quién responde?</legend><div class="chips" id="f-quien"></div></fieldset>
+      <fieldset id="fs-seg"><legend>Tiempo para cada canción</legend><div class="chips" id="f-seg"></div></fieldset>
       <fieldset id="fs-ini"><legend>La canción empieza</legend><div class="chips" id="f-ini"></div></fieldset>
       <p class="nota" id="hay" aria-live="polite"></p>
     </div>
@@ -856,8 +862,10 @@ const PALABRAS = {
 const MODOS = {
   ambos:  {n:"Título y autor",     d:"Adivinad cómo se llama la canción y quién la canta. 1 punto por cada acierto."},
   letra:  {n:"Completa la letra",  d:"Suena un trozo, se corta y hay que cantar las palabras que faltan. 1 punto."},
-  palabra:{n:"Palabra al azar",    d:"Sale una palabra y hay que cantar una canción que la lleve. 1 punto."}
+  palabra:{n:"Palabra al azar",    d:"Sale una palabra y hay que cantar una canción que la lleve. 1 punto."},
+  tarareo:{n:"Tarareo",            d:"Uno ve el título y el autor, y lo tararea o lo hace con mímica para su equipo. 1 punto."}
 };
+const MUDOS = ["palabra","tarareo"];   // modos sin vídeo
 if (!Object.keys(LETRAS).length) delete MODOS.letra;
 const DEC = {1960:"Años 60",1970:"Años 70",1980:"Años 80",1990:"Años 90",2000:"Años 2000",2010:"Años 2010",2020:"2020 hasta ahora"};
 const SELLOS = ["#D3241F","#1F4FD8","#0B7A5B","#A3267F","#B24A00"];
@@ -873,7 +881,7 @@ let R = null;                       // ronda en curso (también en P.ronda)
 let S = null;                       // canción en curso (no se guarda)
 let oidas = leeLS("oidas") || [];   // para no repetir canciones entre partidas
 const rotas = new Set();            // vídeos que han fallado hoy
-const cfg = Object.assign({modo:"ambos",decada:"",genero:"",idioma:"",n:10,quien:"pulsador",ini:"0"}, leeLS("cfg"));
+const cfg = Object.assign({modo:"ambos",decada:"",genero:"",idioma:"",n:10,quien:"pulsador",ini:"0",seg:"60"}, leeLS("cfg"));
 if (!MODOS[cfg.modo]) cfg.modo = "ambos";
 
 /* ---------- pantallas y marcador ---------- */
@@ -918,6 +926,7 @@ const filtra = c => (!cfg.decada || c.decada === +cfg.decada) && (!cfg.genero ||
 const libres = () => cfg.modo === "palabra"
   ? Object.keys(PALABRAS).filter(l => !cfg.idioma || l === cfg.idioma).flatMap(l => PALABRAS[l].map(w => ({id:l+":"+w}))).filter(c => !P.usadas.includes(c.id))
   : CANCIONES.filter(c => (cfg.modo === "letra" ? LETRAS[c.id] && !rotas.has(c.id) : filtra(c)) && !P.usadas.includes(c.id));
+const pedidas = () => cfg.modo === "tarareo" ? cfg.n*2 : cfg.n;
 const nombreCat = () => cfg.modo === "letra" ? "En español, desde 2000" : cfg.modo === "palabra" ? "Palabras"+(cfg.idioma ? " en "+cfg.idioma.toLowerCase() : "") : [cfg.decada && DEC[cfg.decada], cfg.genero, cfg.idioma && "en "+cfg.idioma.toLowerCase()].filter(Boolean).join(", ") || "De todo";
 
 function chips(id, clave, lista) {
@@ -932,12 +941,13 @@ function chips(id, clave, lista) {
 function cuenta() {
   const n = libres().length;
   const pal = cfg.modo === "palabra", cosa = pal ? "palabra" : "canción", cosas = pal ? "palabras" : "canciones";
-  $("fs-decada").hidden = $("fs-genero").hidden = cfg.modo !== "ambos";
+  $("fs-decada").hidden = $("fs-genero").hidden = cfg.modo !== "ambos" && cfg.modo !== "tarareo";
+  $("fs-quien").hidden = $("fs-seg").hidden = false; $(cfg.modo === "tarareo" ? "fs-quien" : "fs-seg").hidden = true;
   $("fs-idioma").hidden = cfg.modo === "letra";
   $("fs-ini").hidden = cfg.modo !== "ambos";
-  $("ley-n").textContent = pal ? "Palabras en la ronda" : "Canciones en la ronda";
+  $("ley-n").textContent = pal ? "Palabras en la ronda" : cfg.modo === "tarareo" ? "Canciones para cada equipo" : "Canciones en la ronda";
   $("hay").textContent = n === 0 ? cfg.modo === "letra" ? "Ya habéis jugado todas las canciones de este modo en esta partida. Elegid otro." : `No quedan ${cosas} con esa combinación. Cambia ${pal ? "el idioma" : "la década, el género o el idioma"}.`
-    : n < cfg.n ? `${cfg.modo === "letra" ? "En este modo" : "Con esa combinación"} ${n === 1 ? "solo queda 1 "+cosa : "quedan "+n+" "+cosas}: la ronda será más corta.`
+    : n < pedidas() ? `${cfg.modo === "letra" ? "En este modo" : "Con esa combinación"} ${n === 1 ? "solo queda 1 "+cosa : "quedan "+n+" "+cosas}: la ronda será más corta.`
     : `Hay ${n} ${cosas}${cfg.modo === "letra" ? " en español, del 2000 en adelante," : ""} para elegir al azar.`;
   $("b-ronda").disabled = !n;
 }
@@ -950,6 +960,7 @@ function elegir() {
   chips("f-idioma","idioma",[["","Todos"],["Español","Español"],["Inglés","Inglés"]]);
   chips("f-n","n",[[5,"5"],[10,"10"],[15,"15"]]);
   chips("f-quien","quien",[["pulsador","El primero que pulse"],["turnos","Por turnos, con rebote"]]);
+  chips("f-seg","seg",[["30","30 s"],["60","1 minuto"],["90","1 min y medio"]]);
   chips("f-ini","ini",[["0","Desde el principio"],["60","En el minuto 1"]]);
   $("b-fin1").hidden = !P.rondas.length;
   cuenta(); ver("elegir");
@@ -957,7 +968,8 @@ function elegir() {
 $("b-ronda").onclick = () => {
   const l = baraja(libres());
   const cola = [...l.filter(c => !oidas.includes(c.id)), ...l.filter(c => oidas.includes(c.id)).sort((a,b) => oidas.indexOf(a.id)-oidas.indexOf(b.id))].map(c => c.id);
-  R = P.ronda = {modo:cfg.modo, cat:nombreCat(), decada:cfg.modo === "ambos" ? +cfg.decada||0 : 0, quien:cfg.quien, ini:cfg.modo==="ambos" ? +cfg.ini : 0, n:Math.min(cfg.n,cola.length), i:0, cola, pts:[0,0]};
+  R = P.ronda = {modo:cfg.modo, cat:nombreCat(), decada:cfg.modo === "ambos" || cfg.modo === "tarareo" ? +cfg.decada||0 : 0, quien:cfg.modo === "tarareo" ? "turnos" : cfg.quien, seg:+cfg.seg, ini:cfg.modo==="ambos" ? +cfg.ini : 0, n:Math.min(pedidas(),cola.length), i:0, cola, pts:[0,0]};
+  if (R.modo === "tarareo" && R.n > 1) R.n -= R.n % 2;   // las mismas para cada equipo
   ver("juego"); cancion();
 };
 
@@ -1048,11 +1060,11 @@ function actual() {
   if (R.modo === "palabra") { const [idioma,palabra] = id.split(":"); return {id, idioma, palabra}; }
   return CANCIONES.find(c => c.id === id);
 }
-const quienSale = i => { const j = P.eq[i].jug; return j.length ? j[P.sale % j.length] : ""; };
+const quienSale = i => { const j = P.eq[i].jug; return j.length ? j[(R.quien === "turnos" ? Math.floor(P.sale/2) : P.sale) % j.length] : ""; };
 function cancion() {
   const c = actual();
   if (!c) return finRonda();
-  const l = R.modo === "letra" && LETRAS[c.id], pal = R.modo === "palabra";
+  const l = R.modo === "letra" && LETRAS[c.id], pal = MUDOS.includes(R.modo);
   S = {c, fase:"suena", sono:false, eq:-1, fuera:[], items:null, vid:l && l[3] || c.id, ini:l ? l[0] : R.ini, fin:l ? l[1] : 0, falta:l ? l[2].split(" ") : null};
   $("escena").hidden = pal;
   if (R.quien === "turnos") S.turno = P.sale % 2;
@@ -1068,7 +1080,7 @@ function cancion() {
 function mandos() {
   const m = $("mandos"); m.hidden = S.fase === "revelada" || S.fase === "responde";
   if (m.hidden) return;
-  if (R.modo === "palabra") { m.innerHTML = `<button data-x="otra">Otra palabra</button>`; return; }
+  if (MUDOS.includes(R.modo)) { m.innerHTML = `<button data-x="otra">${R.modo === "palabra" ? "Otra palabra" : "No la conoce: otra canción"}</button>`; m.hidden = R.modo === "tarareo" && !S.fin; return; }
   const son = ytListo && yt.getPlayerState && yt.getPlayerState() === 1;
   m.innerHTML = `<button data-x="rep">Repetir</button>` +
     (S.fase === "alto" ? "" : `<button data-x="pau">${S.sono && !son ? "Reanudar" : "Pausa"}</button>`) +
@@ -1087,7 +1099,47 @@ const conJug = i => { const j = quienSale(i); return j ? `<small>${R.modo === "a
 const huecos = dicho => `<p class="huecos">${S.falta.map(w => dicho ? `<b>${esc(w)}</b>` : `<i></i>`).join(" ")}</p>`;
 const tarjeta = () => `<div class="palabra"><small>${R.i+1} de ${R.n}, en ${S.c.idioma.toLowerCase()}</small><p>${esc(S.c.palabra)}</p></div>`;
 
+/* Tarareo: primero se pasa el móvil a quien tararea, y al destapar la canción arranca el cronómetro */
+function zonaTarareo() {
+  const z = $("zona"), c = S.c, i = S.turno, j = quienSale(i), e = P.eq[i].nombre;
+  $("b-cortar").hidden = S.fase === "revelada";
+  const ficha = `<div class="palabra titulo"><small>${R.i+1} de ${R.n}</small><p>${esc(c.titulo)}</p><strong>${esc(c.artista)}</strong></div>`;
+  if (S.fase === "revelada") {
+    z.innerHTML = ficha + `<div class="turno ${"ab"[i]}">${S.items[0].p[i] ? "Punto para "+esc(e) : esc(e)+" se queda sin punto"}</div>
+      <button class="pri" data-x="sig">${R.i+1 >= R.n ? "Acabar la ronda" : "Siguiente canción"}</button>
+      <button class="txt" data-k="0" data-e="${i}">Corregir: ${S.items[0].p[i] ? "no lo han conseguido" : "sí lo han conseguido"}</button>`;
+  } else if (!S.fin) {
+    z.innerHTML = `<div class="turno ${"ab"[i]}">Turno de ${esc(e)}<small>Canción ${R.i+1} de ${R.n}</small></div>
+      <div class="panel"><h3>${j ? "Pasad el móvil a "+esc(j) : "Pasad el móvil a quien vaya a tararear"}</h3><p class="nota">Que nadie más de ${esc(e)} mire la pantalla. Se puede tararear o hacer mímica, pero no decir palabras.</p></div>
+      <button class="pri" data-x="destapa">Ver la canción y empezar</button>`;
+  } else {
+    z.innerHTML = `<div class="crono ${"ab"[i]}" id="crono" role="timer"></div>${ficha}
+      <button class="pri si ${"ab"[i]}" data-x="si">¡Conseguido!</button>
+      <button class="sec" data-x="no">No lo han conseguido</button>`;
+    crono();
+  }
+}
+function crono() {
+  const el = $("crono"); if (!el || !S || !S.fin) return;
+  const q = Math.max(0, Math.ceil((S.fin - Date.now())/1000));
+  el.textContent = q ? Math.floor(q/60)+":"+String(q%60).padStart(2,"0") : "¡Tiempo!";
+  el.classList.toggle("poco", q <= 10);
+  if (!q && !S.pitado) { S.pitado = true; pita(); if (navigator.vibrate) navigator.vibrate([200,100,200]); }
+}
+setInterval(() => { if (S && R && R.modo === "tarareo" && S.fase === "suena") crono(); }, 200);
+let audio = null, despierta = null;
+function pita() {
+  if (!audio) return;
+  try { [0,.3,.6].forEach(t => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = .25; o.connect(g); g.connect(audio.destination); o.start(audio.currentTime+t); o.stop(audio.currentTime+t+.18); }); } catch(e){}
+}
+function destapa() {                // el sonido y la pantalla encendida necesitan un toque previo
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e){}
+  if (navigator.wakeLock && !(despierta && !despierta.released)) navigator.wakeLock.request("screen").then(w => { despierta = w; }).catch(() => {});
+  S.fin = Date.now() + R.seg*1000; mandos(); zona(); scrollTo(0,0);
+}
+
 function zona() {
+  if (R.modo === "tarareo") return zonaTarareo();
   const z = $("zona"), c = S.c, pal = R.modo === "palabra", letra = R.modo === "letra";
   $("b-cortar").hidden = false;
   if (S.fase === "revelada") {
@@ -1114,11 +1166,11 @@ function zona() {
 }
 function revela(gana) {             // gana: equipo que se lleva los puntos, o -1
   const c = S.c;
-  S.items = {ambos:["¿Quién ha acertado el título?","¿Quién ha acertado el autor?"], letra:["¿Quién ha completado la letra?"], palabra:["¿Quién se lleva el punto?"]}[R.modo]
+  S.items = {ambos:["¿Quién ha acertado el título?","¿Quién ha acertado el autor?"], letra:["¿Quién ha completado la letra?"], palabra:["¿Quién se lleva el punto?"], tarareo:[""]}[R.modo]
     .map(n => ({n, p:[0,1].map(i => i === gana ? 1 : 0)}));
   S.fase = "revelada";
   gastada();
-  clearTimeout(vigia); $("error").hidden = true; $("tapa").hidden = true; if (R.modo !== "palabra") play();
+  clearTimeout(vigia); $("error").hidden = true; $("tapa").hidden = true; if (!MUDOS.includes(R.modo)) play();
   mandos(); zona(); $("b-cortar").hidden = true; suma(); scrollTo(0,0);
 }
 function gastada() {
@@ -1142,6 +1194,9 @@ $("zona").onclick = e => {
   }
   else if (d.x === "ver") revela(S.eq >= 0 ? S.eq : S.turno != null ? S.turno : -1);
   else if (d.x === "reb") rebote();
+  else if (d.x === "destapa") destapa();
+  else if (d.x === "si") revela(S.turno);
+  else if (d.x === "no") revela(-1);
   else if (d.x === "sig") siguiente();
 };
 function rebote() {
