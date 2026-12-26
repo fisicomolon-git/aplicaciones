@@ -66,7 +66,7 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{background:var(--hueco);min-height:44px;padding:8px 14px;font-weight:500}
 .chips button[aria-pressed=true]{background:var(--tinta);color:#fff}
-.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modos{display:grid;gap:8px}
 .modos button{background:var(--hueco);text-align:left;padding:12px;font-weight:400;font-size:.88rem;line-height:1.3;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .modos strong{font-size:1.02rem}
 .modos button[aria-pressed=true]{background:var(--tinta);color:#fff}
@@ -98,20 +98,18 @@ legend{font-weight:700;padding:0;margin-bottom:8px}
 .pulsa:disabled{opacity:.3}
 .turno{background:var(--c);color:#fff;border-radius:18px;padding:16px;font-size:1.15rem;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .turno small{display:block;font-weight:400;font-size:.95rem}
-.ops{display:flex;flex-direction:column;gap:8px}
-.ops button{background:var(--papel);text-align:left;font-weight:500;min-height:54px}
-.ops button:disabled{opacity:1;color:var(--suave)}
-.ops button.mal{text-decoration:line-through;opacity:.5}
+.palabra{background:var(--tinta);color:#fff;border-radius:18px;padding:22px 16px 30px;text-align:center}
+.palabra p{font:400 clamp(2.6rem,14vw,4rem)/1.1 var(--titulo);overflow-wrap:anywhere;margin-top:10px}
+.palabra small{font-size:.95rem}
+.huecos{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.huecos i{width:64px;height:40px;border-bottom:4px solid var(--tinta)}
+.huecos b{font:400 1.6rem/1.2 var(--titulo);border-bottom:4px solid var(--tinta)}
 
 .sol{gap:4px}.sol .t{font:400 1.75rem/1.12 var(--titulo);text-wrap:balance;overflow-wrap:anywhere}
 .reparto{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .reparto p{grid-column:1/-1;font-weight:700}
 .reparto button{background:var(--cs);border:2px solid var(--c);color:var(--c);overflow-wrap:anywhere;line-height:1.2}
 .reparto button[aria-pressed=true]{background:var(--c);color:#fff}
-.anio{color:var(--c)}.anio output{font:400 2rem/1 var(--titulo);font-variant-numeric:tabular-nums}
-.anio div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
-.anio .pasos{gap:8px}.anio .pasos button{background:var(--cs);width:48px;padding:0;font-size:1.4rem;flex:none}
-input[type=range]{flex:1;min-width:0;accent-color:var(--c);height:44px;margin:0}
 
 .tabla{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -132,7 +130,7 @@ td small{display:block;color:var(--suave)}
 <main>
   <section id="p-inicio">
     <div class="cab"><h1>¿Qué canción es?</h1><div class="mini"><div class="disco"></div></div></div>
-    <p>Dos equipos, un móvil con buen volumen y 615 canciones de los 60 a hoy.</p>
+    <p>Dos equipos, un móvil con buen volumen y 615 canciones de los 60 a hoy. También hay que cantar.</p>
     <div id="seguir" class="panel" hidden>
       <h3>Tenéis una partida a medias</h3><p id="seguir-txt" class="nota"></p>
       <button class="pri" id="b-seguir">Seguir la partida</button>
@@ -155,10 +153,10 @@ td small{display:block;color:var(--suave)}
     <h2 id="tit-ronda"></h2>
     <div class="panel">
       <fieldset><legend>¿Cómo se juega?</legend><div class="modos" id="f-modo"></div></fieldset>
-      <fieldset><legend>Década</legend><div class="chips" id="f-decada"></div></fieldset>
-      <fieldset><legend>Género</legend><div class="chips" id="f-genero"></div></fieldset>
-      <fieldset><legend>Idioma</legend><div class="chips" id="f-idioma"></div></fieldset>
-      <fieldset><legend>Canciones en la ronda</legend><div class="chips" id="f-n"></div></fieldset>
+      <fieldset id="fs-decada"><legend>Década</legend><div class="chips" id="f-decada"></div></fieldset>
+      <fieldset id="fs-genero"><legend>Género</legend><div class="chips" id="f-genero"></div></fieldset>
+      <fieldset id="fs-idioma"><legend>Idioma</legend><div class="chips" id="f-idioma"></div></fieldset>
+      <fieldset><legend id="ley-n">Canciones en la ronda</legend><div class="chips" id="f-n"></div></fieldset>
       <fieldset id="fs-quien"><legend>¿Quién responde?</legend><div class="chips" id="f-quien"></div></fieldset>
       <fieldset id="fs-ini"><legend>La canción empieza</legend><div class="chips" id="f-ini"></div></fieldset>
       <p class="nota" id="hay" aria-live="polite"></p>
@@ -814,18 +812,25 @@ const CANCIONES = [
 ["FkOpwodhROI","Lose Control","Teddy Swims",2023,"Soul y R&B","Inglés"]
 ].map(([id,titulo,artista,anio,genero,idioma]) => ({id,titulo,artista,anio,genero,idioma,decada:Math.min(2020,Math.floor(anio/10)*10)}));
 
-const MODOS = {
-  titulo:   {n:"Título",           d:"Adivinad cómo se llama. 1 punto."},
-  artista:  {n:"Artista",          d:"Adivinad quién la canta. 1 punto."},
-  ambos:    {n:"Título y artista", d:"1 punto por cada acierto."},
-  relampago:{n:"Relámpago",        d:"Suenan 5 segundos. Cuanto antes, más puntos."},
-  opciones: {n:"4 opciones",       d:"Elegid el título entre cuatro. 1 punto."},
-  anio:     {n:"¿De qué año?",     d:"1 punto al que más se acerque, 3 si lo clava."}
+/* Para «Completa la letra»: id de YouTube: [segundo en que empieza, segundo en que se corta, palabras que faltan].
+   Solo salen en ese modo las canciones que están aquí. Con un cuarto dato se usa otro vídeo, normalmente el audio oficial. */
+const LETRAS = {
+
 };
-const NIVELES = [{s:5,p:3},{s:10,p:2},{s:20,p:1}];
+
+/* Palabras para «Palabra al azar». Puedes añadir o quitar las que quieras. */
+const PALABRAS = {
+  "Español": "amor corazón noche luna sol mar cielo vida beso besos ojos boca piel manos alma sueño sueños tiempo mundo fuego agua lluvia viento calle casa puerta camino playa arena verano invierno primavera flor rosa rosas estrella estrellas día mañana tarde lunes domingo septiembre abril madre padre niña niño amigo amigos amiga hombre mujer reina rey ángel diablo Dios adiós hola perdón gracias mentira verdad miedo dolor lágrimas llorar reír bailar cantar volar correr soñar olvidar recordar esperar volver morir vivir querer locura loco loca solo sola juntos nada todo siempre nunca hoy ayer guitarra canción música baile fiesta copa vino cerveza café azúcar sal chocolate dinero coche moto tren avión barco carretera ciudad pueblo Madrid Barcelona España México negro blanco rojo azul verde color pelo cintura cuerpo caderas sangre herida veneno guerra paz libertad bandera fútbol teléfono carta foto espejo cama ventana jardín árbol río montaña caballo gato perro toro paloma mariposa pájaro lobo sirena mil dos tres cien primera última vez culpa suerte destino silencio voz palabras nombre secreto celos traición novia novio boda vecina abuela camisa zapatos falda vestido pantalón bolsillo".split(" "),
+  "Inglés": "love heart baby night day tonight tomorrow yesterday sun moon star sky rain fire water ocean river road street home house door window world life time dream dreams eyes lips hands body soul mind kiss dance sing song music party money car train summer winter Sunday Monday Friday morning girl boy man woman mother friend angel devil heaven hell God king queen crazy beautiful happy sad lonely alone forever never always together goodbye hello sorry please believe feel fly run walk fall stay leave remember forget wait hold touch burning broken cry tears smile lie truth fight free freedom power gold diamond blue red black white yellow green sweet sugar honey wine whiskey radio telephone picture light dark shadow wind storm thunder snow ice rock roll hey yeah one two three hundred thousand million young wild bad good better easy hard wrong right high low perfect America California London Paris bird dog wolf tiger butterfly flower flowers rose tree island beach mountain city bridge stairway hotel bed shoes dress hair umbrella pretty".split(" ")
+};
+
+const MODOS = {
+  ambos:  {n:"Título y autor",     d:"Adivinad cómo se llama la canción y quién la canta. 1 punto por cada acierto."},
+  letra:  {n:"Completa la letra",  d:"Suena un trozo, se corta y hay que cantar las palabras que faltan. 1 punto."},
+  palabra:{n:"Palabra al azar",    d:"Sale una palabra y hay que cantar una canción que la lleve. 1 punto."}
+};
+if (!Object.keys(LETRAS).length) delete MODOS.letra;
 const DEC = {1960:"Años 60",1970:"Años 70",1980:"Años 80",1990:"Años 90",2000:"Años 2000",2010:"Años 2010",2020:"2020 hasta ahora"};
-const ANIO_MAX = Math.max(...CANCIONES.map(c => c.anio));
-const tramo = d => d ? [d, Math.min(d+9, ANIO_MAX)] : [1960, ANIO_MAX];
 const SELLOS = ["#D3241F","#1F4FD8","#0B7A5B","#A3267F","#B24A00"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
@@ -839,7 +844,8 @@ let R = null;                       // ronda en curso (también en P.ronda)
 let S = null;                       // canción en curso (no se guarda)
 let oidas = leeLS("oidas") || [];   // para no repetir canciones entre partidas
 const rotas = new Set();            // vídeos que han fallado hoy
-const cfg = Object.assign({modo:"titulo",decada:"",genero:"",idioma:"",n:10,quien:"pulsador",ini:"0"}, leeLS("cfg"));
+const cfg = Object.assign({modo:"ambos",decada:"",genero:"",idioma:"",n:10,quien:"pulsador",ini:"0"}, leeLS("cfg"));
+if (!MODOS[cfg.modo]) cfg.modo = "ambos";
 
 /* ---------- pantallas y marcador ---------- */
 function ver(p) {
@@ -875,13 +881,15 @@ $("b-empezar").onclick = () => nueva(["a","b"].map((x,i) => ({
 })));
 $("b-seguir").onclick = () => {
   P = leeLS("partida"); R = P.ronda;
-  if (R && R.i >= R.n) finRonda(); else if (R) { ver("juego"); cancion(); } else elegir();
+  if (R && (R.i >= R.n || !MODOS[R.modo])) finRonda(); else if (R) { ver("juego"); cancion(); } else elegir();
 };
 
 /* ---------- elegir ronda ---------- */
 const filtra = c => (!cfg.decada || c.decada === +cfg.decada) && (!cfg.genero || c.genero === cfg.genero) && (!cfg.idioma || c.idioma === cfg.idioma) && !rotas.has(c.id);
-const libres = () => CANCIONES.filter(c => filtra(c) && !P.usadas.includes(c.id));
-const nombreCat = () => [cfg.decada && DEC[cfg.decada], cfg.genero, cfg.idioma && "en "+cfg.idioma.toLowerCase()].filter(Boolean).join(", ") || "De todo";
+const libres = () => cfg.modo === "palabra"
+  ? Object.keys(PALABRAS).filter(l => !cfg.idioma || l === cfg.idioma).flatMap(l => PALABRAS[l].map(w => ({id:l+":"+w}))).filter(c => !P.usadas.includes(c.id))
+  : CANCIONES.filter(c => (cfg.modo === "letra" ? LETRAS[c.id] && !rotas.has(c.id) : filtra(c)) && !P.usadas.includes(c.id));
+const nombreCat = () => cfg.modo === "letra" ? "En español, desde 2000" : cfg.modo === "palabra" ? "Palabras"+(cfg.idioma ? " en "+cfg.idioma.toLowerCase() : "") : [cfg.decada && DEC[cfg.decada], cfg.genero, cfg.idioma && "en "+cfg.idioma.toLowerCase()].filter(Boolean).join(", ") || "De todo";
 
 function chips(id, clave, lista) {
   $(id).innerHTML = lista.map(([v,t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(cfg[clave]) === String(v)}">${t}</button>`).join("");
@@ -894,11 +902,14 @@ function chips(id, clave, lista) {
 }
 function cuenta() {
   const n = libres().length;
-  $("fs-quien").hidden = cfg.modo === "anio";
-  $("fs-ini").hidden = cfg.modo === "relampago";
-  $("hay").textContent = n === 0 ? "No quedan canciones con esa combinación. Cambia la década, el género o el idioma."
-    : n < cfg.n ? `Con esa combinación ${n === 1 ? "solo queda 1 canción" : "quedan "+n+" canciones"}: la ronda será más corta.`
-    : `Hay ${n} canciones para elegir al azar.`;
+  const pal = cfg.modo === "palabra", cosa = pal ? "palabra" : "canción", cosas = pal ? "palabras" : "canciones";
+  $("fs-decada").hidden = $("fs-genero").hidden = cfg.modo !== "ambos";
+  $("fs-idioma").hidden = cfg.modo === "letra";
+  $("fs-ini").hidden = cfg.modo !== "ambos";
+  $("ley-n").textContent = pal ? "Palabras en la ronda" : "Canciones en la ronda";
+  $("hay").textContent = n === 0 ? cfg.modo === "letra" ? "Ya habéis jugado todas las canciones de este modo en esta partida. Elegid otro." : `No quedan ${cosas} con esa combinación. Cambia ${pal ? "el idioma" : "la década, el género o el idioma"}.`
+    : n < cfg.n ? `${cfg.modo === "letra" ? "En este modo" : "Con esa combinación"} ${n === 1 ? "solo queda 1 "+cosa : "quedan "+n+" "+cosas}: la ronda será más corta.`
+    : `Hay ${n} ${cosas}${cfg.modo === "letra" ? " en español, del 2000 en adelante," : ""} para elegir al azar.`;
   $("b-ronda").disabled = !n;
 }
 function elegir() {
@@ -917,7 +928,7 @@ function elegir() {
 $("b-ronda").onclick = () => {
   const l = baraja(libres());
   const cola = [...l.filter(c => !oidas.includes(c.id)), ...l.filter(c => oidas.includes(c.id)).sort((a,b) => oidas.indexOf(a.id)-oidas.indexOf(b.id))].map(c => c.id);
-  R = P.ronda = {modo:cfg.modo, cat:nombreCat(), decada:+cfg.decada||0, quien:cfg.quien, ini:cfg.modo==="relampago" ? 60 : +cfg.ini, n:Math.min(cfg.n,cola.length), i:0, cola, pts:[0,0]};
+  R = P.ronda = {modo:cfg.modo, cat:nombreCat(), decada:cfg.modo === "ambos" ? +cfg.decada||0 : 0, quien:cfg.quien, ini:cfg.modo==="ambos" ? +cfg.ini : 0, n:Math.min(cfg.n,cola.length), i:0, cola, pts:[0,0]};
   ver("juego"); cancion();
 };
 
@@ -989,103 +1000,101 @@ function cambia(rota) {             // sustituye la canción sin gastar turno
   if (R.i >= R.n) return finRonda();
   guarda(); cancion();
 }
-setInterval(() => {                 // corte del modo relámpago
-  if (!S || S.fase !== "suena" || R.modo !== "relampago" || !S.sono || !ytListo) return;
-  const lim = NIVELES[S.nivel].s, t = yt.getCurrentTime() - R.ini;
-  if (t >= lim) { S.fase = "alto"; pausa(); aviso("Se acabó el trozo"); zona(); mandos(); }
-  else if (yt.getPlayerState() === 1) aviso(Math.max(1,Math.ceil(lim - t)) + " s");
-}, 120);
+let reloj = {t:0, p:0};
+function ahora() {                  // YouTube solo informa del tiempo cada cierto rato: se completa con el reloj propio
+  const t = yt.getCurrentTime() || 0;
+  if (t !== reloj.t) reloj = {t, p:performance.now()};
+  return t + Math.min((performance.now()-reloj.p)/1000, 1);
+}
+setInterval(() => {                 // corte de «Completa la letra»
+  if (!S || S.fase !== "suena" || !S.fin || !S.sono || !ytListo || yt.getPlayerState() !== 1) return;
+  const t = ahora();
+  if (t >= S.fin && t < S.fin + 5) { S.fase = "alto"; pausa(); aviso(""); zona(); mandos(); }
+}, 50);
 
 /* ---------- una canción ---------- */
 const aviso = t => { $("aviso").textContent = t; $("aviso").hidden = !t; };
-const actual = () => CANCIONES.find(c => c.id === R.cola[R.i]);
+function actual() {
+  const id = R.cola[R.i]; if (!id) return null;
+  if (R.modo === "palabra") { const [idioma,palabra] = id.split(":"); return {id, idioma, palabra}; }
+  return CANCIONES.find(c => c.id === id);
+}
 const quienSale = i => { const j = P.eq[i].jug; return j.length ? j[P.sale % j.length] : ""; };
 function cancion() {
   const c = actual();
   if (!c) return finRonda();
-  S = {c, fase:"suena", sono:false, eq:-1, fuera:[], nivel:0, items:null, ops:null, anios:null};
-  if (R.modo === "opciones") {
-    const f = CANCIONES.filter(x => x.titulo !== c.titulo);
-    const afin = x => (x.idioma === c.idioma ? 2 : 0) + (x.decada === c.decada ? 2 : 0) + (x.genero === c.genero ? 1 : 0);
-    const otras = [];
-    for (const x of baraja(f).sort((a,b) => afin(b)-afin(a))) { if (!otras.includes(x.titulo)) otras.push(x.titulo); if (otras.length === 3) break; }
-    S.ops = baraja([c.titulo, ...otras]);
-  }
-  if (R.modo === "anio") { const [de,a] = tramo(R.decada), m = Math.round((de+a)/2); S.anios = [m,m]; }
-  if (R.quien === "turnos" && R.modo !== "anio") S.turno = P.sale % 2;
+  const l = R.modo === "letra" && LETRAS[c.id], pal = R.modo === "palabra";
+  S = {c, fase:"suena", sono:false, eq:-1, fuera:[], items:null, vid:l && l[3] || c.id, ini:l ? l[0] : R.ini, fin:l ? l[1] : 0, falta:l ? l[2].split(" ") : null};
+  $("escena").hidden = pal;
+  if (R.quien === "turnos") S.turno = P.sale % 2;
   $("tapa").hidden = false; $("tapa").classList.remove("toca"); $("escena").classList.remove("suena");
   $("disco").style.setProperty("--sello", SELLOS[R.i % SELLOS.length]);
   $("d1").textContent = R.decada ? (R.decada < 2000 ? "Los "+R.decada%100 : R.decada === 2020 ? "2020+" : R.decada) : "Hit";
   $("d2").textContent = `${R.i+1} de ${R.n}`;
   aviso("Cargando la canción"); $("error").hidden = true;
   marcador(); mandos(); zona(); scrollTo(0,0);
-  pausa(); pon(c.id, R.ini); vigila();
+  if (pal) return;
+  pausa(); pon(S.vid, S.ini); vigila();
 }
 function mandos() {
   const m = $("mandos"); m.hidden = S.fase === "revelada" || S.fase === "responde";
   if (m.hidden) return;
+  if (R.modo === "palabra") { m.innerHTML = `<button data-x="otra">Otra palabra</button>`; return; }
   const son = ytListo && yt.getPlayerState && yt.getPlayerState() === 1;
   m.innerHTML = `<button data-x="rep">Repetir</button>` +
-    (R.modo === "relampago" ? "" : `<button data-x="pau">${S.sono && !son ? "Reanudar" : "Pausa"}</button><button data-x="mas">Avanzar 15 s</button>`) +
+    (S.fase === "alto" ? "" : `<button data-x="pau">${S.sono && !son ? "Reanudar" : "Pausa"}</button>`) +
+    (R.modo === "ambos" ? `<button data-x="mas">Avanzar 15 s</button>` : "") +
     `<button data-x="otra">Otra canción</button>`;
 }
 $("mandos").onclick = e => {
   const x = e.target.dataset.x; if (!x || !S) return;
   if (x === "otra") return cambia(false);
-  if (x === "rep") { if (!S.sono) { pon(S.c.id, R.ini); vigila(); return; } if (S.fase === "alto") { S.fase = "suena"; zona(); } return ir(R.ini); }
+  if (x === "rep") { if (!S.sono) { pon(S.vid, S.ini); vigila(); return; } if (S.fase === "alto") { S.fase = "suena"; zona(); } mandos(); return ir(S.ini); }
   if (!S.sono) return;
   if (x === "pau") yt.getPlayerState() === 1 ? pausa() : play();
   if (x === "mas") ir(yt.getCurrentTime() + 15);
 };
-const valor = () => R.modo === "relampago" ? NIVELES[S.nivel].p : 1;
-const conJug = i => { const j = quienSale(i); return j ? `<small>Responde ${esc(j)}</small>` : ""; };
+const conJug = i => { const j = quienSale(i); return j ? `<small>${R.modo === "ambos" ? "Responde" : "Canta"} ${esc(j)}</small>` : ""; };
+const huecos = dicho => `<p class="huecos">${S.falta.map(w => dicho ? `<b>${esc(w)}</b>` : `<i></i>`).join(" ")}</p>`;
+const tarjeta = () => `<div class="palabra"><small>${R.i+1} de ${R.n}, en ${S.c.idioma.toLowerCase()}</small><p>${esc(S.c.palabra)}</p></div>`;
 
 function zona() {
-  const z = $("zona"), c = S.c;
+  const z = $("zona"), c = S.c, pal = R.modo === "palabra", letra = R.modo === "letra";
   $("b-cortar").hidden = false;
   if (S.fase === "revelada") {
-    let extra = "";
-    if (R.modo === "anio") extra = `<p class="nota">${P.eq.map((e,i) => { const d = Math.abs(S.anios[i]-c.anio); return `${esc(e.nombre)} dijo ${S.anios[i]} (${d ? "a "+d+(d===1?" año":" años") : "¡exacto!"})`; }).join(". ")}.</p>`;
-    z.innerHTML = `<div class="panel sol"><p class="t">${esc(c.titulo)}</p><p><strong>${esc(c.artista)}</strong>, ${c.anio}</p>${extra}</div>
-      <div class="panel">${S.items.map((it,k) => `<div class="reparto"><p>${it.n}</p>${P.eq.map((e,i) => `<button class="${"ab"[i]}" data-k="${k}" data-e="${i}" aria-pressed="${it.p[i] > 0}">${esc(e.nombre)}${it.p[i] ? " +"+it.p[i] : ""}</button>`).join("")}</div>`).join("")}
+    z.innerHTML = (pal ? tarjeta() : `<div class="panel sol">${letra ? `<p class="nota">La letra sigue así</p>${huecos(true)}` : ""}<p class="t">${esc(c.titulo)}</p><p><strong>${esc(c.artista)}</strong>, ${c.anio}</p></div>`) +
+      `<div class="panel">${S.items.map((it,k) => `<div class="reparto"><p>${it.n}</p>${P.eq.map((e,i) => `<button class="${"ab"[i]}" data-k="${k}" data-e="${i}" aria-pressed="${it.p[i] > 0}">${esc(e.nombre)}${it.p[i] ? " +"+it.p[i] : ""}</button>`).join("")}</div>`).join("")}
       <p class="nota">Toca un equipo para darle o quitarle los puntos.</p></div>
-      <button class="pri" data-x="sig">${R.i+1 >= R.n ? "Acabar la ronda" : "Siguiente canción"}</button>`;
+      <button class="pri" data-x="sig">${R.i+1 >= R.n ? "Acabar la ronda" : pal ? "Siguiente palabra" : "Siguiente canción"}</button>`;
     return;
   }
-  if (R.modo === "anio") {
-    const [mn,mx] = tramo(R.decada);
-    z.innerHTML = `<div class="panel">${P.eq.map((e,i) => `<div class="anio ${"ab"[i]}" style="display:block"><div><span>${esc(e.nombre)}${quienSale(i) ? ": "+esc(quienSale(i)) : ""}</span><output id="o${i}">${S.anios[i]}</output></div>
-      <div class="pasos"><button data-a="${i}" data-d="-1" aria-label="Un año menos">−</button><input type="range" min="${mn}" max="${mx}" value="${S.anios[i]}" data-a="${i}" aria-label="Año de ${esc(e.nombre)}"><button data-a="${i}" data-d="1" aria-label="Un año más">+</button></div></div>`).join("")}</div>
-      <button class="pri" data-x="anio">Ver el año</button>`;
+  if (letra && S.fase === "suena") {
+    z.innerHTML = `<div class="panel"><h3>Escuchad con atención</h3><p class="nota">Cuando se corte la canción, hay que cantar ${S.falta.length === 1 ? "la palabra que sigue" : "las "+S.falta.length+" palabras que siguen"}.</p></div>`;
     return;
   }
+  z.innerHTML = pal ? tarjeta() : letra ? `<div class="panel"><h3>¿Cómo sigue la letra?</h3>${huecos(false)}</div>` : "";
   if (S.eq < 0 && S.turno == null) {
-    z.innerHTML = `<div class="pulsadores">${P.eq.map((e,i) => `<button class="pulsa ${"ab"[i]}" data-p="${i}" ${S.fuera.includes(i) ? "disabled" : ""}>${esc(e.nombre)}${conJug(i)}</button>`).join("")}</div>`;
-  } else {
-    const i = S.eq >= 0 ? S.eq : S.turno;
-    z.innerHTML = `<div class="turno ${"ab"[i]}">Responde ${esc(P.eq[i].nombre)}${quienSale(i) ? `<small>Le toca a ${esc(quienSale(i))}</small>` : ""}</div>`;
-    if (R.modo !== "opciones") z.innerHTML += `<button class="pri" data-x="ver">Ver la respuesta</button>` + (S.fuera.length ? "" : `<button class="sec" data-x="reb">Ha fallado: rebote para ${esc(P.eq[1-i].nombre)}</button>`);
+    z.innerHTML += `<div class="pulsadores">${P.eq.map((e,i) => `<button class="pulsa ${"ab"[i]}" data-p="${i}">${esc(e.nombre)}${conJug(i)}</button>`).join("")}</div>
+      <button class="txt" data-x="${pal ? "sig" : "ver"}">${pal ? "A nadie se le ocurre: pasar" : "Nadie la sabe: ver la respuesta"}</button>`;
+    return;
   }
-  if (R.modo === "opciones") {
-    const act = S.eq >= 0 || S.turno != null;
-    z.innerHTML += `<div class="ops">${S.ops.map((o,k) => `<button data-o="${k}" class="${(S.malas||[]).includes(k) ? "mal" : ""}" ${act && !(S.malas||[]).includes(k) ? "" : "disabled"}>${esc(o)}</button>`).join("")}</div>`;
-  }
-  if (R.modo === "relampago" && S.eq < 0 && S.nivel < 2) { const n = NIVELES[S.nivel+1]; z.innerHTML += `<p style="text-align:center">Ahora vale <strong>${pts(valor())}</strong></p><button class="sec" data-x="niv">Escuchar ${n.s} segundos (valdrá ${pts(n.p)})</button>`; }
-  if (S.eq < 0 && S.turno == null) z.innerHTML += `<button class="txt" data-x="ver">Nadie la sabe: ver la respuesta</button>`;
+  const i = S.eq >= 0 ? S.eq : S.turno;
+  z.innerHTML += `<div class="turno ${"ab"[i]}">${R.modo === "ambos" ? "Responde" : "Canta"} ${esc(P.eq[i].nombre)}${quienSale(i) ? `<small>Le toca a ${esc(quienSale(i))}</small>` : ""}</div>
+    <button class="pri" data-x="ver">${pal ? "La ha cantado bien" : "Ver la respuesta"}</button>` +
+    (!S.fuera.length ? `<button class="sec" data-x="reb">Ha fallado: rebote para ${esc(P.eq[1-i].nombre)}</button>` : pal ? `<button class="sec" data-x="sig">También ha fallado: pasar</button>` : "");
 }
 function revela(gana) {             // gana: equipo que se lleva los puntos, o -1
-  const c = S.c, p = i => i === gana ? valor() : 0;
-  if (R.modo === "anio") {
-    const d = S.anios.map(a => Math.abs(a - c.anio)), m = Math.min(...d);
-    S.items = [{n:"Se lleva los puntos", v:1, libre:true, p:d.map(x => x === 0 ? 3 : x === m ? 1 : 0)}];
-  } else {
-    const nom = {titulo:["¿Quién ha acertado el título?"],relampago:["¿Quién ha acertado el título?"],opciones:["¿Quién ha acertado?"],artista:["¿Quién ha acertado el artista?"],ambos:["¿Quién ha acertado el título?","¿Quién ha acertado el artista?"]}[R.modo];
-    S.items = nom.map(n => ({n, v:valor(), p:[p(0),p(1)]}));
-  }
+  const c = S.c;
+  S.items = {ambos:["¿Quién ha acertado el título?","¿Quién ha acertado el autor?"], letra:["¿Quién ha completado la letra?"], palabra:["¿Quién se lleva el punto?"]}[R.modo]
+    .map(n => ({n, p:[0,1].map(i => i === gana ? 1 : 0)}));
   S.fase = "revelada";
-  P.usadas.push(c.id); oidas = oidas.filter(x => x !== c.id).concat(c.id); guardaLS("oidas", oidas);
-  clearTimeout(vigia); $("error").hidden = true; $("tapa").hidden = true; play();
+  gastada();
+  clearTimeout(vigia); $("error").hidden = true; $("tapa").hidden = true; if (R.modo !== "palabra") play();
   mandos(); zona(); $("b-cortar").hidden = true; suma(); scrollTo(0,0);
+}
+function gastada() {
+  const id = S.c.id; if (P.usadas.includes(id)) return;
+  P.usadas.push(id); oidas = oidas.filter(x => x !== id).concat(id); guardaLS("oidas", oidas);
 }
 function suma() {                   // recalcula los puntos de esta canción
   if (!S.base) S.base = R.pts.slice();
@@ -1093,36 +1102,29 @@ function suma() {                   // recalcula los puntos de esta canción
   P.ronda = Object.assign({}, R, {i:R.i+1});   // si se recarga la página, sigue en la próxima
   guarda(); marcador();
 }
-$("zona").oninput = e => { const a = e.target.dataset.a; if (a != null) { S.anios[a] = +e.target.value; $("o"+a).textContent = e.target.value; } };
 $("zona").onclick = e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.d) { const r = b.parentElement.querySelector("input"); r.value = +r.value + +d.d; S.anios[d.a] = +r.value; $("o"+d.a).textContent = r.value; }
-  else if (d.p) { S.eq = +d.p; S.fase = "responde"; pausa(); aviso("¡Alto!"); $("escena").classList.remove("suena"); mandos(); zona(); if (navigator.vibrate) navigator.vibrate(80); }
-  else if (d.o) {
-    const i = S.eq >= 0 ? S.eq : S.turno;
-    if (S.ops[d.o] === S.c.titulo) revela(i);
-    else { (S.malas = S.malas || []).push(+d.o); S.fuera.length ? revela(-1) : rebote(); }
-  }
+  if (d.p) { S.eq = +d.p; S.fase = "responde"; pausa(); aviso(R.modo === "ambos" ? "¡Alto!" : ""); $("escena").classList.remove("suena"); mandos(); zona(); if (navigator.vibrate) navigator.vibrate(80); }
   else if (d.k) {
     const it = S.items[d.k], i = +d.e;
-    if (it.p[i]) it.p[i] = 0; else { it.p[i] = it.v; if (!it.libre) it.p[1-i] = 0; }
+    it.p = it.p[i] ? [0,0] : i ? [0,1] : [1,0];
     suma(); zona(); $("b-cortar").hidden = true;
   }
   else if (d.x === "ver") revela(S.eq >= 0 ? S.eq : S.turno != null ? S.turno : -1);
   else if (d.x === "reb") rebote();
-  else if (d.x === "anio") revela(-1);
-  else if (d.x === "niv") { S.nivel++; S.fase = "suena"; zona(); if (S.sono) ir(R.ini); }
   else if (d.x === "sig") siguiente();
 };
 function rebote() {
   const i = S.eq >= 0 ? S.eq : S.turno;
   S.fuera.push(i);
   if (S.turno != null) S.turno = 1-i; else S.eq = 1-i;
-  // el otro equipo puede volver a oírla antes de contestar
-  S.fase = "suena"; aviso(""); play(); mandos(); zona();
+  if (R.modo === "ambos") { S.fase = "suena"; aviso(""); play(); }   // el otro equipo puede volver a oírla
+  else S.fase = R.modo === "letra" ? "alto" : "suena";
+  mandos(); zona();
 }
 function siguiente() {
+  gastada();
   R.i++; P.ronda = R; P.sale++;
   if (R.i >= R.n) finRonda(); else { guarda(); cancion(); }
 }
@@ -1132,7 +1134,7 @@ $("b-cortar").onclick = () => finRonda();
 function finRonda() {
   clearTimeout(vigia); S = null; pausa(); fallos = 0;
   const jugadas = Math.min(R.i, R.n);
-  const r = {modo:MODOS[R.modo].n, cat:R.cat, n:jugadas, pts:R.pts};
+  const r = {modo:MODOS[R.modo] ? MODOS[R.modo].n : "Modo anterior", cat:R.cat, n:jugadas, pts:R.pts};
   R = P.ronda = null;
   if (!jugadas) return elegir();
   P.rondas.push(r);
@@ -1143,7 +1145,7 @@ function resumen(r) {
   $("res-tit").textContent = a === b ? `Ronda ${P.rondas.length}: empate a ${a}` : `Ronda ${P.rondas.length} para ${P.eq[a>b?0:1].nombre}, ${Math.max(a,b)} a ${Math.min(a,b)}`;
   $("res-tabla").innerHTML = tabla(); ver("resumen");
 }
-const tabla = () => `<table><thead><tr><th scope="col">Ronda</th><th scope="col" class="ca">${esc(P.eq[0].nombre)}</th><th scope="col" class="cb">${esc(P.eq[1].nombre)}</th></tr></thead><tbody>${P.rondas.map((r,i) => `<tr><td>${i+1}. ${esc(r.cat)}<small>${esc(r.modo)}, ${r.n === 1 ? "1 canción" : r.n+" canciones"}</small></td><td>${r.pts[0]}</td><td>${r.pts[1]}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">Total</th><td>${total(0)}</td><td>${total(1)}</td></tr></tfoot></table>`;
+const tabla = () => `<table><thead><tr><th scope="col">Ronda</th><th scope="col" class="ca">${esc(P.eq[0].nombre)}</th><th scope="col" class="cb">${esc(P.eq[1].nombre)}</th></tr></thead><tbody>${P.rondas.map((r,i) => `<tr><td>${i+1}. ${esc(r.cat)}<small>${esc(r.modo)}, ${r.n} ${r.cat.startsWith("Palabras") ? (r.n === 1 ? "palabra" : "palabras") : (r.n === 1 ? "canción" : "canciones")}</small></td><td>${r.pts[0]}</td><td>${r.pts[1]}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">Total</th><td>${total(0)}</td><td>${total(1)}</td></tr></tfoot></table>`;
 function final() {
   const a = total(0), b = total(1), g = a === b ? -1 : a > b ? 0 : 1;
   $("gana").className = "gana " + (g < 0 ? "" : "ab"[g]);
