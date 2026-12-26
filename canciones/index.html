@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFC83D">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Juego por equipos: suena una canción y hay que adivinarla. Rondas por década, género e idioma.">
+<title>¿Qué canción es?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231B1436'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23D3241F'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23FFC83D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Shrikhand&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --fondo:#FFC83D; --tinta:#1B1436; --papel:#fff; --suave:#5A5470; --linea:#D9D5E4; --hueco:#F1EFF7;
+  --a:#D3241F; --a-suave:#FDE7E3; --b:#1F4FD8; --b-suave:#E4EBFD;
+  --titulo:"Shrikhand",Georgia,serif; --texto:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--fondo)}
+body{margin:0;font:400 1rem/1.4 var(--texto);color:var(--tinta);background:var(--fondo);-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+section{display:flex;flex-direction:column;gap:16px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--titulo);font-weight:400;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2.6rem,13vw,3.8rem)}
+h2{font-size:1.9rem}
+h3{font-size:1rem;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:12px;cursor:pointer;touch-action:manipulation;font-weight:700;min-height:48px;padding:10px 16px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.pri{background:var(--tinta);color:#fff;font-size:1.12rem;min-height:58px;width:100%}
+.sec{background:var(--papel);width:100%}
+#b-ronda{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:3;box-shadow:0 0 0 6px var(--fondo)}
+#b-ronda:disabled{opacity:1;background:#8d86a3}
+.txt{background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500;align-self:center}
+.panel{background:var(--papel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.nota{font-size:.92rem;color:var(--suave)}
+.fila{display:flex;gap:10px}.fila>*{flex:1;min-width:0}
+.cab{display:flex;align-items:center;gap:16px}
+.cab .mini{width:84px;flex:none}
+
+/* equipos */
+.eq{border-radius:18px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.a{--c:var(--a);--cs:var(--a-suave)}.b{--c:var(--b);--cs:var(--b-suave)}
+.eq,.tanto{background:var(--c)}
+label{display:flex;flex-direction:column;gap:5px;font-weight:500;font-size:.95rem}
+input[type=text]{width:100%;min-height:48px;border:0;border-radius:10px;padding:8px 12px;background:#fff;color:var(--tinta);font-size:1.05rem}
+input::placeholder{color:#6d6785}
+.eq input:focus-visible{outline-color:#fff}
+
+/* marcador */
+.marcador{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden}
+.tanto{color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;min-width:0}
+.tanto.b{flex-direction:row-reverse;text-align:right}
+.tanto b{font:400 2.3rem/1 var(--titulo);font-variant-numeric:tabular-nums}
+.tanto div{min-width:0;flex:1;font-size:.86rem;line-height:1.25}
+.tanto strong{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* opciones */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--hueco);min-height:44px;padding:8px 14px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modos button{background:var(--hueco);text-align:left;padding:12px;font-weight:400;font-size:.88rem;line-height:1.3;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.modos strong{font-size:1.02rem}
+.modos button[aria-pressed=true]{background:var(--tinta);color:#fff}
+
+/* disco y vídeo */
+.escena{position:relative;width:100%;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--tinta);isolation:isolate}
+#video,#video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tapa{position:absolute;inset:0;z-index:2;background:var(--tinta);display:grid;place-items:center;overflow:hidden}
+.tapa.toca{pointer-events:none}
+.disco{width:min(58%,270px);aspect-ratio:1;border-radius:50%;position:relative;
+  background:radial-gradient(circle,var(--fondo) 0 4%,var(--sello,#D3241F) 4.6% 35%,#0b0719 35.6% 37%,transparent 37.5%),repeating-radial-gradient(circle,#352c5c 0 1.5px,#241c45 2px 5px);
+  animation:giro 3.2s linear infinite;animation-play-state:paused}
+.disco::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.16) 13%,transparent 19% 56%,rgba(255,255,255,.13) 62%,transparent 68%)}
+.disco span{position:absolute;left:0;right:0;text-align:center;color:#fff;font:400 1.05rem/1 var(--titulo)}
+.disco span:first-child{top:23%}
+.suena .disco{animation-play-state:running}
+.mini .disco{width:100%;animation-play-state:running}
+@keyframes giro{to{transform:rotate(360deg)}}
+.num{position:absolute;left:14px;top:12px;color:#fff;font-weight:500;font-size:.95rem}
+.aviso{position:absolute;left:12px;right:12px;bottom:10px;text-align:center;color:#fff;font-weight:500;font-size:.95rem}
+.aviso span{background:var(--tinta);padding:4px 10px;border-radius:8px}
+.toca .aviso span{background:var(--fondo);color:var(--tinta);font-weight:700}
+.mandos{display:flex;gap:8px}.mandos button{flex:1;background:var(--papel);padding:8px;font-size:.95rem;font-weight:500}
+
+.pulsadores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pulsa{background:var(--c);color:#fff;min-height:128px;border-radius:18px;font-size:1.2rem;line-height:1.2;overflow-wrap:anywhere;box-shadow:inset 0 -8px 0 rgba(0,0,0,.22)}
+.pulsa:active{box-shadow:inset 0 0 0 rgba(0,0,0,.22);transform:translateY(3px)}
+.pulsa small{display:block;font-weight:400;font-size:.95rem;margin-top:4px}
+.pulsa:disabled{opacity:.3}
+.turno{background:var(--c);color:#fff;border-radius:18px;padding:16px;font-size:1.15rem;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.turno small{display:block;font-weight:400;font-size:.95rem}
+.ops{display:flex;flex-direction:column;gap:8px}
+.ops button{background:var(--papel);text-align:left;font-weight:500;min-height:54px}
+.ops button:disabled{opacity:1;color:var(--suave)}
+.ops button.mal{text-decoration:line-through;opacity:.5}
+
+.sol{gap:4px}.sol .t{font:400 1.75rem/1.12 var(--titulo);text-wrap:balance;overflow-wrap:anywhere}
+.reparto{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reparto p{grid-column:1/-1;font-weight:700}
+.reparto button{background:var(--cs);border:2px solid var(--c);color:var(--c);overflow-wrap:anywhere;line-height:1.2}
+.reparto button[aria-pressed=true]{background:var(--c);color:#fff}
+.anio{color:var(--c)}.anio output{font:400 2rem/1 var(--titulo);font-variant-numeric:tabular-nums}
+.anio div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.anio .pasos{gap:8px}.anio .pasos button{background:var(--cs);width:48px;padding:0;font-size:1.4rem;flex:none}
+input[type=range]{flex:1;min-width:0;accent-color:var(--c);height:44px;margin:0}
+
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--linea);vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:.9rem;overflow-wrap:anywhere}
+tfoot th,tfoot td{font-weight:700;font-size:1.15rem;border-bottom:0}
+td small{display:block;color:var(--suave)}
+.ca{color:var(--a)}.cb{color:var(--b)}
+.gana{background:var(--c,var(--tinta));color:#fff;border-radius:18px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gana .disco{width:130px;animation-play-state:running}
+.gana h1{overflow-wrap:anywhere;font-size:clamp(2.2rem,11vw,3.2rem)}
+.error{background:var(--tinta);color:#fff;border-radius:12px;padding:14px}
+@media (prefers-reduced-motion:reduce){.disco{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="p-inicio">
+    <div class="cab"><h1>¿Qué canción es?</h1><div class="mini"><div class="disco"></div></div></div>
+    <p>Dos equipos, un móvil con buen volumen y 500 canciones de los 60 a 2020.</p>
+    <div id="seguir" class="panel" hidden>
+      <h3>Tenéis una partida a medias</h3><p id="seguir-txt" class="nota"></p>
+      <button class="pri" id="b-seguir">Seguir la partida</button>
+    </div>
+    <div class="eq a">
+      <label>Nombre del equipo rojo<input type="text" id="na" maxlength="18" autocomplete="off" placeholder="Rojos"></label>
+      <label>Jugadores, separados por comas (opcional)<input type="text" id="ja" autocomplete="off" placeholder="Ana, Luis, Marta"></label>
+    </div>
+    <div class="eq b">
+      <label>Nombre del equipo azul<input type="text" id="nb" maxlength="18" autocomplete="off" placeholder="Azules"></label>
+      <label>Jugadores, separados por comas (opcional)<input type="text" id="jb" autocomplete="off" placeholder="Pablo, Inés, Rosa"></label>
+    </div>
+    <button class="pri" id="b-empezar">Empezar partida nueva</button>
+  </section>
+
+  <div class="marcador" id="marcador" hidden></div>
+  <div class="error" id="error" role="alert" hidden></div>
+
+  <section id="p-elegir" hidden>
+    <h2 id="tit-ronda"></h2>
+    <div class="panel">
+      <fieldset><legend>¿Cómo se juega?</legend><div class="modos" id="f-modo"></div></fieldset>
+      <fieldset><legend>Década</legend><div class="chips" id="f-decada"></div></fieldset>
+      <fieldset><legend>Género</legend><div class="chips" id="f-genero"></div></fieldset>
+      <fieldset><legend>Idioma</legend><div class="chips" id="f-idioma"></div></fieldset>
+      <fieldset><legend>Canciones en la ronda</legend><div class="chips" id="f-n"></div></fieldset>
+      <fieldset id="fs-quien"><legend>¿Quién responde?</legend><div class="chips" id="f-quien"></div></fieldset>
+      <fieldset id="fs-ini"><legend>La canción empieza</legend><div class="chips" id="f-ini"></div></fieldset>
+      <p class="nota" id="hay" aria-live="polite"></p>
+    </div>
+    <button class="pri" id="b-ronda">Empezar la ronda</button>
+    <button class="sec" id="b-fin1">Terminar y ver quién gana</button>
+  </section>
+
+  <section id="p-juego" hidden>
+    <div class="escena" id="escena">
+      <div id="video"></div>
+      <div class="tapa" id="tapa"><div class="disco" id="disco"><span id="d1"></span></div><p class="num" id="d2"></p><p class="aviso" aria-live="polite"><span id="aviso"></span></p></div>
+    </div>
+    <div class="mandos" id="mandos"></div>
+    <div id="zona" style="display:flex;flex-direction:column;gap:14px"></div>
+    <button class="txt" id="b-cortar">Terminar la ronda aquí</button>
+  </section>
+
+  <section id="p-resumen" hidden>
+    <h2 id="res-tit"></h2>
+    <div class="panel"><div class="tabla" id="res-tabla"></div></div>
+    <button class="pri" id="b-otra">Elegir otra ronda</button>
+    <button class="sec" id="b-fin2">Terminar y ver quién gana</button>
+  </section>
+
+  <section id="p-final" hidden>
+    <div class="gana" id="gana"></div>
+    <div class="panel"><h3>Puntos por ronda</h3><div class="tabla" id="fin-tabla"></div></div>
+    <button class="pri" id="b-revancha">Revancha con los mismos equipos</button>
+    <button class="sec" id="b-nueva">Cambiar los equipos</button>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* Lista de canciones: [id de YouTube, título, artista, año, género, idioma].
+   Para añadir una canción, copia una línea y cambia los datos. */
+const CANCIONES = [
+["gbVq8kBYrg4","Cantares","Joan Manuel Serrat",1969,"Cantautor","Español"],
+["3f9A7Kl4vPU","Gracias a la vida","Violeta Parra",1966,"Cantautor","Español"],
+["1q2_zOfuGcA","Te recuerdo Amanda","Víctor Jara",1969,"Cantautor","Español"],
+["uwF4Ulpl8ls","El muerto vivo","Peret",1966,"Flamenco y rumba","Español"],
+["NXy6M6UatXk","Una lágrima","Peret",1969,"Flamenco y rumba","Español"],
+["NkrONGkGXVI","Bemba colorá","Celia Cruz",1963,"Latina","Español"],
+["t-W4qSzh8ls","Oye cómo va","Tito Puente",1963,"Latina","Español"],
+["ZD2KA2XFlS4","Una chica ye-yé","Conchita Velasco",1964,"Pop","Español"],
+["NKe0RbxvOgo","Quince años tiene mi amor","Dúo Dinámico",1962,"Pop","Español"],
+["vGJTaP6anOU","Can't Help Falling in Love","Elvis Presley",1961,"Pop","Inglés"],
+["RxOBOhRECoo","Suspicious Minds","Elvis Presley",1969,"Pop","Inglés"],
+["7KxXHf47Ifs","Dame felicidad","Enrique Guzmán",1962,"Pop","Español"],
+["qQzdAsjWGPg","My Way","Frank Sinatra",1969,"Pop","Inglés"],
+["j9cuTIPNMbY","Cuéntame","Fórmula V",1969,"Pop","Español"],
+["4QG8e5MAaC8","Tengo tu amor","Fórmula V",1968,"Pop","Español"],
+["QeuJKgOskMw","Anduriña","Juan y Junior",1968,"Pop","Español"],
+["fR7a_2Tc1hY","La vida sigue igual","Julio Iglesias",1968,"Pop","Español"],
+["Y2fx0uj4FzI","El baúl de los recuerdos","Karina",1968,"Pop","Español"],
+["D0tJXjygpN8","Romeo y Julieta","Karina",1967,"Pop","Español"],
+["BUCVmOnKDHo","Un rayo de sol","Los Diablos",1969,"Pop","Español"],
+["0zvgyB7YyzI","Ayer tuve un sueño","Los Pasos",1967,"Pop","Español"],
+["J7RfsQeUMEE","María Isabel","Los Payos",1969,"Pop","Español"],
+["oYxKIqb87TQ","Cuando salí de Cuba","Luis Aguilé",1967,"Pop","Español"],
+["UlygVX4bUKM","El porompompero","Manolo Escobar",1960,"Pop","Español"],
+["6dFjIGJtqMI","Corazón contento","Marisol",1968,"Pop","Español"],
+["JhPAZOwEY0I","La, la, la","Massiel",1968,"Pop","Español"],
+["5udsZiIKpE0","Himno a la alegría","Miguel Ríos",1969,"Pop","Español"],
+["Z9As8OJ165w","La felicidad","Palito Ortega",1966,"Pop","Español"],
+["PLx3ZuvX-_8","Digan lo que digan","Raphael",1967,"Pop","Español"],
+["iC42OqjRF3M","Mi gran noche","Raphael",1966,"Pop","Español"],
+["S_6pOtWj3lc","Yo soy aquel","Raphael",1966,"Pop","Español"],
+["3KFvoDDs0XM","Oh, Pretty Woman","Roy Orbison",1964,"Pop","Inglés"],
+["IDXOTrVEHsQ","Vivo cantando","Salomé",1969,"Pop","Español"],
+["NeGN_cs9yfE","Rosa, Rosa","Sandro",1969,"Pop","Español"],
+["9C1BCAgu2I8","Mrs. Robinson","Simon & Garfunkel",1968,"Pop","Inglés"],
+["9O9DaZUS_EU","The Sound of Silence","Simon & Garfunkel",1964,"Pop","Inglés"],
+["NrgmdOz227I","Yesterday","The Beatles",1965,"Pop","Inglés"],
+["f7ztKV_BJyo","California Dreamin'","The Mamas & The Papas",1965,"Pop","Inglés"],
+["te51eVrFWEc","Unchained Melody","The Righteous Brothers",1965,"Pop","Inglés"],
+["jSPpbOGnFgk","Be My Baby","The Ronettes",1963,"Pop","Inglés"],
+["IwOfCgkyEj0","Like a Rolling Stone","Bob Dylan",1965,"Rock","Inglés"],
+["xImsdvr9Mx4","Fortunate Son","Creedence Clearwater Revival",1969,"Rock","Inglés"],
+["_MqKttEyYKc","Proud Mary","Creedence Clearwater Revival",1969,"Rock","Inglés"],
+["iYYRH4apXDo","Space Oddity","David Bowie",1969,"Rock","Inglés"],
+["TLV4_xaYynY","All Along the Watchtower","Jimi Hendrix",1968,"Rock","Inglés"],
+["HQmmM_qwG4k","Whole Lotta Love","Led Zeppelin",1969,"Rock","Inglés"],
+["gEydhBEZGjI","Los chicos con las chicas","Los Bravos",1967,"Rock","Español"],
+["SnF0E1M44s4","Flamenco","Los Brincos",1964,"Rock","Español"],
+["AvUS4o5hXYE","Lola","Los Brincos",1968,"Rock","Español"],
+["yZ5W0FBKiQ0","Mejor","Los Brincos",1966,"Rock","Español"],
+["PJu7ItIxY-g","Un sorbito de champagne","Los Brincos",1966,"Rock","Español"],
+["oA0tzxEmFC0","Que se mueran los feos","Los Sirex",1965,"Rock","Español"],
+["RMbT6v5ZOAI","La plaga","Los Teen Tops",1960,"Rock","Español"],
+["_50hRq1T_0s","Popotitos","Los Teen Tops",1961,"Rock","Español"],
+["hxa6GUIkNac","A Whiter Shade of Pale","Procol Harum",1967,"Rock","Inglés"],
+["igvP806798U","Born to Be Wild","Steppenwolf",1968,"Rock","Inglés"],
+["AEuFaRBGDcw","The House of the Rising Sun","The Animals",1964,"Rock","Inglés"],
+["A_MjCqQoLLA","Hey Jude","The Beatles",1968,"Rock","Inglés"],
+["MSSxnv1_J2g","(I Can't Get No) Satisfaction","The Rolling Stones",1965,"Rock","Inglés"],
+["DmmCwSqNbl4","Paint It Black","The Rolling Stones",1966,"Rock","Inglés"],
+["U0yIf9Tkgu4","Respect","Aretha Franklin",1967,"Soul y R&B","Inglés"],
+["pKtLNYNWbBw","Stand by Me","Ben E. King",1961,"Soul y R&B","Inglés"],
+["pTdihu-mp90","I Got You (I Feel Good)","James Brown",1965,"Soul y R&B","Inglés"],
+["rBrd_3VMC3c","What a Wonderful World","Louis Armstrong",1967,"Soul y R&B","Inglés"],
+["VWG3npfEoHo","I Heard It Through the Grapevine","Marvin Gaye",1968,"Soul y R&B","Inglés"],
+["oHRNrgDIJfo","Feeling Good","Nina Simone",1965,"Soul y R&B","Inglés"],
+["N-q559-hhUA","(Sittin' On) The Dock of the Bay","Otis Redding",1968,"Soul y R&B","Inglés"],
+["uSiHqxgE2d0","Hit the Road Jack","Ray Charles",1961,"Soul y R&B","Inglés"],
+["UvynvnxZJ3Q","I Want You Back","The Jackson 5",1969,"Soul y R&B","Inglés"],
+["C7ht_xsRkAY","My Girl","The Temptations",1964,"Soul y R&B","Inglés"],
+["cZ74Tx_5MtE","Mediterráneo","Joan Manuel Serrat",1971,"Cantautor","Español"],
+["JJ7Pf2-XS7s","Al alba","Luis Eduardo Aute",1978,"Cantautor","Español"],
+["9oRSMV_p-n0","Canción con todos","Mercedes Sosa",1970,"Cantautor","Español"],
+["zsg3Fdy7Kh0","Ojalá","Silvio Rodríguez",1978,"Cantautor","Español"],
+["I_izvAbhExY","Stayin' Alive","Bee Gees",1977,"Disco y electrónica","Inglés"],
+["Nl_Eo2QzqU4","Rasputin","Boney M.",1978,"Disco y electrónica","Inglés"],
+["Gs069dndIYk","September","Earth, Wind & Fire",1978,"Disco y electrónica","Inglés"],
+["6dYWe1c3OyU","I Will Survive","Gloria Gaynor",1978,"Disco y electrónica","Inglés"],
+["yURRmWtbTbo","Don't Stop 'Til You Get Enough","Michael Jackson",1979,"Disco y electrónica","Inglés"],
+["CS9OO0S5w2k","Y.M.C.A.","Village People",1978,"Disco y electrónica","Inglés"],
+["QSmeqPmm4g8","La leyenda del tiempo","Camarón de la Isla",1979,"Flamenco y rumba","Español"],
+["_WuWEklrEno","Te estoy amando locamente","Las Grecas",1973,"Flamenco y rumba","Español"],
+["jDj3iI3EvyQ","Ni más ni menos","Los Chichos",1974,"Flamenco y rumba","Español"],
+["EELx96HVVmI","Dame veneno","Los Chunguitos",1977,"Flamenco y rumba","Español"],
+["WSy3jV2AK-4","Borriquito","Peret",1971,"Flamenco y rumba","Español"],
+["MAq9y0bxTX0","Quimbara","Celia Cruz",1974,"Latina","Español"],
+["HBkZRS8gTdg","Un verano en Nueva York","El Gran Combo de Puerto Rico",1975,"Latina","Español"],
+["sLeNQgBKUWk","El cantante","Héctor Lavoe",1978,"Latina","Español"],
+["gxlB1B9emDc","Llorarás","Oscar D'León",1975,"Latina","Español"],
+["xe4jSbcKiUQ","Pedro Navaja","Rubén Blades y Willie Colón",1978,"Latina","Español"],
+["_uj80mu3xT4","Plástico","Rubén Blades y Willie Colón",1978,"Latina","Español"],
+["U3XPzwjhSZw","Oye cómo va","Santana",1970,"Latina","Español"],
+["0qanF-91aJo","Paranoid","Black Sabbath",1970,"Metal","Inglés"],
+["xFrGuyw1V8s","Dancing Queen","ABBA",1976,"Pop","Inglés"],
+["unfzfe8f9NI","Mamma Mia","ABBA",1975,"Pop","Inglés"],
+["DY4GbPbQggA","Algo de mí","Camilo Sesto",1971,"Pop","Español"],
+["xVDmyuzkiPo","Melina","Camilo Sesto",1975,"Pop","Español"],
+["0xyfnlWs9QA","Vivir así es morir de amor","Camilo Sesto",1978,"Pop","Español"],
+["-uI3TLSNp6c","¿Quieres ser mi amante?","Camilo Sesto",1974,"Pop","Español"],
+["V4Heh-WkI-w","Dama, dama","Cecilia",1972,"Pop","Español"],
+["8AtSHZTwehY","Un ramito de violetas","Cecilia",1975,"Pop","Español"],
+["SbQ68Bl6phU","Eva María","Fórmula V",1972,"Pop","Español"],
+["5aKfx2ys_0A","La fiesta de Blas","Fórmula V",1974,"Pop","Español"],
+["TjUhXbGdLYo","Porque te vas","Jeanette",1974,"Pop","Español"],
+["JuLRF7mch_I","Soy rebelde","Jeanette",1971,"Pop","Español"],
+["1vrEljMfXYo","Take Me Home, Country Roads","John Denver",1971,"Pop","Inglés"],
+["rAn-AWXtHv0","Imagine","John Lennon",1971,"Pop","Inglés"],
+["v7usZ-jU3oI","El triste","José José",1970,"Pop","Español"],
+["SLsWClg2XTU","Celos de mi guitarra","José Luis Perales",1974,"Pop","Español"],
+["MvJlumX4vJE","No tengo dinero","Juan Gabriel",1971,"Pop","Español"],
+["I684H4Btrq8","Soy un truhán, soy un señor","Julio Iglesias",1977,"Pop","Español"],
+["t6PvnpGvkYQ","En un mundo nuevo","Karina",1971,"Pop","Español"],
+["exyHFwvrMlc","Oh, oh, July","Los Diablos",1971,"Pop","Español"],
+["tJBrK2KAPfc","Háblame de ti","Los Pecos",1979,"Pop","Español"],
+["Jh_y54QFfOU","Hoy tengo ganas de ti","Miguel Gallardo",1976,"Pop","Español"],
+["mKp5PMIUdTM","Eres tú","Mocedades",1973,"Pop","Español"],
+["TK3Ha1FQKS0","América, América","Nino Bravo",1973,"Pop","Español"],
+["IpPVOFk4i6Q","Libre","Nino Bravo",1974,"Pop","Español"],
+["mvHjgZJiA1g","Te quiero, te quiero","Nino Bravo",1970,"Pop","Español"],
+["sw5I1_ZMDW8","Un beso y una flor","Nino Bravo",1972,"Pop","Español"],
+["96O9kPP6nxQ","La distancia","Roberto Carlos",1972,"Pop","Español"],
+["vpmQQybPiuA","Como yo te amo","Rocío Jurado",1979,"Pop","Español"],
+["mcCK99wHrk0","Rapper's Delight","The Sugarhill Gang",1979,"Rap","Inglés"],
+["oqVy6eRXc7Q","Jamming","Bob Marley & The Wailers",1977,"Reggae y ska","Inglés"],
+["IT8XvzIfi4U","No Woman, No Cry","Bob Marley & The Wailers",1974,"Reggae y ska","Inglés"],
+["l482T0yNkeo","Highway to Hell","AC/DC",1979,"Rock","Inglés"],
+["CiJeSSzu9Bo","T.N.T.","AC/DC",1975,"Rock","Inglés"],
+["89dGC8de0CA","Dream On","Aerosmith",1973,"Rock","Inglés"],
+["f9OecoXQzp8","Días de escuela","Asfalto",1978,"Rock","Español"],
+["6ssGfaPrORE","¿Qué hace una chica como tú en un sitio como este?","Burning",1978,"Rock","Español"],
+["u1V8YRJnr4Q","Have You Ever Seen the Rain","Creedence Clearwater Revival",1970,"Rock","Inglés"],
+["lXgkuM2NhYI","Heroes","David Bowie",1977,"Rock","Inglés"],
+["Q2FzZSBD5LE","Smoke on the Water","Deep Purple",1972,"Rock","Inglés"],
+["YyF1FwiYcoQ","Sultans of Swing","Dire Straits",1978,"Rock","Inglés"],
+["dLl4PZtxia8","Hotel California","Eagles",1977,"Rock","Inglés"],
+["2X_2IdybTV0","Carry On Wayward Son","Kansas",1976,"Rock","Inglés"],
+["ZhIsAZO5gl0","I Was Made for Lovin' You","Kiss",1979,"Rock","Inglés"],
+["QkF3oxziUI4","Stairway to Heaven","Led Zeppelin",1971,"Rock","Inglés"],
+["-35W_FWCT9Q","Sweet Home Alabama","Lynyrd Skynyrd",1974,"Rock","Inglés"],
+["HrxX9TBj2zY","Another Brick in the Wall, Pt. 2","Pink Floyd",1979,"Rock","Inglés"],
+["K6qj09OHvjw","Wish You Were Here","Pink Floyd",1975,"Rock","Inglés"],
+["fJ9rUzIMcZQ","Bohemian Rhapsody","Queen",1975,"Rock","Inglés"],
+["-tJYN-eG1zk","We Will Rock You","Queen",1977,"Rock","Inglés"],
+["1Zjm0uh8oeA","Canción para mi muerte","Sui Generis",1972,"Rock","Español"],
+["rRvTAgpUzzE","Dime que me quieres","Tequila",1979,"Rock","Español"],
+["CGj85pVzRJs","Let It Be","The Beatles",1970,"Rock","Inglés"],
+["p5iqf86qLZA","Abre la puerta","Triana",1975,"Rock","Español"],
+["YuKfiH0Scao","Ain't No Sunshine","Bill Withers",1971,"Soul y R&B","Inglés"],
+["AqPBfbLoF_M","Let's Get It On","Marvin Gaye",1973,"Soul y R&B","Inglés"],
+["ftdZ363R9kQ","Superstition","Stevie Wonder",1972,"Soul y R&B","Inglés"],
+["bEp831gtIzg","Yo quiero verte danzar","Franco Battiato",1986,"Cantautor","Español"],
+["4_HbXgtd0N0","Pongamos que hablo de Madrid","Joaquín Sabina",1980,"Cantautor","Español"],
+["qeMFqkcPYcg","Sweet Dreams (Are Made of This)","Eurythmics",1983,"Disco y electrónica","Inglés"],
+["4kHl4FoK1Ys","You're My Heart, You're My Soul","Modern Talking",1985,"Disco y electrónica","Inglés"],
+["-G8KmNF-xc4","West End Girls","Pet Shop Boys",1985,"Disco y electrónica","Inglés"],
+["LVxCCdooXec","Eloise","Tino Casal",1988,"Disco y electrónica","Español"],
+["kNd-kSzYhtQ","Embrujada","Tino Casal",1983,"Disco y electrónica","Español"],
+["w-isTDv6hq0","Bamboléo","Gipsy Kings",1987,"Flamenco y rumba","Español"],
+["oWBf9hfW_4Y","La rebelión","Joe Arroyo",1986,"Latina","Español"],
+["suQC8d-YkeU","Ojalá que llueva café","Juan Luis Guerra",1989,"Latina","Español"],
+["4E3--jNfmnQ","Los rockeros van al infierno","Barón Rojo",1982,"Metal","Español"],
+["6xjJ2XIbGRk","Master of Puppets","Metallica",1986,"Metal","Inglés"],
+["2uQhdDtdXg0","A quién le importa","Alaska y Dinarama",1986,"Pop","Español"],
+["2y5KSQjJyeM","Cómo pudiste hacerme esto a mí","Alaska y Dinarama",1984,"Pop","Español"],
+["6JOF07YhyI0","Ni tú ni nadie","Alaska y Dinarama",1984,"Pop","Español"],
+["mQi8JV3tV7k","Bailando","Alaska y los Pegamoides",1982,"Pop","Español"],
+["d-diB65scQU","Don't Worry Be Happy","Bobby McFerrin",1988,"Pop","Inglés"],
+["lcOxhH8N3Bo","Total Eclipse of the Heart","Bonnie Tyler",1983,"Pop","Inglés"],
+["JmcA9LIIXWw","Karma Chameleon","Culture Club",1983,"Pop","Inglés"],
+["PIb6AZdTr-A","Girls Just Want to Have Fun","Cyndi Lauper",1983,"Pop","Inglés"],
+["G_5GKnYQnHE","Sabor de amor","Danza Invisible",1988,"Pop","Español"],
+["H1eAvX-8g08","En algún lugar","Duncan Dhu",1987,"Pop","Español"],
+["izGwDsrQ1eQ","Careless Whisper","George Michael",1984,"Pop","Inglés"],
+["sHQ9BdvZPco","Devuélveme a mi chica","Hombres G",1985,"Pop","Español"],
+["ET8Atukjvzk","El ataque de las chicas cocodrilo","Hombres G",1986,"Pop","Español"],
+["UgRkzflrrQc","Marta tiene un marcapasos","Hombres G",1986,"Pop","Español"],
+["AhodjQ1KwKY","Temblando","Hombres G",1987,"Pop","Español"],
+["jvWP6JR1saE","Venezia","Hombres G",1985,"Pop","Español"],
+["pWBtEccqMTU","Fotonovela","Iván",1984,"Pop","Español"],
+["f9sGyvLfQk4","¿Y cómo es él?","José Luis Perales",1982,"Pop","Español"],
+["Z1VCYZ3Cej0","El imperio contraataca","Los Nikis",1985,"Pop","Español"],
+["pCBfCmHQw58","Ahora te puedes marchar","Luis Miguel",1987,"Pop","Español"],
+["by4I_10HbX4","La incondicional","Luis Miguel",1989,"Pop","Español"],
+["W5MRwCtddrs","No me importa nada","Luz Casal",1989,"Pop","Español"],
+["5LcuZrBCeN8","Rufino","Luz Casal",1985,"Pop","Español"],
+["QXVu4piSNoQ","Cruz de navajas","Mecano",1986,"Pop","Español"],
+["ReFpNaH1_TE","Hijo de la luna","Mecano",1986,"Pop","Español"],
+["zStE005_IwQ","Hoy no me puedo levantar","Mecano",1981,"Pop","Español"],
+["iMz-yoduw_g","La fuerza del destino","Mecano",1989,"Pop","Español"],
+["a0OseoS3rBE","Maquillaje","Mecano",1982,"Pop","Español"],
+["8f2Vyb014D0","Me cuesta tanto olvidarte","Mecano",1986,"Pop","Español"],
+["uu1n_Vf431U","Mujer contra mujer","Mecano",1988,"Pop","Español"],
+["Zi_XLOBDo_Y","Billie Jean","Michael Jackson",1982,"Pop","Inglés"],
+["4V90AmXnguw","Thriller","Michael Jackson",1983,"Pop","Inglés"],
+["smfo5w7sKMY","Amante bandido","Miguel Bosé",1984,"Pop","Español"],
+["1ddK89KqVe8","El hombre que yo amo","Myriam Hernández",1988,"Pop","Español"],
+["zQDOIdBZYSY","Chica de ayer","Nacha Pop",1980,"Pop","Español"],
+["MCW7eS-1DFw","Los amigos de mis amigas son mis amigos","Objetivo Birmania",1989,"Pop","Español"],
+["sUyWCIlk_m0","Juntos","Paloma San Basilio",1981,"Pop","Español"],
+["LyCQvyrZzW0","Escuela de calor","Radio Futura",1984,"Pop","Español"],
+["LLFhKaqnWwk","Never Gonna Give You Up","Rick Astley",1987,"Pop","Inglés"],
+["7QuXKirNX3I","Amor eterno","Rocío Dúrcal",1984,"Pop","Español"],
+["aGCdLKXNF3w","Everybody Wants to Rule the World","Tears for Fears",1985,"Pop","Inglés"],
+["FoMbwn5iXkI","Mi agüita amarilla","Toreros Muertos",1986,"Pop","Español"],
+["pIgZ7gMze7A","Wake Me Up Before You Go-Go","Wham!",1984,"Pop","Inglés"],
+["eH3giaIzONA","I Wanna Dance with Somebody","Whitney Houston",1987,"Pop","Inglés"],
+["djV11Xbc914","Take On Me","a-ha",1985,"Pop","Inglés"],
+["eBShN8qT4lk","(You Gotta) Fight for Your Right (To Party!)","Beastie Boys",1986,"Rap","Inglés"],
+["TMZi25Pq3T8","Straight Outta Compton","N.W.A",1988,"Rap","Inglés"],
+["4B_UYYPb-Gk","Walk This Way","Run-D.M.C.",1986,"Rap","Inglés"],
+["1ti2YCFgCoI","Could You Be Loved","Bob Marley & The Wailers",1980,"Reggae y ska","Inglés"],
+["zXt56MB-3vc","Red Red Wine","UB40",1983,"Reggae y ska","Inglés"],
+["pAgnJDJN4VA","Back in Black","AC/DC",1980,"Rock","Inglés"],
+["lDK9QqIzhwk","Livin' on a Prayer","Bon Jovi",1986,"Rock","Inglés"],
+["KrZHPOeOxQQ","You Give Love a Bad Name","Bon Jovi",1986,"Rock","Inglés"],
+["ZfqiSI17EIo","Cien gaviotas","Duncan Dhu",1986,"Rock","Español"],
+["3l_C7vu3fqc","Aviones plateados","El Último de la Fila",1987,"Rock","Español"],
+["dT8JrCUHGHk","Insurrección","El Último de la Fila",1986,"Rock","Español"],
+["4hj8M8XZpis","The Final Countdown","Europe",1986,"Rock","Inglés"],
+["6mVo3potenk","Al calor del amor en un bar","Gabinete Caligari",1986,"Rock","Español"],
+["1w7OgIMMRc4","Sweet Child o' Mine","Guns N' Roses",1987,"Rock","Inglés"],
+["o1tj2zJ2Wvg","Welcome to the Jungle","Guns N' Roses",1987,"Rock","Inglés"],
+["1k8craCGpgs","Don't Stop Believin'","Journey",1981,"Rock","Inglés"],
+["sl4GO6pgRas","Lobo hombre en París","La Unión",1984,"Rock","Español"],
+["ITXFkH0MSk8","Maneras de vivir","Leño",1981,"Rock","Español"],
+["vvitGvSA1EI","Cadillac solitario","Loquillo y Trogloditas",1984,"Rock","Español"],
+["XFU5lP5BzDo","El ritmo del garaje","Loquillo y Trogloditas",1983,"Rock","Español"],
+["tYGZ1YCD2YU","La muralla verde","Los Enanitos Verdes",1986,"Rock","Español"],
+["OG2VEI0yPW8","El baile de los que sobran","Los Prisioneros",1986,"Rock","Español"],
+["mLY6C-zMoDc","Déjame","Los Secretos",1981,"Rock","Español"],
+["lGUNGiuaMI4","Santa Lucía","Miguel Ríos",1980,"Rock","Español"],
+["zSaSomj7pck","Another One Bites the Dust","Queen",1980,"Rock","Inglés"],
+["f4Mc-NYPHaQ","I Want to Break Free","Queen",1984,"Rock","Inglés"],
+["AOhiJQBYdF4","Agradecido","Rosendo",1985,"Rock","Español"],
+["AVEDgT_lG60","En la ciudad de la furia","Soda Stereo",1988,"Rock","Español"],
+["LalPz4lIZYk","Persiana americana","Soda Stereo",1986,"Rock","Español"],
+["btPJPFnesV4","Eye of the Tiger","Survivor",1982,"Rock","Inglés"],
+["OMOGaugKpzs","Every Breath You Take","The Police",1983,"Rock","Inglés"],
+["FTQbiNvZqaY","Africa","Toto",1982,"Rock","Inglés"],
+["ujNeHIo7oTE","With or Without You","U2",1987,"Rock","Inglés"],
+["qahBeZB1g54","19 días y 500 noches","Joaquín Sabina",1999,"Cantautor","Español"],
+["J3OtzDWBwOo","Y nos dieron las diez","Joaquín Sabina",1992,"Cantautor","Español"],
+["aGSKrC7dGcY","Enjoy the Silence","Depeche Mode",1990,"Disco y electrónica","Inglés"],
+["DaX7WSx2npE","La raja de tu falda","Estopa",1999,"Flamenco y rumba","Español"],
+["b-gjeBCrBnU","Tu calorro","Estopa",1999,"Flamenco y rumba","Español"],
+["cCHrfWpsAho","Echo de menos","Kiko Veneno",1992,"Flamenco y rumba","Español"],
+["Xw1ab812u2Q","Noches de bohemia","Navajita Plateá",1997,"Flamenco y rumba","Español"],
+["2F3GlAiboVs","Mi gato","Rosario",1992,"Flamenco y rumba","Español"],
+["t6omUxqhG78","Corazón espinado","Carlos Santana y Maná",1999,"Latina","Español"],
+["Nmb80HXWsFQ","La gota fría","Carlos Vives",1993,"Latina","Español"],
+["icHzlFeW3Qg","Provócame","Chayanne",1992,"Latina","Español"],
+["WPiEbYSF9kE","Suavemente","Elvis Crespo",1998,"Latina","Español"],
+["tXwW6FUNb14","Abriendo puertas","Gloria Estefan",1995,"Latina","Español"],
+["v0ckuv1xBm0","Burbujas de amor","Juan Luis Guerra",1990,"Latina","Español"],
+["zWaymcVmJ-A","Macarena","Los del Río",1995,"Latina","Español"],
+["vCEvCXuglqo","María","Ricky Martin",1995,"Latina","Español"],
+["JsUt2jsLM1k","Como la flor","Selena",1992,"Latina","Español"],
+["CD-E-LDc384","Enter Sandman","Metallica",1991,"Metal","Inglés"],
+["tAGnKpE4NCI","Nothing Else Matters","Metallica",1991,"Metal","Inglés"],
+["J0ZOFKghrZs","Molinos de viento","Mägo de Oz",1998,"Metal","Español"],
+["AkFqg5wAuFk","Walk","Pantera",1992,"Metal","Inglés"],
+["W3q8Od5qJio","Du hast","Rammstein",1997,"Metal","Alemán"],
+["YxFUwGaxKTo","Corazón partío","Alejandro Sanz",1997,"Pop","Español"],
+["GEBu-lFcO88","Pisando fuerte","Alejandro Sanz",1991,"Pop","Español"],
+["bWQul83KtqI","Me haces tanto bien","Amistades Peligrosas",1993,"Pop","Español"],
+["ZyhrYis509A","Barbie Girl","Aqua",1997,"Pop","Inglés"],
+["4fndeDfaWCg","I Want It That Way","Backstreet Boys",1999,"Pop","Inglés"],
+["C-u5WLJ9Yk4","...Baby One More Time","Britney Spears",1998,"Pop","Inglés"],
+["BSgcuGePbco","La Lola","Café Quijano",1999,"Pop","Español"],
+["uMrN1W4ryoE","Dejaría todo","Chayanne",1998,"Pop","Español"],
+["stYs4VQBbrE","Lo echamos a suertes","Ella Baila Sola",1996,"Pop","Español"],
+["3DV57Y4tEAM","Experiencia religiosa","Enrique Iglesias",1995,"Pop","Español"],
+["fge78Gv0f1E","Si tú te vas","Enrique Iglesias",1995,"Pop","Español"],
+["dgf5QlcyTFY","Depende","Jarabe de Palo",1998,"Pop","Español"],
+["r2g0pM3PMNQ","La flaca","Jarabe de Palo",1996,"Pop","Español"],
+["6AqEWush_94","El 28","La Oreja de Van Gogh",1998,"Pop","Español"],
+["BcJJsZ6Uwl8","La soledad","Laura Pausini",1993,"Pop","Español"],
+["LS04M9Mz26E","Piensa en mí","Luz Casal",1991,"Pop","Español"],
+["P7fKL9oyxxg","El 7 de septiembre","Mecano",1991,"Pop","Español"],
+["ji-fewF6iOk","Historias de amor","OBK",1991,"Pop","Español"],
+["iQvom61kCTg","Cómo hemos cambiado","Presuntos Implicados",1991,"Pop","Español"],
+["k2C5TjS2sh4","It Must Have Been Love","Roxette",1990,"Pop","Inglés"],
+["-d3mZmP_me4","Chiquilla","Seguridad Social",1991,"Pop","Español"],
+["B3gbisdtJnA","Ciega, sordomuda","Shakira",1998,"Pop","Español"],
+["NmJHH026X0c","Estoy aquí","Shakira",1995,"Pop","Español"],
+["eCna-hsmGUY","Pies descalzos, sueños blancos","Shakira",1995,"Pop","Español"],
+["gJLIiF15wjQ","Wannabe","Spice Girls",1996,"Pop","Inglés"],
+["3JWTaaS7LdU","I Will Always Love You","Whitney Houston",1992,"Pop","Inglés"],
+["N0VdRLdg2ng","California Love","2Pac",1995,"Rap","Inglés"],
+["eXvBjCO19QY","Changes","2Pac",1998,"Rap","Inglés"],
+["SQCSxqScSVQ","Gangsta's Paradise","Coolio",1995,"Rap","Inglés"],
+["RijB8wnJCN0","Insane in the Brain","Cypress Hill",1993,"Rap","Inglés"],
+["sNPnbI1arSE","My Name Is","Eminem",1999,"Rap","Inglés"],
+["jrL_LzX5wv4","Jump Around","House of Pain",1992,"Rap","Inglés"],
+["otCpCn0l4Wo","U Can't Touch This","MC Hammer",1990,"Rap","Inglés"],
+["pyZO3X3IePY","A lo cubano","Orishas",1999,"Rap","Español"],
+["_JZom_gVfuw","Juicy","The Notorious B.I.G.",1994,"Rap","Inglés"],
+["kPU9zuStFII","Ice Ice Baby","Vanilla Ice",1990,"Rap","Inglés"],
+["PBwAxmrE194","C.R.E.A.M.","Wu-Tang Clan",1993,"Rap","Inglés"],
+["pjPA7CXutDw","Matador","Los Fabulosos Cadillacs",1993,"Reggae y ska","Español"],
+["CaSHIpQIj7g","El vals del obrero","Ska-P",1996,"Reggae y ska","Español"],
+["6NXnxTNIWkc","What's Up?","4 Non Blondes",1993,"Rock","Inglés"],
+["CG7rVuIZugU","Flaca","Andrés Calamaro",1997,"Rock","Español"],
+["kIr8hsVTCzg","La ingrata","Café Tacvba",1994,"Rock","Español"],
+["sMvPN3349og","20 de abril","Celtas Cortos",1991,"Rock","Español"],
+["1D3tSv9LQlE","So payaso","Extremoduro",1996,"Rock","Español"],
+["WjFG03kS7nQ","November Rain","Guns N' Roses",1991,"Rock","Inglés"],
+["SzimletXB7M","Entre dos tierras","Héroes del Silencio",1990,"Rock","Español"],
+["QOBUw4IYI7U","Iberia sumergida","Héroes del Silencio",1995,"Rock","Español"],
+["auJiE1wUA3g","Sin documentos","Los Rodríguez",1993,"Rock","Español"],
+["ygGJGCpgYpc","Dolores se llamaba Lola","Los Suaves",1993,"Rock","Español"],
+["VxgoWuAKEMk","Llamando a la Tierra","M Clan",1999,"Rock","Español"],
+["fBrX8ym3dBM","Clavado en un bar","Maná",1997,"Rock","Español"],
+["h0p8yTqj8i4","Oye mi amor","Maná",1992,"Rock","Español"],
+["9YI4aqaVSg0","Gimme tha Power","Molotov",1997,"Rock","Español"],
+["hTWKbfoikeg","Smells Like Teen Spirit","Nirvana",1991,"Rock","Inglés"],
+["6hzrDeceEKc","Wonderwall","Oasis",1995,"Rock","Inglés"],
+["DYmJZUcZypM","Al cantar","Platero y Tú",1996,"Rock","Español"],
+["xwtdhWltSIg","Losing My Religion","R.E.M.",1991,"Rock","Inglés"],
+["XFkzRNyygfk","Creep","Radiohead",1992,"Rock","Inglés"],
+["YlUKcNNmywk","Californication","Red Hot Chili Peppers",1999,"Rock","Inglés"],
+["n4RjJKxsamQ","Wind of Change","Scorpions",1990,"Rock","Inglés"],
+["T_FkEw27XJ0","De música ligera","Soda Stereo",1990,"Rock","Español"],
+["6Ejga4kJUts","Zombie","The Cranberries",1994,"Rock","Inglés"],
+["1lyu1KKwC74","Bitter Sweet Symphony","The Verve",1997,"Rock","Inglés"],
+["zDKO6XYXioc","End of the Road","Boyz II Men",1992,"Soul y R&B","Inglés"],
+["oKOtzIo-uYw","Killing Me Softly With His Song","Fugees",1996,"Soul y R&B","Inglés"],
+["FrLequ6dUdM","No Scrubs","TLC",1999,"Soul y R&B","Inglés"],
+["FGBhQbmPwH8","One More Time","Daft Punk",2000,"Disco y electrónica","Inglés"],
+["uSD4vsh1zDA","I Gotta Feeling","The Black Eyed Peas",2009,"Disco y electrónica","Inglés"],
+["0R4ZiXlWig8","Ahí estás tú","Chambao",2002,"Flamenco y rumba","Español"],
+["NOjgze5Nmzc","Vino tinto","Estopa",2001,"Flamenco y rumba","Español"],
+["8_QY5gFQUTg","Obsesión","Aventura",2002,"Latina","Español"],
+["qExd-3oCTl4","Colgando en tus manos","Carlos Baute",2008,"Latina","Español"],
+["rs6Y4kZ8qtw","Me gustas tú","Manu Chao",2001,"Latina","Español"],
+["Ns9YYSqLxyI","Valió la pena","Marc Anthony",2004,"Latina","Español"],
+["eVTXPUF4Oz4","In the End","Linkin Park",2000,"Metal","Inglés"],
+["kXYiU_JCYtU","Numb","Linkin Park",2003,"Metal","Inglés"],
+["CSvFpBOe8eY","Chop Suey!","System of a Down",2001,"Metal","Inglés"],
+["tkuiGBnYQ8E","Quisiera ser","Alejandro Sanz",2000,"Pop","Español"],
+["mk10O26j5-k","Sin miedo a nada","Alex Ubago",2001,"Pop","Español"],
+["7bVurgRg_r0","El universo sobre mí","Amaral",2005,"Pop","Español"],
+["qcC92ZnhGQY","Sin ti no soy nada","Amaral",2002,"Pop","Español"],
+["90GqAf3zJ8s","Malo","Bebe",2004,"Pop","Español"],
+["bUkJLkoh3kA","Rosa pastel","Belanova",2007,"Pop","Español"],
+["bnVUHWCynig","Halo","Beyoncé",2008,"Pop","Inglés"],
+["LOZuxwVk7TU","Toxic","Britney Spears",2003,"Pop","Inglés"],
+["yKNxeF4KMsY","Yellow","Coldplay",2000,"Pop","Inglés"],
+["gra-sIV1n4U","Ave María","David Bisbal",2002,"Pop","Español"],
+["5PNlRnz-KU4","Ya nada volverá a ser como antes","El Canto del Loco",2005,"Pop","Español"],
+["nHxam-MQg-o","Zapatillas","El Canto del Loco",2005,"Pop","Español"],
+["mv85VBSMoSw","Lo noto","Hombres G",2002,"Pop","Español"],
+["kMIaYXxLnUA","A Dios le pido","Juanes",2002,"Pop","Español"],
+["kRt2sRyup6A","La camisa negra","Juanes",2005,"Pop","Español"],
+["tIpzfs5tBJU","Limón y sal","Julieta Venegas",2006,"Pop","Español"],
+["WCQuf90qf9U","La bomba","King África",2000,"Pop","Español"],
+["YqecOmezgSw","Cuéntame al oído","La Oreja de Van Gogh",2000,"Pop","Español"],
+["cx5qVmtfayA","La playa","La Oreja de Van Gogh",2000,"Pop","Español"],
+["nYnLVWXmRm8","Rosas","La Oreja de Van Gogh",2003,"Pop","Español"],
+["qrO4YZeyl0I","Bad Romance","Lady Gaga",2009,"Pop","Inglés"],
+["bESGLojNYSo","Poker Face","Lady Gaga",2008,"Pop","Inglés"],
+["AMT698ArSfQ","Aserejé","Las Ketchup",2002,"Pop","Español"],
+["xErS7G3-tCQ","Sobreviviré","Mónica Naranjo",2000,"Pop","Español"],
+["rd8ZFtD5rM8","Tenía tanto que darte","Nena Daconte",2008,"Pop","Español"],
+["dfNWfnzUl4U","Y yo sigo aquí","Paulina Rubio",2000,"Pop","Español"],
+["A9UdCLGvjXg","Princesas","Pereza",2005,"Pop","Español"],
+["QZKrLIoMyxY","Yo quisiera","Reik",2005,"Pop","Español"],
+["CvBfHwUxHIk","Umbrella","Rihanna",2007,"Pop","Inglés"],
+["DUT5rEU6pqM","Hips Don't Lie","Shakira",2006,"Pop","Inglés"],
+["Dsp_8Lm1eSk","La tortura","Shakira",2005,"Pop","Español"],
+["5qm8PH4xAss","In Da Club","50 Cent",2003,"Rap","Inglés"],
+["vXtJkDHEAAc","Atrévete-te-te","Calle 13",2005,"Rap","Español"],
+["xFYQQPAOz7Y","Lose Yourself","Eminem",2002,"Rap","Inglés"],
+["eJO5HU_7_1w","The Real Slim Shady","Eminem",2000,"Rap","Inglés"],
+["vk6014HuxcE","Empire State of Mind","JAY-Z",2009,"Rap","Inglés"],
+["6vwNcNOTVzY","Gold Digger","Kanye West",2005,"Rap","Inglés"],
+["PsO6ZnUZI0g","Stronger","Kanye West",2007,"Rap","Inglés"],
+["Gh_CP4NDhNM","Rap español","Nach",2008,"Rap","Español"],
+["GeZZr_p6vB8","Hot in Herre","Nelly",2002,"Rap","Inglés"],
+["PWgvGjAhvIw","Hey Ya!","OutKast",2003,"Rap","Inglés"],
+["Z-9Jds5QNj0","El liricista en el tejado","SFDK",2003,"Rap","Español"],
+["gM_h1dUhs4U","Yo contra todos","SFDK",2005,"Rap","Español"],
+["GtUVQei3nX4","Drop It Like It's Hot","Snoop Dogg",2004,"Rap","Inglés"],
+["WpYeekQkAdc","Where Is the Love?","The Black Eyed Peas",2003,"Rap","Inglés"],
+["AFRL-t2sEVU","Vivir para contarlo","Violadores del Verso",2006,"Rap","Español"],
+["HXceurkQcCs","Get Busy","Sean Paul",2003,"Reggae y ska","Inglés"],
+["s3jpSLNfsZI","Eso eh","Alexis & Fido",2005,"Reguetón","Español"],
+["CCF1_jI8Prk","Gasolina","Daddy Yankee",2004,"Reguetón","Español"],
+["Q4tXlevaqHA","Impacto","Daddy Yankee",2007,"Reguetón","Español"],
+["8MpVPbN3_eE","Lo que pasó, pasó","Daddy Yankee",2004,"Reguetón","Español"],
+["EcOCb6veGao","Rompe","Daddy Yankee",2005,"Reguetón","Español"],
+["8einbrSxt0M","Angelito","Don Omar",2006,"Reguetón","Español"],
+["zODmu06pqvg","Dile","Don Omar",2004,"Reguetón","Español"],
+["9jTVyT5Xj3E","Quiero bailar","Ivy Queen",2004,"Reguetón","Español"],
+["kVsYckNXYqM","Papi chulo... te traigo el mmmm","Lorna",2003,"Reguetón","Español"],
+["QCu3mkFaLrE","Si no le contesto","Plan B",2009,"Reguetón","Español"],
+["PnpEOtzb668","Pa' que retozen","Tego Calderón",2003,"Reguetón","Español"],
+["IB26aqeT5Sw","El tra","Tito El Bambino",2007,"Reguetón","Español"],
+["YUXH2DqVOC8","Abusadora","Wisin & Yandel",2009,"Reguetón","Español"],
+["WG9qYNYejDo","Llamé pa' verte","Wisin & Yandel",2005,"Reguetón","Español"],
+["C3lXxoQPqoA","Rakata","Wisin & Yandel",2005,"Reguetón","Español"],
+["yfCZGk8eCUk","Sexy Movimiento","Wisin & Yandel",2007,"Reguetón","Español"],
+["jR_j-LPLBvU","Yo voy","Zion & Lennox",2004,"Reguetón","Español"],
+["3YxaaGgTQYM","Bring Me to Life","Evanescence",2003,"Rock","Inglés"],
+["TLpDnHhHMfs","La vereda de la puerta de atrás","Extremoduro",2002,"Rock","Español"],
+["8qz8FqmTsJY","La casa por el tejado","Fito & Fitipaldis",2003,"Rock","Español"],
+["iUXs4Nt3Y7Y","Por la boca vive el pez","Fito & Fitipaldis",2006,"Rock","Español"],
+["GxQjx7FkmNA","Soldadito marinero","Fito & Fitipaldis",2005,"Rock","Español"],
+["HyHNuVaZJ-k","Feel Good Inc.","Gorillaz",2005,"Rock","Inglés"],
+["tZapJzlivGY","Allí donde solíamos gritar","Love of Lesbian",2009,"Rock","Español"],
+["0J2QdDbelmY","Seven Nation Army","The White Stripes",2003,"Rock","Inglés"],
+["4LEF7m8Ed8U","Copenhague","Vetusta Morla",2008,"Rock","Español"],
+["TJAfLE39ZZ8","Back to Black","Amy Winehouse",2006,"Soul y R&B","Inglés"],
+["KUmZp8pR1uc","Rehab","Amy Winehouse",2006,"Soul y R&B","Inglés"],
+["-N4jf6rtyuw","Crazy","Gnarls Barkley",2006,"Soul y R&B","Inglés"],
+["GxBSyx85Kp8","Yeah!","Usher",2004,"Soul y R&B","Inglés"],
+["v3-9eDFDAFw","Tu jardín con enanitos","Melendi",2014,"Cantautor","Español"],
+["IcrbM1l_BoI","Wake Me Up","Avicii",2013,"Disco y electrónica","Inglés"],
+["5NV6Rdv1a3I","Get Lucky","Daft Punk",2013,"Disco y electrónica","Inglés"],
+["JRfuAukYTKg","Titanium","David Guetta",2011,"Disco y electrónica","Inglés"],
+["lIe4VHXpftg","Te voy a esperar","Juan Magán",2012,"Disco y electrónica","Español"],
+["YqeW9_5kURI","Lean On","Major Lazer",2015,"Disco y electrónica","Inglés"],
+["0zGcUoRlhmw","Closer","The Chainsmokers",2016,"Disco y electrónica","Inglés"],
+["p7bfOZek9t4","Con altura","Rosalía",2019,"Flamenco y rumba","Español"],
+["Rht7rBHuXW8","Malamente","Rosalía",2018,"Flamenco y rumba","Español"],
+["-UV0QGLmYys","La bicicleta","Carlos Vives y Shakira",2016,"Latina","Español"],
+["NUsoVlDFqZg","Bailando","Enrique Iglesias",2014,"Latina","Español"],
+["VMp55KH_3wo","La gozadera","Gente de Zona",2015,"Latina","Español"],
+["XoNCV9BsU9c","Si no te quisiera","Juan Magán",2015,"Latina","Español"],
+["YXnjy5YlDwk","Vivir mi vida","Marc Anthony",2013,"Latina","Español"],
+["pRpeEdMmmQ0","Waka Waka (This Time for Africa)","Shakira",2010,"Latina","Inglés"],
+["YQHsXMglC9A","Hello","Adele",2015,"Pop","Inglés"],
+["rYEDA3JcQqw","Rolling in the Deep","Adele",2010,"Pop","Inglés"],
+["bHTfTPIMnaw","Teléfono","Aitana",2018,"Pop","Español"],
+["li_smPIZOZs","Lo siento","Beret",2018,"Pop","Español"],
+["JGwWNGJdvx8","Shape of You","Ed Sheeran",2017,"Pop","Inglés"],
+["lp-EO5I60KA","Thinking Out Loud","Ed Sheeran",2014,"Pop","Inglés"],
+["8UVNT4wvIGY","Somebody That I Used to Know","Gotye",2011,"Pop","Inglés"],
+["CevxZvSJLk8","Roar","Katy Perry",2013,"Pop","Inglés"],
+["KQ6zr6kCPj8","Party Rock Anthem","LMFAO",2011,"Pop","Inglés"],
+["OPf0YbXqDm0","Uptown Funk","Mark Ronson",2014,"Pop","Inglés"],
+["9bZkp7q19f0","Gangnam Style","PSY",2012,"Pop","Coreano"],
+["F0rwOsAteXM","Solamente tú","Pablo Alborán",2010,"Pop","Español"],
+["i-yeB7JL00Q","Tanto","Pablo Alborán",2012,"Pop","Español"],
+["UKbhDRxm3Vc","Mi nuevo vicio","Paulina Rubio y Morat",2015,"Pop","Español"],
+["QFs3PIZb3js","Propuesta indecente","Romeo Santos",2013,"Pop","Español"],
+["ghAvJMxE1qo","Un año","Sebastián Yatra",2019,"Pop","Español"],
+["2vjPBrBU-TM","Chandelier","Sia",2014,"Pop","Inglés"],
+["nfWlot6h_JM","Shake It Off","Taylor Swift",2014,"Pop","Inglés"],
+["4NRXx6U8ABQ","Blinding Lights","The Weeknd",2019,"Pop","Inglés"],
+["aNHwNreDp3A","El mismo sol","Álvaro Soler",2015,"Pop","Español"],
+["tCe7VFfrh6E","Reproches","Ayax y Prok",2017,"Rap","Español"],
+["nsm4ReJaED0","Mala mujer","C. Tangana",2017,"Rap","Español"],
+["ltmO9XQVdSg","Tú me dejaste de querer","C. Tangana",2020,"Rap","Español"],
+["hsm4poTWjMs","WAP","Cardi B",2020,"Rap","Inglés"],
+["xpVfcZ0ZcFM","God's Plan","Drake",2018,"Rap","Inglés"],
+["uxpDa-c-4Mc","Hotline Bling","Drake",2015,"Rap","Inglés"],
+["uelHwf8o7_U","Love the Way You Lie","Eminem",2010,"Rap","Inglés"],
+["zDZo9YOqcwM","Mitad y mitad","Kase.O",2016,"Rap","Español"],
+["tvTRZJ-4EyI","HUMBLE.","Kendrick Lamar",2017,"Rap","Inglés"],
+["r7qovpFAGrQ","Old Town Road","Lil Nas X",2019,"Rap","Inglés"],
+["QK8mJJJvaes","Thrift Shop","Macklemore & Ryan Lewis",2012,"Rap","Inglés"],
+["2epPVxmU0IM","33","Mala Rodríguez",2013,"Rap","Español"],
+["GL_BaF283TM","Cicatrices","Natos y Waor",2018,"Rap","Español"],
+["Q4Js9OEODHM","A mí","Rels B",2018,"Rap","Español"],
+["6ONRf7h3Mdk","SICKO MODE","Travis Scott",2018,"Rap","Inglés"],
+["0VR3dfZf9Yg","China","Anuel AA",2019,"Reguetón","Español"],
+["acEOASYioGY","Callaíta","Bad Bunny",2019,"Reguetón","Español"],
+["GtSRKwDCaZM","Yo perreo sola","Bad Bunny",2020,"Reguetón","Español"],
+["GMFewiplIbw","Mayores","Becky G",2017,"Reguetón","Español"],
+["7jpqqBX-Myw","Reggaetón lento","CNCO",2016,"Reguetón","Español"],
+["ixkoVwKQaJg","Taki Taki","DJ Snake y Ozuna",2018,"Reguetón","Español"],
+["sGIm0-dQd8M","Dura","Daddy Yankee",2018,"Reguetón","Español"],
+["6BTjG-dhf5s","Limbo","Daddy Yankee",2012,"Reguetón","Español"],
+["aDCcLQto5BM","Me rehúso","Danny Ocean",2016,"Reguetón","Español"],
+["7zp1TbLFPp8","Danza Kuduro","Don Omar",2010,"Reguetón","Español"],
+["IWELYcYYhWc","Contando lunares","Don Patricio",2019,"Reguetón","Español"],
+["TapXs54Ah3E","Ay vamos","J Balvin",2014,"Reguetón","Español"],
+["zZjSX01P5dE","Ginza","J Balvin",2015,"Reguetón","Español"],
+["wnJ6LuUFpMo","Mi gente","J Balvin",2017,"Reguetón","Español"],
+["JWESLtAKKlU","Safari","J Balvin",2016,"Reguetón","Español"],
+["QaXhVryxVBk","Bichota","Karol G",2020,"Reguetón","Español"],
+["tbneQDc2H3I","Tusa","Karol G",2019,"Reguetón","Español"],
+["-dvftyeRYzM","Ya no quiero ná","Lola Indigo",2018,"Reguetón","Español"],
+["kJQP7kiw5Fk","Despacito","Luis Fonsi",2017,"Reguetón","Español"],
+["YZxmoOvqWek","Soltera","Lunay",2019,"Reguetón","Español"],
+["t_jHrUE5IOk","Felices los 4","Maluma",2017,"Reguetón","Español"],
+["pK060iUFWXg","Hawái","Maluma",2020,"Reguetón","Español"],
+["hXI8RQYC36Q","El perdón","Nicky Jam",2015,"Reguetón","Español"],
+["kkx-7fsiWgg","Hasta el amanecer","Nicky Jam",2016,"Reguetón","Español"],
+["OxxggwHFj7M","Travesuras","Nicky Jam",2014,"Reguetón","Español"],
+["Yv8SiV7t_Hc","Te boté","Nio García",2018,"Reguetón","Español"],
+["KWGrPNqz4uc","Se preparó","Ozuna",2017,"Reguetón","Español"],
+["8EFalFXALEA","Calma","Pedro Capó",2019,"Reguetón","Español"],
+["y7d9VLRO3vc","Déjala que vuelva","Piso 21",2018,"Reguetón","Español"],
+["3d8MPbaTneE","Tattoo","Rauw Alejandro",2020,"Reguetón","Español"],
+["t_qn-f7XfJo","Otro trago","Sech",2019,"Reguetón","Español"],
+["6R5i6wQCOCQ","Otra vez","Zion & Lennox",2016,"Reguetón","Español"],
+["7wtfhZwyrcc","Believer","Imagine Dragons",2017,"Rock","Inglés"],
+["pXRviuL6vMY","Stressed Out","Twenty One Pilots",2015,"Rock","Inglés"]
+].map(([id,titulo,artista,anio,genero,idioma]) => ({id,titulo,artista,anio,genero,idioma,decada:Math.min(2010,Math.floor(anio/10)*10)}));
+
+const MODOS = {
+  titulo:   {n:"Título",           d:"Adivinad cómo se llama. 1 punto."},
+  artista:  {n:"Artista",          d:"Adivinad quién la canta. 1 punto."},
+  ambos:    {n:"Título y artista", d:"1 punto por cada acierto."},
+  relampago:{n:"Relámpago",        d:"Suenan 5 segundos. Cuanto antes, más puntos."},
+  opciones: {n:"4 opciones",       d:"Elegid el título entre cuatro. 1 punto."},
+  anio:     {n:"¿De qué año?",     d:"1 punto al que más se acerque, 3 si lo clava."}
+};
+const NIVELES = [{s:5,p:3},{s:10,p:2},{s:20,p:1}];
+const DEC = {1960:"Años 60",1970:"Años 70",1980:"Años 80",1990:"Años 90",2000:"Años 2000",2010:"2010 a 2020"};
+const SELLOS = ["#D3241F","#1F4FD8","#0B7A5B","#A3267F","#B24A00"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
+const pts = n => n + (n === 1 ? " punto" : " puntos");
+const baraja = l => { l = l.slice(); for (let i = l.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [l[i],l[j]] = [l[j],l[i]]; } return l; };
+const guardaLS = (k,v) => { try { localStorage.setItem("cancion."+k, JSON.stringify(v)); } catch(e){} };
+const leeLS = k => { try { return JSON.parse(localStorage.getItem("cancion."+k)); } catch(e){ return null; } };
+
+let P = null;                       // partida: equipos, rondas, ronda en curso
+let R = null;                       // ronda en curso (también en P.ronda)
+let S = null;                       // canción en curso (no se guarda)
+let oidas = leeLS("oidas") || [];   // para no repetir canciones entre partidas
+const rotas = new Set();            // vídeos que han fallado hoy
+const cfg = Object.assign({modo:"titulo",decada:"",genero:"",idioma:"",n:10,quien:"pulsador",ini:"0"}, leeLS("cfg"));
+
+/* ---------- pantallas y marcador ---------- */
+function ver(p) {
+  for (const s of document.querySelectorAll("main>section")) s.hidden = s.id !== "p-"+p;
+  $("marcador").hidden = p === "inicio" || p === "final";
+  $("error").hidden = true;
+  if (P) { P.pantalla = p; guarda(); marcador(); }
+  scrollTo(0,0);
+}
+const guarda = () => guardaLS("partida", P);
+const total = i => P.rondas.reduce((t,r) => t + r.pts[i], 0) + (R ? R.pts[i] : 0);
+function marcador() {
+  $("marcador").innerHTML = P.eq.map((e,i) => `<div class="tanto ${"ab"[i]}"><b>${total(i)}</b><div><strong>${esc(e.nombre)}</strong>${R ? "Esta ronda: "+R.pts[i] : "Total"}</div></div>`).join("");
+}
+function error(t) { $("error").textContent = t; $("error").hidden = false; $("error").scrollIntoView({block:"nearest"}); }
+
+/* ---------- inicio ---------- */
+function inicio() {
+  const g = leeLS("partida");
+  $("seguir").hidden = !(g && g.pantalla !== "final" && (g.rondas.length || g.ronda));
+  if (!$("seguir").hidden) {
+    const t = i => g.rondas.reduce((s,r) => s+r.pts[i],0) + (g.ronda ? g.ronda.pts[i] : 0);
+    $("seguir-txt").textContent = `${g.eq[0].nombre} ${t(0)}, ${g.eq[1].nombre} ${t(1)}`;
+  }
+  const e = leeLS("equipos") || [];
+  ["a","b"].forEach((x,i) => { if (e[i]) { $("n"+x).value = e[i].nombre; $("j"+x).value = e[i].jug.join(", "); } });
+  P = R = null; ver("inicio");
+}
+function nueva(eq) { P = {eq, rondas:[], ronda:null, usadas:[], sale:0}; R = null; guardaLS("equipos", eq); elegir(); }
+$("b-empezar").onclick = () => nueva(["a","b"].map((x,i) => ({
+  nombre: $("n"+x).value.trim() || ["Rojos","Azules"][i],
+  jug: $("j"+x).value.split(",").map(s => s.trim()).filter(Boolean)
+})));
+$("b-seguir").onclick = () => {
+  P = leeLS("partida"); R = P.ronda;
+  if (R && R.i >= R.n) finRonda(); else if (R) { ver("juego"); cancion(); } else elegir();
+};
+
+/* ---------- elegir ronda ---------- */
+const filtra = c => (!cfg.decada || c.decada === +cfg.decada) && (!cfg.genero || c.genero === cfg.genero) && (!cfg.idioma || c.idioma === cfg.idioma) && !rotas.has(c.id);
+const libres = () => CANCIONES.filter(c => filtra(c) && !P.usadas.includes(c.id));
+const nombreCat = () => [cfg.decada && DEC[cfg.decada], cfg.genero, cfg.idioma && "en "+cfg.idioma.toLowerCase()].filter(Boolean).join(", ") || "De todo";
+
+function chips(id, clave, lista) {
+  $(id).innerHTML = lista.map(([v,t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(cfg[clave]) === String(v)}">${t}</button>`).join("");
+  $(id).onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    cfg[clave] = clave === "n" ? +b.dataset.v : b.dataset.v;
+    for (const x of $(id).children) x.setAttribute("aria-pressed", x === b);
+    guardaLS("cfg", cfg); cuenta();
+  };
+}
+function cuenta() {
+  const n = libres().length;
+  $("fs-quien").hidden = cfg.modo === "anio";
+  $("fs-ini").hidden = cfg.modo === "relampago";
+  $("hay").textContent = n === 0 ? "No quedan canciones con esa combinación. Cambia la década, el género o el idioma."
+    : n < cfg.n ? `Con esa combinación ${n === 1 ? "solo queda 1 canción" : "quedan "+n+" canciones"}: la ronda será más corta.`
+    : `Hay ${n} canciones para elegir al azar.`;
+  $("b-ronda").disabled = !n;
+}
+function elegir() {
+  const generos = [...new Set(CANCIONES.map(c => c.genero))].sort((a,b) => CANCIONES.filter(c => c.genero===b).length - CANCIONES.filter(c => c.genero===a).length);
+  $("tit-ronda").textContent = "Ronda " + (P.rondas.length+1);
+  chips("f-modo","modo",Object.entries(MODOS).map(([k,m]) => [k,`<strong>${m.n}</strong>${m.d}`]));
+  chips("f-decada","decada",[["","Todas"],...Object.entries(DEC)]);
+  chips("f-genero","genero",[["","Todos"],...generos.map(g => [g,esc(g)])]);
+  chips("f-idioma","idioma",[["","Todos"],["Español","Español"],["Inglés","Inglés"]]);
+  chips("f-n","n",[[5,"5"],[10,"10"],[15,"15"]]);
+  chips("f-quien","quien",[["pulsador","El primero que pulse"],["turnos","Por turnos, con rebote"]]);
+  chips("f-ini","ini",[["0","Desde el principio"],["60","En el minuto 1"]]);
+  $("b-fin1").hidden = !P.rondas.length;
+  cuenta(); ver("elegir");
+}
+$("b-ronda").onclick = () => {
+  const l = baraja(libres());
+  const cola = [...l.filter(c => !oidas.includes(c.id)), ...l.filter(c => oidas.includes(c.id)).sort((a,b) => oidas.indexOf(a.id)-oidas.indexOf(b.id))].map(c => c.id);
+  R = P.ronda = {modo:cfg.modo, cat:nombreCat(), decada:+cfg.decada||0, quien:cfg.quien, ini:cfg.modo==="relampago" ? 60 : +cfg.ini, n:Math.min(cfg.n,cola.length), i:0, cola, pts:[0,0]};
+  ver("juego"); cancion();
+};
+
+/* ---------- reproductor de YouTube ---------- */
+let yt = null, ytListo = false, pendiente = null, apiPedida = false, vigia = 0, fallos = 0;
+function pideApi() {
+  if (apiPedida) return; apiPedida = true;
+  const s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  s.onerror = () => { apiPedida = false; s.remove(); sinRed(); };
+  document.head.append(s);
+}
+window.onYouTubeIframeAPIReady = () => { if (pendiente) pon(pendiente.id, pendiente.ini); };
+function pon(id, ini) {
+  pendiente = {id, ini};
+  if (!window.YT || !YT.Player) return pideApi();
+  if (!yt) {
+    const d = document.createElement("div"); $("video").append(d);
+    const vars = {autoplay:1, controls:1, playsinline:1, rel:0, start:ini};
+    if (location.origin.startsWith("http")) vars.origin = location.origin;
+    yt = new YT.Player(d, {width:"100%", height:"100%", videoId:id, playerVars:vars, events:{
+      onReady: () => { ytListo = true; if (pendiente.id !== id) yt.loadVideoById({videoId:pendiente.id,startSeconds:pendiente.ini}); else yt.playVideo(); },
+      onStateChange: e => estadoYT(e.data),
+      onError: () => videoRoto()
+    }});
+  } else if (ytListo) yt.loadVideoById({videoId:id, startSeconds:ini});
+}
+const play = () => { if (ytListo) yt.playVideo(); };
+const pausa = () => { if (ytListo) yt.pauseVideo(); };
+function ir(s) { if (ytListo) { yt.seekTo(s, true); yt.playVideo(); } }
+
+function vigila() {                 // si no arranca solo, el toque pasa directo al vídeo
+  clearTimeout(vigia);
+  vigia = setTimeout(() => {
+    if (!S || S.sono) return;
+    if (!ytListo) return sinRed();
+    if (yt.getPlayerState() === 3) { aviso("Conexión lenta, cargando"); return vigila(); }
+    $("tapa").classList.add("toca"); aviso("Toca el disco para que suene");
+  }, 6000);
+}
+function sinRed() {
+  if (!S || S.fase === "revelada") return;
+  aviso("Sin conexión con YouTube");
+  error("No se puede cargar YouTube. Comprueba la conexión y pulsa «Repetir».");
+}
+function estadoYT(e) {
+  if (!S) { if (e === 1) pausa(); return; }
+  const suena = e === 1;
+  $("escena").classList.toggle("suena", suena);
+  if (suena) {
+    if (S.fase === "responde") return pausa();
+    if (S.fase === "alto") return pausa();
+    S.sono = true; fallos = 0; clearTimeout(vigia);
+    $("tapa").classList.remove("toca"); $("error").hidden = true;
+    aviso("");
+  } else if (S.sono && S.fase === "suena" && (e === 2 || e === 0)) aviso("En pausa");
+  if (S.sono) mandos();
+}
+function videoRoto() {
+  if (!S || S.fase === "revelada") return;
+  if (location.protocol === "file:") { clearTimeout(vigia); aviso("Aquí no puede sonar"); return error("YouTube no funciona con el archivo abierto desde el dispositivo. Abre el juego desde su dirección web de GitHub."); }
+  if (++fallos >= 6) { clearTimeout(vigia); aviso("No suena"); fallos = 0; return error("Varios vídeos seguidos han fallado. Comprueba la conexión y pulsa «Otra canción»."); }
+  cambia(true);
+}
+function cambia(rota) {             // sustituye la canción sin gastar turno
+  const id = R.cola.splice(R.i,1)[0];
+  if (rota) rotas.add(id); else P.usadas.push(id);
+  R.n = Math.min(R.n, R.cola.length);
+  if (R.i >= R.n) return finRonda();
+  guarda(); cancion();
+}
+setInterval(() => {                 // corte del modo relámpago
+  if (!S || S.fase !== "suena" || R.modo !== "relampago" || !S.sono || !ytListo) return;
+  const lim = NIVELES[S.nivel].s, t = yt.getCurrentTime() - R.ini;
+  if (t >= lim) { S.fase = "alto"; pausa(); aviso("Se acabó el trozo"); zona(); mandos(); }
+  else if (yt.getPlayerState() === 1) aviso(Math.max(1,Math.ceil(lim - t)) + " s");
+}, 120);
+
+/* ---------- una canción ---------- */
+const aviso = t => { $("aviso").textContent = t; $("aviso").hidden = !t; };
+const actual = () => CANCIONES.find(c => c.id === R.cola[R.i]);
+const quienSale = i => { const j = P.eq[i].jug; return j.length ? j[P.sale % j.length] : ""; };
+function cancion() {
+  const c = actual();
+  if (!c) return finRonda();
+  S = {c, fase:"suena", sono:false, eq:-1, fuera:[], nivel:0, items:null, ops:null, anios:null};
+  if (R.modo === "opciones") {
+    const f = CANCIONES.filter(x => x.titulo !== c.titulo);
+    const afin = x => (x.idioma === c.idioma ? 2 : 0) + (x.decada === c.decada ? 2 : 0) + (x.genero === c.genero ? 1 : 0);
+    const otras = [];
+    for (const x of baraja(f).sort((a,b) => afin(b)-afin(a))) { if (!otras.includes(x.titulo)) otras.push(x.titulo); if (otras.length === 3) break; }
+    S.ops = baraja([c.titulo, ...otras]);
+  }
+  if (R.modo === "anio") { const m = R.decada ? R.decada + 5 : 1990; S.anios = [m,m]; }
+  if (R.quien === "turnos" && R.modo !== "anio") S.turno = P.sale % 2;
+  $("tapa").hidden = false; $("tapa").classList.remove("toca"); $("escena").classList.remove("suena");
+  $("disco").style.setProperty("--sello", SELLOS[R.i % SELLOS.length]);
+  $("d1").textContent = R.decada ? (R.decada === 2010 ? "2010+" : R.decada < 2000 ? "Los "+R.decada%100 : "2000") : "Hit";
+  $("d2").textContent = `${R.i+1} de ${R.n}`;
+  aviso("Cargando la canción"); $("error").hidden = true;
+  marcador(); mandos(); zona(); scrollTo(0,0);
+  pausa(); pon(c.id, R.ini); vigila();
+}
+function mandos() {
+  const m = $("mandos"); m.hidden = S.fase === "revelada" || S.fase === "responde";
+  if (m.hidden) return;
+  const son = ytListo && yt.getPlayerState && yt.getPlayerState() === 1;
+  m.innerHTML = `<button data-x="rep">Repetir</button>` +
+    (R.modo === "relampago" ? "" : `<button data-x="pau">${S.sono && !son ? "Reanudar" : "Pausa"}</button><button data-x="mas">Avanzar 15 s</button>`) +
+    `<button data-x="otra">Otra canción</button>`;
+}
+$("mandos").onclick = e => {
+  const x = e.target.dataset.x; if (!x || !S) return;
+  if (x === "otra") return cambia(false);
+  if (x === "rep") { if (!S.sono) { pon(S.c.id, R.ini); vigila(); return; } if (S.fase === "alto") { S.fase = "suena"; zona(); } return ir(R.ini); }
+  if (!S.sono) return;
+  if (x === "pau") yt.getPlayerState() === 1 ? pausa() : play();
+  if (x === "mas") ir(yt.getCurrentTime() + 15);
+};
+const valor = () => R.modo === "relampago" ? NIVELES[S.nivel].p : 1;
+const conJug = i => { const j = quienSale(i); return j ? `<small>Responde ${esc(j)}</small>` : ""; };
+
+function zona() {
+  const z = $("zona"), c = S.c;
+  $("b-cortar").hidden = false;
+  if (S.fase === "revelada") {
+    let extra = "";
+    if (R.modo === "anio") extra = `<p class="nota">${P.eq.map((e,i) => { const d = Math.abs(S.anios[i]-c.anio); return `${esc(e.nombre)} dijo ${S.anios[i]} (${d ? "a "+d+(d===1?" año":" años") : "¡exacto!"})`; }).join(". ")}.</p>`;
+    z.innerHTML = `<div class="panel sol"><p class="t">${esc(c.titulo)}</p><p><strong>${esc(c.artista)}</strong>, ${c.anio}</p>${extra}</div>
+      <div class="panel">${S.items.map((it,k) => `<div class="reparto"><p>${it.n}</p>${P.eq.map((e,i) => `<button class="${"ab"[i]}" data-k="${k}" data-e="${i}" aria-pressed="${it.p[i] > 0}">${esc(e.nombre)}${it.p[i] ? " +"+it.p[i] : ""}</button>`).join("")}</div>`).join("")}
+      <p class="nota">Toca un equipo para darle o quitarle los puntos.</p></div>
+      <button class="pri" data-x="sig">${R.i+1 >= R.n ? "Acabar la ronda" : "Siguiente canción"}</button>`;
+    return;
+  }
+  if (R.modo === "anio") {
+    const [mn,mx] = R.decada ? [R.decada, R.decada + (R.decada === 2010 ? 10 : 9)] : [1960,2020];
+    z.innerHTML = `<div class="panel">${P.eq.map((e,i) => `<div class="anio ${"ab"[i]}" style="display:block"><div><span>${esc(e.nombre)}${quienSale(i) ? ": "+esc(quienSale(i)) : ""}</span><output id="o${i}">${S.anios[i]}</output></div>
+      <div class="pasos"><button data-a="${i}" data-d="-1" aria-label="Un año menos">−</button><input type="range" min="${mn}" max="${mx}" value="${S.anios[i]}" data-a="${i}" aria-label="Año de ${esc(e.nombre)}"><button data-a="${i}" data-d="1" aria-label="Un año más">+</button></div></div>`).join("")}</div>
+      <button class="pri" data-x="anio">Ver el año</button>`;
+    return;
+  }
+  if (S.eq < 0 && S.turno == null) {
+    z.innerHTML = `<div class="pulsadores">${P.eq.map((e,i) => `<button class="pulsa ${"ab"[i]}" data-p="${i}" ${S.fuera.includes(i) ? "disabled" : ""}>${esc(e.nombre)}${conJug(i)}</button>`).join("")}</div>`;
+  } else {
+    const i = S.eq >= 0 ? S.eq : S.turno;
+    z.innerHTML = `<div class="turno ${"ab"[i]}">Responde ${esc(P.eq[i].nombre)}${quienSale(i) ? `<small>Le toca a ${esc(quienSale(i))}</small>` : ""}</div>`;
+    if (R.modo !== "opciones") z.innerHTML += `<button class="pri" data-x="ver">Ver la respuesta</button>` + (S.fuera.length ? "" : `<button class="sec" data-x="reb">Ha fallado: rebote para ${esc(P.eq[1-i].nombre)}</button>`);
+  }
+  if (R.modo === "opciones") {
+    const act = S.eq >= 0 || S.turno != null;
+    z.innerHTML += `<div class="ops">${S.ops.map((o,k) => `<button data-o="${k}" class="${(S.malas||[]).includes(k) ? "mal" : ""}" ${act && !(S.malas||[]).includes(k) ? "" : "disabled"}>${esc(o)}</button>`).join("")}</div>`;
+  }
+  if (R.modo === "relampago" && S.eq < 0 && S.nivel < 2) { const n = NIVELES[S.nivel+1]; z.innerHTML += `<p style="text-align:center">Ahora vale <strong>${pts(valor())}</strong></p><button class="sec" data-x="niv">Escuchar ${n.s} segundos (valdrá ${pts(n.p)})</button>`; }
+  if (S.eq < 0 && S.turno == null) z.innerHTML += `<button class="txt" data-x="ver">Nadie la sabe: ver la respuesta</button>`;
+}
+function revela(gana) {             // gana: equipo que se lleva los puntos, o -1
+  const c = S.c, p = i => i === gana ? valor() : 0;
+  if (R.modo === "anio") {
+    const d = S.anios.map(a => Math.abs(a - c.anio)), m = Math.min(...d);
+    S.items = [{n:"Se lleva los puntos", v:1, libre:true, p:d.map(x => x === 0 ? 3 : x === m ? 1 : 0)}];
+  } else {
+    const nom = {titulo:["¿Quién ha acertado el título?"],relampago:["¿Quién ha acertado el título?"],opciones:["¿Quién ha acertado?"],artista:["¿Quién ha acertado el artista?"],ambos:["¿Quién ha acertado el título?","¿Quién ha acertado el artista?"]}[R.modo];
+    S.items = nom.map(n => ({n, v:valor(), p:[p(0),p(1)]}));
+  }
+  S.fase = "revelada";
+  P.usadas.push(c.id); oidas = oidas.filter(x => x !== c.id).concat(c.id); guardaLS("oidas", oidas);
+  clearTimeout(vigia); $("error").hidden = true; $("tapa").hidden = true; play();
+  mandos(); zona(); $("b-cortar").hidden = true; suma(); scrollTo(0,0);
+}
+function suma() {                   // recalcula los puntos de esta canción
+  if (!S.base) S.base = R.pts.slice();
+  R.pts = S.base.map((b,i) => b + S.items.reduce((t,it) => t + it.p[i], 0));
+  P.ronda = Object.assign({}, R, {i:R.i+1});   // si se recarga la página, sigue en la próxima
+  guarda(); marcador();
+}
+$("zona").oninput = e => { const a = e.target.dataset.a; if (a != null) { S.anios[a] = +e.target.value; $("o"+a).textContent = e.target.value; } };
+$("zona").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.d) { const r = b.parentElement.querySelector("input"); r.value = +r.value + +d.d; S.anios[d.a] = +r.value; $("o"+d.a).textContent = r.value; }
+  else if (d.p) { S.eq = +d.p; S.fase = "responde"; pausa(); aviso("¡Alto!"); $("escena").classList.remove("suena"); mandos(); zona(); if (navigator.vibrate) navigator.vibrate(80); }
+  else if (d.o) {
+    const i = S.eq >= 0 ? S.eq : S.turno;
+    if (S.ops[d.o] === S.c.titulo) revela(i);
+    else { (S.malas = S.malas || []).push(+d.o); S.fuera.length ? revela(-1) : rebote(); }
+  }
+  else if (d.k) {
+    const it = S.items[d.k], i = +d.e;
+    if (it.p[i]) it.p[i] = 0; else { it.p[i] = it.v; if (!it.libre) it.p[1-i] = 0; }
+    suma(); zona(); $("b-cortar").hidden = true;
+  }
+  else if (d.x === "ver") revela(S.eq >= 0 ? S.eq : S.turno != null ? S.turno : -1);
+  else if (d.x === "reb") rebote();
+  else if (d.x === "anio") revela(-1);
+  else if (d.x === "niv") { S.nivel++; S.fase = "suena"; zona(); if (S.sono) ir(R.ini); }
+  else if (d.x === "sig") siguiente();
+};
+function rebote() {
+  const i = S.eq >= 0 ? S.eq : S.turno;
+  S.fuera.push(i);
+  if (S.turno != null) S.turno = 1-i; else S.eq = 1-i;
+  // el otro equipo puede volver a oírla antes de contestar
+  S.fase = "suena"; aviso(""); play(); mandos(); zona();
+}
+function siguiente() {
+  R.i++; P.ronda = R; P.sale++;
+  if (R.i >= R.n) finRonda(); else { guarda(); cancion(); }
+}
+$("b-cortar").onclick = () => finRonda();
+
+/* ---------- fin de ronda y de partida ---------- */
+function finRonda() {
+  clearTimeout(vigia); S = null; pausa(); fallos = 0;
+  const jugadas = Math.min(R.i, R.n);
+  const r = {modo:MODOS[R.modo].n, cat:R.cat, n:jugadas, pts:R.pts};
+  R = P.ronda = null;
+  if (!jugadas) return elegir();
+  P.rondas.push(r);
+  resumen(r);
+}
+function resumen(r) {
+  const [a,b] = r.pts;
+  $("res-tit").textContent = a === b ? `Ronda ${P.rondas.length}: empate a ${a}` : `Ronda ${P.rondas.length} para ${P.eq[a>b?0:1].nombre}, ${Math.max(a,b)} a ${Math.min(a,b)}`;
+  $("res-tabla").innerHTML = tabla(); ver("resumen");
+}
+const tabla = () => `<table><thead><tr><th scope="col">Ronda</th><th scope="col" class="ca">${esc(P.eq[0].nombre)}</th><th scope="col" class="cb">${esc(P.eq[1].nombre)}</th></tr></thead><tbody>${P.rondas.map((r,i) => `<tr><td>${i+1}. ${esc(r.cat)}<small>${esc(r.modo)}, ${r.n === 1 ? "1 canción" : r.n+" canciones"}</small></td><td>${r.pts[0]}</td><td>${r.pts[1]}</td></tr>`).join("")}</tbody><tfoot><tr><th scope="row">Total</th><td>${total(0)}</td><td>${total(1)}</td></tr></tfoot></table>`;
+function final() {
+  const a = total(0), b = total(1), g = a === b ? -1 : a > b ? 0 : 1;
+  $("gana").className = "gana " + (g < 0 ? "" : "ab"[g]);
+  $("gana").innerHTML = `<div class="disco" style="--sello:${g === 0 ? "#1F4FD8" : "#D3241F"}"></div><h1>${g < 0 ? "¡Empate!" : "¡Gana "+esc(P.eq[g].nombre)+"!"}</h1><p>${g < 0 ? "Los dos equipos acaban con "+pts(a)+"." : `${Math.max(a,b)} a ${Math.min(a,b)} en ${P.rondas.length === 1 ? "una ronda" : P.rondas.length+" rondas"}.`}</p>`;
+  $("fin-tabla").innerHTML = tabla(); ver("final");
+}
+$("b-otra").onclick = elegir;
+$("b-fin1").onclick = $("b-fin2").onclick = final;
+$("b-revancha").onclick = () => nueva(P.eq);
+$("b-nueva").onclick = inicio;
+inicio();
+</script>
+</body>
+</html>
