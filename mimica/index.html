@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EC" />
+  <title>Las Películas — Juego de Mímica</title>
+  <style>
+    :root {
+      --canvas: #F7F4EC;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --card: #FFFFFF;
+      --rojo: #E11D48;
+      --rojo-dark: #BE123C;
+      --rojo-soft: #FFF1F2;
+      --azul: #2563EB;
+      --azul-dark: #1D4ED8;
+      --azul-soft: #EFF6FF;
+      --verde: #16A34A;
+      --verde-dark: #15803D;
+      --ambar: #F59E0B;
+      --ambar-dark: #D97706;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--canvas);
+      background-image: radial-gradient(rgba(30,41,59,0.06) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      overscroll-behavior: none;
+    }
+    button, input { font-family: inherit; }
+    button { touch-action: manipulation; cursor: pointer; border: 0; }
+    .hidden { display: none !important; }
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: max(8px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+    .tactile-btn {
+      transition: transform 110ms ease, box-shadow 110ms ease;
+    }
+    .tactile-btn:active { transform: translateY(3px); }
+    .card {
+      background: var(--card);
+      border: 2px solid rgba(30,41,59,0.1);
+      border-radius: 24px;
+      box-shadow: 0 7px 0 rgba(30,41,59,0.08), 0 14px 26px -12px rgba(30,41,59,0.14);
+    }
+
+    /* Setup */
+    .setup-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .brand-head { text-align: center; }
+    .logo-box {
+      width: 64px; height: 64px; margin: 0 auto 10px;
+      border-radius: 18px; background: #FBBF24;
+      box-shadow: 0 5px 0 var(--ambar-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+    }
+    h1 { margin: 0; font-size: 2.3rem; font-weight: 900; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+    .setup-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .field label {
+      display: block; font-size: 0.85rem; font-weight: 800; margin-bottom: 6px;
+    }
+    .field.red label { color: var(--rojo-dark); }
+    .field.blue label { color: var(--azul-dark); }
+    .field input {
+      width: 100%; height: 48px; border-radius: 14px; padding: 0 14px;
+      font-size: 1rem; font-weight: 700; color: var(--ink); outline: none;
+    }
+    .field.red input { border: 2px solid #FECDD3; background: var(--rojo-soft); }
+    .field.red input:focus { border-color: var(--rojo); background: #fff; }
+    .field.blue input { border: 2px solid #BFDBFE; background: var(--azul-soft); }
+    .field.blue input:focus { border-color: var(--azul); background: #fff; }
+    .seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #F1F5F9; padding: 5px; border-radius: 16px;
+    }
+    .seg button {
+      min-height: 46px; border-radius: 12px; background: transparent;
+      font-size: 1rem; font-weight: 800; color: #475569;
+    }
+    .seg button.active {
+      background: #FBBF24; color: #0F172A; box-shadow: 0 3px 0 var(--ambar-dark);
+    }
+    .btn-primary {
+      height: 56px; border-radius: 16px; background: var(--verde);
+      color: #fff; font-size: 1.15rem; font-weight: 900;
+      box-shadow: 0 5px 0 var(--verde-dark);
+    }
+
+    /* Game */
+    .topbar {
+      height: 42px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-title { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.1rem; }
+    .topbar-actions { display: flex; gap: 4px; }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 12px; background: transparent;
+      font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { background: rgba(15,23,42,0.06); }
+
+    .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .team-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 18px; border: 2px solid #E2E8F0;
+      background: rgba(255,255,255,0.82); opacity: 0.72;
+    }
+    .team-box.active.red {
+      opacity: 1; border-color: var(--rojo); background: var(--rojo-soft);
+      box-shadow: 0 4px 0 var(--rojo);
+    }
+    .team-box.active.blue {
+      opacity: 1; border-color: var(--azul); background: var(--azul-soft);
+      box-shadow: 0 4px 0 var(--azul);
+    }
+    .team-name {
+      font-size: 0.88rem; font-weight: 800; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; max-width: 110px;
+    }
+    .team-turn { font-size: 0.72rem; font-weight: 800; color: var(--muted); margin-top: 2px; }
+    .team-box.active.red .team-turn { color: var(--rojo-dark); }
+    .team-box.active.blue .team-turn { color: var(--azul-dark); }
+    .team-score { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+    .team-box.active.red .team-score { color: var(--rojo); }
+    .team-box.active.blue .team-score { color: var(--azul); }
+
+    .movie-card {
+      flex: 1; min-height: 0; padding: 16px; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; text-align: center;
+    }
+    .movie-card.red-border { border-color: #FECDD3; }
+    .movie-card.blue-border { border-color: #BFDBFE; }
+    .movie-card.ended { border-color: var(--rojo); animation: shake 0.4s ease 2; }
+    .movie-meta {
+      width: 100%; display: flex; justify-content: space-between;
+      font-size: 0.76rem; font-weight: 700; color: var(--muted);
+    }
+    .movie-center {
+      flex: 1; width: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px; padding: 8px 0;
+    }
+    .movie-title {
+      margin: 0; font-size: clamp(1.85rem, 8.2vw, 2.75rem); font-weight: 900;
+      line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance;
+    }
+    .btn-show {
+      min-height: 58px; padding: 0 28px; border-radius: 18px;
+      color: #fff; font-size: 1.15rem; font-weight: 900;
+    }
+    .btn-show.red { background: var(--rojo); box-shadow: 0 5px 0 var(--rojo-dark); }
+    .btn-show.blue { background: var(--azul); box-shadow: 0 5px 0 var(--azul-dark); }
+    .card-actions { width: 100%; display: flex; gap: 8px; }
+    .btn-soft {
+      flex: 1; min-height: 46px; border-radius: 14px; background: #F8FAFC;
+      border: 2px solid #E2E8F0; font-size: 0.88rem; font-weight: 800; color: #334155;
+    }
+
+    .timer-card { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .timer-num {
+      font-size: 2.5rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1;
+    }
+    .timer-sub { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .timer-btn {
+      min-height: 48px; padding: 0 18px; border-radius: 14px;
+      font-size: 0.95rem; font-weight: 900; background: #0F172A; color: #fff;
+      box-shadow: 0 4px 0 #020617; white-space: nowrap;
+    }
+    .timer-btn.running { background: #FBBF24; color: #0F172A; box-shadow: 0 4px 0 var(--ambar-dark); }
+    .progress-track {
+      height: 16px; width: 100%; background: #F1F5F9; border-radius: 999px;
+      padding: 2px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 999px; background: #10B981;
+      transition: width 200ms linear, background-color 200ms ease;
+    }
+
+    .result-row { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
+    .btn-wrong {
+      min-height: 60px; border-radius: 18px; background: #fff;
+      border: 2px solid #CBD5E1; box-shadow: 0 4px 0 #CBD5E1;
+      font-size: 0.98rem; font-weight: 900; color: #334155;
+    }
+    .btn-right {
+      min-height: 60px; border-radius: 18px; background: var(--verde);
+      box-shadow: 0 5px 0 var(--verde-dark);
+      font-size: 1.05rem; font-weight: 900; color: #fff;
+    }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 800; z-index: 60; white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 70;
+    }
+    .modal {
+      width: 100%; max-width: 460px; background: #fff; border-radius: 26px 26px 0 0;
+      padding: 20px 18px max(18px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+      .modal { border-radius: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Pantalla de Configuración -->
+  <section id="setup-screen" class="app">
+    <div class="setup-wrap">
+      <div class="brand-head">
+        <div class="logo-box" aria-hidden="true">🎬</div>
+        <h1>Las Películas</h1>
+        <p class="subtitle" id="setup-subtitle">Mímica familiar · 108 títulos sin repetir</p>
+      </div>
+
+      <form id="setup-form" class="card setup-card">
+        <div class="field red">
+          <label for="input-red">🔴 Equipo 1</label>
+          <input id="input-red" type="text" maxlength="22" placeholder="Equipo Rojo" />
+        </div>
+        <div class="field blue">
+          <label for="input-blue">🔵 Equipo 2</label>
+          <input id="input-blue" type="text" maxlength="22" placeholder="Equipo Azul" />
+        </div>
+        <div class="field">
+          <label>⏱️ Tiempo por ronda</label>
+          <div class="seg" id="duration-group">
+            <button type="button" data-sec="60" class="tactile-btn active">60 s</button>
+            <button type="button" data-sec="90" class="tactile-btn">90 s</button>
+            <button type="button" data-sec="120" class="tactile-btn">120 s</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary tactile-btn">▶️ ¡A jugar!</button>
+        <button type="button" id="btn-resume" class="btn-soft hidden">Continuar partida guardada</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Pantalla Principal de Juego -->
+  <section id="game-screen" class="app hidden">
+    <header class="topbar">
+      <div class="topbar-title"><span>🎬</span><span>Las Películas</span></div>
+      <div class="topbar-actions">
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Sonido">🔊</button>
+        <button id="btn-menu" class="icon-btn" type="button" aria-label="Opciones">⚙️</button>
+      </div>
+    </header>
+
+    <div class="scoreboard">
+      <div id="box-red" class="team-box red active">
+        <div style="min-width:0">
+          <div class="team-name" id="name-red">Equipo Rojo</div>
+          <div class="team-turn" id="turn-red">🎭 Su turno</div>
+        </div>
+        <div class="team-score" id="score-red">0</div>
+      </div>
+      <div id="box-blue" class="team-box blue">
+        <div style="min-width:0">
+          <div class="team-name" id="name-blue">Equipo Azul</div>
+          <div class="team-turn" id="turn-blue">Esperando</div>
+        </div>
+        <div class="team-score" id="score-blue">0</div>
+      </div>
+    </div>
+
+    <main id="movie-card" class="card movie-card red-border">
+      <div class="movie-meta">
+        <span id="movie-category">Mímica sin hablar</span>
+        <span id="movies-left">Quedan 108</span>
+      </div>
+      <div class="movie-center" id="movie-center"></div>
+      <div class="card-actions" id="card-actions"></div>
+    </main>
+
+    <section class="card timer-card">
+      <div class="timer-row">
+        <div>
+          <div id="timer-num" class="timer-num" style="color:#047857">60</div>
+          <div id="timer-sub" class="timer-sub">seg · Listo</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-timer" type="button" class="timer-btn tactile-btn">▶️ Iniciar tiempo</button>
+          <button id="btn-timer-reset" type="button" class="btn-soft hidden" style="flex:0; min-width:48px; padding:0 12px;" aria-label="Reiniciar reloj">↺</button>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill" style="width:100%"></div>
+      </div>
+    </section>
+
+    <footer class="result-row">
+      <button id="btn-wrong" type="button" class="btn-wrong tactile-btn">❌ No acertada</button>
+      <button id="btn-right" type="button" class="btn-right tactile-btn">✅ ¡Acertada! (+1)</button>
+    </footer>
+  </section>
+
+  <!-- Menú -->
+  <div id="menu-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:1.2rem;">Opciones</strong>
+        <button id="btn-menu-close" type="button" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="menu-count" style="margin:0; font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
+      <button id="btn-go-setup" type="button" class="btn-soft">✏️ Cambiar equipos o tiempo</button>
+      <button id="btn-reset-all" type="button" class="btn-soft" style="border-color:#FECDD3; background:#FFF1F2; color:#BE123C;">🔄 Reiniciar partida y marcador</button>
+    </div>
+  </div>
+
+  <script>
+    const MOVIES = [{"title":"El Rey León","category":"Disney"},{"title":"Frozen: El reino del hielo","category":"Disney"},{"title":"Aladdín","category":"Disney"},{"title":"La Bella y la Bestia","category":"Disney"},{"title":"La Sirenita","category":"Disney"},{"title":"Blancanieves y los siete enanitos","category":"Disney"},{"title":"Cenicienta","category":"Disney"},{"title":"Pinocho","category":"Disney"},{"title":"Dumbo","category":"Disney"},{"title":"Bambi","category":"Disney"},{"title":"Peter Pan","category":"Disney"},{"title":"El libro de la selva","category":"Disney"},{"title":"101 Dálmatas","category":"Disney"},{"title":"Tarzán","category":"Disney"},{"title":"Mulan","category":"Disney"},{"title":"Hércules","category":"Disney"},{"title":"Pocahontas","category":"Disney"},{"title":"Lilo y Stitch","category":"Disney"},{"title":"Vaiana","category":"Disney"},{"title":"Enredados","category":"Disney"},{"title":"Encanto","category":"Disney"},{"title":"Zootrópolis","category":"Disney"},{"title":"Rompe Ralph","category":"Disney"},{"title":"Big Hero 6","category":"Disney"},{"title":"Robin Hood","category":"Disney"},{"title":"Los Aristogatos","category":"Disney"},{"title":"Alicia en el país de las maravillas","category":"Disney"},{"title":"Winnie the Pooh","category":"Disney"},{"title":"Mary Poppins","category":"Clásico familiar"},{"title":"Raya y el último dragón","category":"Disney"},{"title":"La Bella Durmiente","category":"Disney"},{"title":"El jorobado de Notre Dame","category":"Disney"},{"title":"Toy Story","category":"Pixar"},{"title":"Buscando a Nemo","category":"Pixar"},{"title":"Buscando a Dory","category":"Pixar"},{"title":"Los Increíbles","category":"Pixar"},{"title":"Monstruos, S.A.","category":"Pixar"},{"title":"Cars","category":"Pixar"},{"title":"Ratatouille","category":"Pixar"},{"title":"WALL-E","category":"Pixar"},{"title":"Up","category":"Pixar"},{"title":"Del revés","category":"Pixar"},{"title":"Coco","category":"Pixar"},{"title":"Brave (Indomable)","category":"Pixar"},{"title":"Luca","category":"Pixar"},{"title":"Soul","category":"Pixar"},{"title":"Red","category":"Pixar"},{"title":"Elemental","category":"Pixar"},{"title":"Bichos","category":"Pixar"},{"title":"El viaje de Arlo","category":"Pixar"},{"title":"Shrek","category":"DreamWorks"},{"title":"Madagascar","category":"DreamWorks"},{"title":"Kung Fu Panda","category":"DreamWorks"},{"title":"Cómo entrenar a tu dragón","category":"DreamWorks"},{"title":"El gato con botas","category":"DreamWorks"},{"title":"Los Croods","category":"DreamWorks"},{"title":"Trolls","category":"DreamWorks"},{"title":"El bebé jefazo","category":"DreamWorks"},{"title":"Los tipos malos","category":"DreamWorks"},{"title":"El origen de los guardianes","category":"DreamWorks"},{"title":"Spirit: El corcel indomable","category":"DreamWorks"},{"title":"Megamind","category":"DreamWorks"},{"title":"Bee Movie","category":"DreamWorks"},{"title":"Evasión en la granja","category":"DreamWorks"},{"title":"Robot salvaje","category":"DreamWorks"},{"title":"Gru: Mi villano favorito","category":"Animación"},{"title":"Los Minions","category":"Animación"},{"title":"¡Canta!","category":"Animación"},{"title":"Mascotas","category":"Animación"},{"title":"Super Mario Bros: La película","category":"Animación"},{"title":"Ice Age: La edad de hielo","category":"Animación"},{"title":"Río","category":"Animación"},{"title":"Hotel Transilvania","category":"Animación"},{"title":"Spider-Man: Un nuevo universo","category":"Superhéroes"},{"title":"Lluvia de albóndigas","category":"Animación"},{"title":"La Lego película","category":"Animación"},{"title":"Happy Feet","category":"Animación"},{"title":"Space Jam","category":"Animación"},{"title":"Bob Esponja: La película","category":"Animación"},{"title":"Tom y Jerry","category":"Animación"},{"title":"Mi vecino Totoro","category":"Fantasía"},{"title":"El viaje de Chihiro","category":"Fantasía"},{"title":"Ponyo en el acantilado","category":"Fantasía"},{"title":"El Grinch","category":"Navidad"},{"title":"Polar Express","category":"Navidad"},{"title":"Harry Potter y la piedra filosofal","category":"Fantasía"},{"title":"E.T., el extraterrestre","category":"Clásico familiar"},{"title":"Solo en casa","category":"Comedia"},{"title":"Matilda","category":"Fantasía"},{"title":"Charlie y la fábrica de chocolate","category":"Fantasía"},{"title":"Jumanji","category":"Aventura"},{"title":"Noche en el museo","category":"Comedia"},{"title":"Paddington","category":"Comedia"},{"title":"Sonic: La película","category":"Aventura"},{"title":"Pokémon: Detective Pikachu","category":"Aventura"},{"title":"Barbie","category":"Comedia"},{"title":"Piratas del Caribe","category":"Aventura"},{"title":"Las crónicas de Narnia","category":"Fantasía"},{"title":"El mago de Oz","category":"Clásico familiar"},{"title":"La historia interminable","category":"Fantasía"},{"title":"Parque Jurásico","category":"Aventura"},{"title":"Regreso al futuro","category":"Aventura"},{"title":"Los Goonies","category":"Aventura"},{"title":"Karate Kid","category":"Aventura"},{"title":"Beethoven","category":"Comedia"},{"title":"Stuart Little","category":"Comedia"},{"title":"Hook","category":"Aventura"},{"title":"Cazafantasmas","category":"Comedia"}];
+    const STORAGE_KEY = 'las_peliculas_standalone_v1';
+    const el = (id) => document.getElementById(id);
+
+    let state = {
+      screen: 'setup',
+      teamNames: ['Equipo Rojo', 'Equipo Azul'],
+      scores: [0, 0],
+      activeTeam: 0,
+      roundDuration: 60,
+      timeLeft: 60,
+      timerState: 'idle',
+      cardState: 'empty',
+      currentMovieIndex: null,
+      used: [],
+      sound: true
+    };
+    let intervalId = null;
+    let toastTimer = null;
+    let audioCtx = null;
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== 'object') return false;
+        state.teamNames = [
+          (p.teamNames && p.teamNames[0]) || 'Equipo Rojo',
+          (p.teamNames && p.teamNames[1]) || 'Equipo Azul'
+        ];
+        state.scores = [Number(p.scores && p.scores[0]) || 0, Number(p.scores && p.scores[1]) || 0];
+        state.activeTeam = p.activeTeam === 1 ? 1 : 0;
+        state.roundDuration = [60, 90, 120].includes(p.roundDuration) ? p.roundDuration : 60;
+        state.timeLeft = typeof p.timeLeft === 'number' ? Math.max(0, Math.min(state.roundDuration, p.timeLeft)) : state.roundDuration;
+        state.timerState = p.timerState === 'running' ? (state.timeLeft > 0 ? 'paused' : 'ended') : (p.timerState || 'idle');
+        state.cardState = (p.currentMovieIndex !== null && (p.cardState === 'revealed' || p.cardState === 'hidden')) ? p.cardState : 'empty';
+        state.currentMovieIndex = typeof p.currentMovieIndex === 'number' ? p.currentMovieIndex : null;
+        state.used = Array.isArray(p.used) ? p.used.filter(i => Number.isInteger(i) && i >= 0 && i < MOVIES.length) : [];
+        state.sound = p.sound !== false;
+        return p.screen === 'game';
+      } catch { return false; }
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function tone(freq, offset, dur, type, vol) {
+      if (!state.sound) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime + offset);
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime + offset);
+      g.gain.exponentialRampToValueAtTime(vol || 0.16, audioCtx.currentTime + offset + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + offset);
+      o.stop(audioCtx.currentTime + offset + dur + 0.02);
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function stopInterval() {
+      if (intervalId) { clearInterval(intervalId); intervalId = null; }
+    }
+
+    function pickMovie(exclude) {
+      let avail = [];
+      const set = new Set(state.used);
+      for (let i = 0; i < MOVIES.length; i++) if (!set.has(i)) avail.push(i);
+      if (avail.length === 0) {
+        state.used = [];
+        for (let i = 0; i < MOVIES.length; i++) if (MOVIES.length === 1 || i !== exclude) avail.push(i);
+        showToast('¡Lista completa! Volvemos a mezclar todas las pelis.');
+        tone(440, 0, 0.1, 'sine', 0.14); tone(660, 0.1, 0.2, 'sine', 0.16);
+      }
+      const chosen = avail[Math.floor(Math.random() * avail.length)];
+      state.used.push(chosen);
+      state.currentMovieIndex = chosen;
+    }
+
+    function render() {
+      const isGame = state.screen === 'game';
+      el('setup-screen').classList.toggle('hidden', isGame);
+      el('game-screen').classList.toggle('hidden', !isGame);
+      el('setup-subtitle').textContent = 'Mímica familiar · ' + MOVIES.length + ' títulos sin repetir';
+      if (!isGame) return;
+
+      const isRed = state.activeTeam === 0;
+      el('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+      el('name-red').textContent = state.teamNames[0];
+      el('name-blue').textContent = state.teamNames[1];
+      el('score-red').textContent = state.scores[0];
+      el('score-blue').textContent = state.scores[1];
+      el('box-red').classList.toggle('active', isRed);
+      el('box-blue').classList.toggle('active', !isRed);
+      el('turn-red').textContent = isRed ? '🎭 Su turno' : 'Esperando';
+      el('turn-blue').textContent = !isRed ? '🎭 Su turno' : 'Esperando';
+
+      const card = el('movie-card');
+      card.classList.toggle('red-border', isRed);
+      card.classList.toggle('blue-border', !isRed);
+      card.classList.toggle('ended', state.timerState === 'ended');
+
+      const movie = state.currentMovieIndex !== null ? MOVIES[state.currentMovieIndex] : null;
+      el('movie-category').textContent = (state.cardState === 'revealed' && movie) ? movie.category : 'Mímica sin hablar';
+      el('movies-left').textContent = 'Quedan ' + (MOVIES.length - state.used.length);
+      el('menu-count').textContent = state.used.length + ' de ' + MOVIES.length + ' películas jugadas';
+
+      const center = el('movie-center');
+      const actions = el('card-actions');
+      center.innerHTML = '';
+      actions.innerHTML = '';
+
+      if (state.cardState === 'empty') {
+        const em = document.createElement('div'); em.style.fontSize = '2.8rem'; em.textContent = '🎬';
+        const p = document.createElement('p'); p.style.margin = '0'; p.style.color = '#64748B'; p.style.fontWeight = '700';
+        p.textContent = 'Turno de ' + state.teamNames[state.activeTeam];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-show tactile-btn ' + (isRed ? 'red' : 'blue');
+        b.textContent = '👁️ Mostrar Película';
+        b.onclick = () => {
+          pickMovie(state.currentMovieIndex);
+          state.cardState = 'revealed';
+          tone(420, 0, 0.08, 'triangle', 0.14); tone(630, 0.05, 0.09, 'triangle', 0.12);
+          save(); render();
+        };
+        center.append(em, p, b);
+      } else if (state.cardState === 'revealed' && movie) {
+        const h = document.createElement('h2'); h.className = 'movie-title'; h.textContent = movie.title;
+        center.append(h);
+        const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'btn-soft tactile-btn';
+        skip.textContent = '🔀 Cambiar peli';
+        skip.onclick = () => {
+          pickMovie(state.currentMovieIndex);
+          tone(420, 0, 0.07, 'triangle', 0.12);
+          save(); render();
+        };
+        const hide = document.createElement('button'); hide.type = 'button'; hide.className = 'btn-soft tactile-btn';
+        hide.textContent = '🙈 Ocultar';
+        hide.onclick = () => { state.cardState = 'hidden'; save(); render(); };
+        actions.append(skip, hide);
+      } else {
+        const em = document.createElement('div'); em.style.fontSize = '2.6rem'; em.textContent = '🙈';
+        const h = document.createElement('h2'); h.className = 'movie-title'; h.style.fontSize = '1.8rem'; h.textContent = 'Película oculta';
+        center.append(em, h);
+        const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'btn-soft tactile-btn';
+        skip.textContent = '🔀 Cambiar peli';
+        skip.onclick = () => {
+          pickMovie(state.currentMovieIndex);
+          state.cardState = 'revealed';
+          tone(420, 0, 0.07, 'triangle', 0.12);
+          save(); render();
+        };
+        const show = document.createElement('button'); show.type = 'button'; show.className = 'btn-soft tactile-btn';
+        show.textContent = '👁️ Ver de nuevo';
+        show.onclick = () => { state.cardState = 'revealed'; save(); render(); };
+        actions.append(skip, show);
+      }
+
+      const ratio = state.roundDuration > 0 ? Math.max(0, state.timeLeft / state.roundDuration) : 0;
+      const ended = state.timerState === 'ended' || state.timeLeft <= 0;
+      let color = '#10B981', txtColor = '#047857', status = 'Listo';
+      if (ended) { color = '#E11D48'; txtColor = '#E11D48'; status = 'Se acabó la ronda'; }
+      else if (ratio <= 0.25 || state.timeLeft <= 10) { color = '#EF4444'; txtColor = '#E11D48'; status = state.timerState === 'running' ? '¡Últimos segundos!' : 'En pausa'; }
+      else if (ratio <= 0.5) { color = '#F59E0B'; txtColor = '#B45309'; status = state.timerState === 'running' ? '¡Más rápido!' : 'En pausa'; }
+      else if (state.timerState === 'running') { status = 'En marcha'; }
+      else if (state.timerState === 'paused') { status = 'En pausa'; }
+
+      el('timer-num').textContent = ended ? '¡Tiempo!' : state.timeLeft;
+      el('timer-num').style.color = txtColor;
+      el('timer-sub').textContent = ended ? '⏰ ' + status : 'seg · ' + status;
+      el('progress-fill').style.width = (ratio * 100) + '%';
+      el('progress-fill').style.backgroundColor = color;
+
+      const tbtn = el('btn-timer');
+      tbtn.classList.toggle('running', state.timerState === 'running');
+      tbtn.textContent = ended ? '↺ Otra vez' : state.timerState === 'running' ? '⏸️ Pausar' : (state.timerState === 'paused' ? '▶️ Seguir' : '▶️ Iniciar tiempo');
+      el('btn-timer-reset').classList.toggle('hidden', ended || state.timerState === 'idle');
+    }
+
+    function startTimer() {
+      stopInterval();
+      state.timerState = 'running';
+      tone(523, 0, 0.09, 'triangle', 0.16); tone(784, 0.07, 0.12, 'triangle', 0.16);
+      intervalId = setInterval(() => {
+        state.timeLeft = Math.max(0, state.timeLeft - 1);
+        if (state.timeLeft === 0) {
+          stopInterval();
+          state.timerState = 'ended';
+          tone(880, 0, 0.18, 'square', 0.1);
+          tone(660, 0.2, 0.18, 'square', 0.1);
+          tone(880, 0.4, 0.18, 'square', 0.1);
+          tone(523, 0.62, 0.4, 'triangle', 0.2);
+        } else if (state.timeLeft <= 5) {
+          tone(980, 0, 0.05, 'sine', 0.11);
+        }
+        save(); render();
+      }, 1000);
+      save(); render();
+    }
+
+    function nextTurn(scored) {
+      stopInterval();
+      if (scored) {
+        state.scores[state.activeTeam] += 1;
+        tone(523, 0, 0.12, 'triangle', 0.2); tone(659, 0.08, 0.12, 'triangle', 0.2); tone(784, 0.16, 0.2, 'sine', 0.2);
+        showToast('¡Punto para ' + state.teamNames[state.activeTeam] + '! Turno del otro equipo.');
+      } else {
+        tone(310, 0, 0.14, 'sawtooth', 0.08); tone(230, 0.12, 0.22, 'sawtooth', 0.08);
+        showToast('Sin punto. ¡Turno de ' + state.teamNames[state.activeTeam === 0 ? 1 : 0] + '!');
+      }
+      state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+      state.timeLeft = state.roundDuration;
+      state.timerState = 'idle';
+      state.cardState = 'empty';
+      state.currentMovieIndex = null;
+      save(); render();
+    }
+
+    const hadGame = load();
+    el('input-red').value = state.teamNames[0];
+    el('input-blue').value = state.teamNames[1];
+    let selectedDuration = state.roundDuration;
+    const durBtns = Array.from(el('duration-group').querySelectorAll('button'));
+    const syncDur = () => durBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === selectedDuration));
+    syncDur();
+    durBtns.forEach(b => b.onclick = () => { selectedDuration = Number(b.dataset.sec); syncDur(); });
+
+    if (hadGame || (state.scores[0] + state.scores[1] > 0)) {
+      el('btn-resume').classList.remove('hidden');
+      el('btn-resume').onclick = () => { state.screen = 'game'; save(); render(); };
+    }
+
+    el('setup-form').onsubmit = (e) => {
+      e.preventDefault();
+      stopInterval();
+      state.teamNames = [el('input-red').value.trim() || 'Equipo Rojo', el('input-blue').value.trim() || 'Equipo Azul'];
+      state.roundDuration = selectedDuration;
+      state.timeLeft = selectedDuration;
+      state.scores = [0, 0];
+      state.activeTeam = 0;
+      state.timerState = 'idle';
+      state.cardState = 'empty';
+      state.currentMovieIndex = null;
+      state.used = [];
+      state.screen = 'game';
+      save(); render();
+    };
+
+    el('btn-sound').onclick = () => { state.sound = !state.sound; save(); render(); };
+    el('btn-timer').onclick = () => {
+      if (state.timerState === 'running') { stopInterval(); state.timerState = 'paused'; save(); render(); }
+      else if (state.timerState === 'ended' || state.timeLeft <= 0) { state.timeLeft = state.roundDuration; state.timerState = 'idle'; save(); render(); }
+      else { startTimer(); }
+    };
+    el('btn-timer-reset').onclick = () => { stopInterval(); state.timeLeft = state.roundDuration; state.timerState = 'idle'; save(); render(); };
+    el('btn-right').onclick = () => nextTurn(true);
+    el('btn-wrong').onclick = () => nextTurn(false);
+
+    el('btn-menu').onclick = () => el('menu-modal').classList.remove('hidden');
+    el('btn-menu-close').onclick = () => el('menu-modal').classList.add('hidden');
+    el('menu-modal').onclick = (e) => { if (e.target === el('menu-modal')) el('menu-modal').classList.add('hidden'); };
+    el('btn-go-setup').onclick = () => {
+      stopInterval();
+      state.screen = 'setup';
+      el('input-red').value = state.teamNames[0];
+      el('input-blue').value = state.teamNames[1];
+      selectedDuration = state.roundDuration; syncDur();
+      el('btn-resume').classList.remove('hidden');
+      el('menu-modal').classList.add('hidden');
+      save(); render();
+    };
+    el('btn-reset-all').onclick = () => {
+      stopInterval();
+      state.scores = [0, 0];
+      state.activeTeam = 0;
+      state.timeLeft = state.roundDuration;
+      state.timerState = 'idle';
+      state.cardState = 'empty';
+      state.currentMovieIndex = null;
+      state.used = [];
+      el('menu-modal').classList.add('hidden');
+      showToast('Partida y marcador reiniciados.');
+      save(); render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
