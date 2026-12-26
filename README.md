@@ -4,3 +4,4 @@ Aplicaciones web sencillas, listas para usar desde el navegador.
 
 - [Las Películas](https://fisicomolon-git.github.io/aplicaciones/mimica/): juego de mímica por equipos.
 - [¿Qué canción es?](https://fisicomolon-git.github.io/aplicaciones/canciones/): dos equipos adivinan canciones por rondas de década, género o idioma.
+- [El último acto](https://fisicomolon-git.github.io/aplicaciones/escape-room/): escape room de 60 minutos, con una bomba al final y [material opcional para imprimir](https://fisicomolon-git.github.io/aplicaciones/escape-room/material.pdf).
