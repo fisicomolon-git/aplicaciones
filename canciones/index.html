@@ -132,7 +132,7 @@ td small{display:block;color:var(--suave)}
 <main>
   <section id="p-inicio">
     <div class="cab"><h1>¿Qué canción es?</h1><div class="mini"><div class="disco"></div></div></div>
-    <p>Dos equipos, un móvil con buen volumen y 500 canciones de los 60 a 2020.</p>
+    <p>Dos equipos, un móvil con buen volumen y 615 canciones de los 60 a hoy.</p>
     <div id="seguir" class="panel" hidden>
       <h3>Tenéis una partida a medias</h3><p id="seguir-txt" class="nota"></p>
       <button class="pri" id="b-seguir">Seguir la partida</button>
@@ -650,8 +650,6 @@ const CANCIONES = [
 ["aNHwNreDp3A","El mismo sol","Álvaro Soler",2015,"Pop","Español"],
 ["tCe7VFfrh6E","Reproches","Ayax y Prok",2017,"Rap","Español"],
 ["nsm4ReJaED0","Mala mujer","C. Tangana",2017,"Rap","Español"],
-["ltmO9XQVdSg","Tú me dejaste de querer","C. Tangana",2020,"Rap","Español"],
-["hsm4poTWjMs","WAP","Cardi B",2020,"Rap","Inglés"],
 ["xpVfcZ0ZcFM","God's Plan","Drake",2018,"Rap","Inglés"],
 ["uxpDa-c-4Mc","Hotline Bling","Drake",2015,"Rap","Inglés"],
 ["uelHwf8o7_U","Love the Way You Lie","Eminem",2010,"Rap","Inglés"],
@@ -665,7 +663,6 @@ const CANCIONES = [
 ["6ONRf7h3Mdk","SICKO MODE","Travis Scott",2018,"Rap","Inglés"],
 ["0VR3dfZf9Yg","China","Anuel AA",2019,"Reguetón","Español"],
 ["acEOASYioGY","Callaíta","Bad Bunny",2019,"Reguetón","Español"],
-["GtSRKwDCaZM","Yo perreo sola","Bad Bunny",2020,"Reguetón","Español"],
 ["GMFewiplIbw","Mayores","Becky G",2017,"Reguetón","Español"],
 ["7jpqqBX-Myw","Reggaetón lento","CNCO",2016,"Reguetón","Español"],
 ["ixkoVwKQaJg","Taki Taki","DJ Snake y Ozuna",2018,"Reguetón","Español"],
@@ -678,13 +675,11 @@ const CANCIONES = [
 ["zZjSX01P5dE","Ginza","J Balvin",2015,"Reguetón","Español"],
 ["wnJ6LuUFpMo","Mi gente","J Balvin",2017,"Reguetón","Español"],
 ["JWESLtAKKlU","Safari","J Balvin",2016,"Reguetón","Español"],
-["QaXhVryxVBk","Bichota","Karol G",2020,"Reguetón","Español"],
 ["tbneQDc2H3I","Tusa","Karol G",2019,"Reguetón","Español"],
 ["-dvftyeRYzM","Ya no quiero ná","Lola Indigo",2018,"Reguetón","Español"],
 ["kJQP7kiw5Fk","Despacito","Luis Fonsi",2017,"Reguetón","Español"],
 ["YZxmoOvqWek","Soltera","Lunay",2019,"Reguetón","Español"],
 ["t_jHrUE5IOk","Felices los 4","Maluma",2017,"Reguetón","Español"],
-["pK060iUFWXg","Hawái","Maluma",2020,"Reguetón","Español"],
 ["hXI8RQYC36Q","El perdón","Nicky Jam",2015,"Reguetón","Español"],
 ["kkx-7fsiWgg","Hasta el amanecer","Nicky Jam",2016,"Reguetón","Español"],
 ["OxxggwHFj7M","Travesuras","Nicky Jam",2014,"Reguetón","Español"],
@@ -692,12 +687,132 @@ const CANCIONES = [
 ["KWGrPNqz4uc","Se preparó","Ozuna",2017,"Reguetón","Español"],
 ["8EFalFXALEA","Calma","Pedro Capó",2019,"Reguetón","Español"],
 ["y7d9VLRO3vc","Déjala que vuelva","Piso 21",2018,"Reguetón","Español"],
-["3d8MPbaTneE","Tattoo","Rauw Alejandro",2020,"Reguetón","Español"],
 ["t_qn-f7XfJo","Otro trago","Sech",2019,"Reguetón","Español"],
 ["6R5i6wQCOCQ","Otra vez","Zion & Lennox",2016,"Reguetón","Español"],
 ["7wtfhZwyrcc","Believer","Imagine Dragons",2017,"Rock","Inglés"],
-["pXRviuL6vMY","Stressed Out","Twenty One Pilots",2015,"Rock","Inglés"]
-].map(([id,titulo,artista,anio,genero,idioma]) => ({id,titulo,artista,anio,genero,idioma,decada:Math.min(2010,Math.floor(anio/10)*10)}));
+["pXRviuL6vMY","Stressed Out","Twenty One Pilots",2015,"Rock","Inglés"],
+["SEUMHTHGwlw","Full Time Papi","Guitarricadelafuente",2025,"Cantautor","Español"],
+["tcqK3pEKh_Y","Guerrera","Valeria Castro",2021,"Cantautor","Español"],
+["A_g3lMcWVy0","Quevedo: Bzrp Music Sessions, Vol. 52","Bizarrap y Quevedo",2022,"Disco y electrónica","Español"],
+["90RLzVUuXe4","I'm Good (Blue)","David Guetta y Bebe Rexha",2022,"Disco y electrónica","Inglés"],
+["qod03PVTLqk","Cold Heart (Pnau Remix)","Elton John y Dua Lipa",2021,"Disco y electrónica","Inglés"],
+["y8trd3gjJt0","Pepas","Farruko",2021,"Disco y electrónica","Español"],
+["ZlFri4ez_lE","Demasiadas mujeres","C. Tangana",2020,"Flamenco y rumba","Español"],
+["uV0r4a2QVkQ","Ingobernable","C. Tangana y Gipsy Kings",2021,"Flamenco y rumba","Español"],
+["vjWyRfnR5CQ","Los tontos","C. Tangana y Kiko Veneno",2021,"Flamenco y rumba","Español"],
+["OzHgOwMsw-8","El día que tú te marches","Estopa",2023,"Flamenco y rumba","Español"],
+["cMhT1SqxqHY","Capaz (merengueton)","Alleh y Yorghaki",2024,"Latina","Español"],
+["ayd3yWr4tqU","Volví","Aventura y Bad Bunny",2021,"Latina","Español"],
+["a1Femq4NPxs","Baile inolvidable","Bad Bunny",2025,"Latina","Español"],
+["v9T_MGfzq7I","DtMF","Bad Bunny",2025,"Latina","Español"],
+["Y9WJOopLYBQ","Ateo","C. Tangana y Nathy Peluso",2021,"Latina","Español"],
+["lZiaYpD9ZrI","Ella baila sola","Eslabon Armado y Peso Pluma",2023,"Latina","Español"],
+["QCZZwZQ4qNs","Si antes te hubiera conocido","Karol G",2024,"Latina","Español"],
+["TiM_TFpT_DE","La bachata","Manuel Turizo",2022,"Latina","Español"],
+["25vNYV0qdgA","El merengue","Marshmello y Manuel Turizo",2023,"Latina","Español"],
+["VE241132KKU","Mafiosa","Nathy Peluso",2021,"Latina","Español"],
+["LZPLBSRnxSY","La graciosa","Quevedo y Elvis Crespo",2026,"Latina","Español"],
+["-jm7ZjTqNz0","Al golpito","Quevedo y Nueva Línea",2026,"Latina","Español"],
+["7KrNh9YaeDg","Dardos","Romeo Santos y Prince Royce",2025,"Latina","Español"],
+["5g2hT4GmAGU","Despechá","Rosalía",2022,"Latina","Español"],
+["j5y6xLpRwx4","Monotonía","Shakira y Ozuna",2022,"Latina","Español"],
+["SRXH9AbT280","The Emptiness Machine","Linkin Park",2024,"Metal","Inglés"],
+["_u-7rWKnVVo","Lux Æterna","Metallica",2022,"Metal","Inglés"],
+["X-yIEMduRXk","Easy on Me","Adele",2021,"Pop","Inglés"],
+["02d2P0KZWDk","Las babys","Aitana",2023,"Pop","Español"],
+["vz_vU53JvvI","Superestrella","Aitana",2025,"Pop","Español"],
+["9YqlmvpWLUg","Formentera","Aitana y Nicki Nicole",2021,"Pop","Español"],
+["u2ah9tWTkmk","Ordinary","Alex Warren",2025,"Pop","Inglés"],
+["V9PVRfjEBTI","Birds of a Feather","Billie Eilish",2024,"Pop","Inglés"],
+["CocEMWdc7Ck","Shakira: Bzrp Music Sessions, Vol. 53","Bizarrap y Shakira",2023,"Pop","Español"],
+["mrV8kK5t0V8","I Just Might","Bruno Mars",2026,"Pop","Inglés"],
+["gdZLi9oWNZg","Dynamite","BTS",2020,"Pop","Inglés"],
+["YrtMpe0WOpc","Ropa cara","Camilo",2021,"Pop","Español"],
+["qKp1f7Vn9dM","Vida de rico","Camilo",2020,"Pop","Español"],
+["Dwyefl6itpI","SloMo","Chanel",2022,"Pop","Español"],
+["RW58hNjQ_Bw","Clavaíto","Chanel y Abraham Mateo",2023,"Pop","Español"],
+["TUVcZfQe-Kw","Levitating","Dua Lipa",2020,"Pop","Inglés"],
+["orJSJGHjBLI","Bad Habits","Ed Sheeran",2021,"Pop","Inglés"],
+["wTi8yLyHeb8","No se habla de Bruno","Encanto",2021,"Pop","Español"],
+["mRD0-GxqHVo","Heat Waves","Glass Animals",2020,"Pop","Inglés"],
+["H5v3kku4y6Q","As It Was","Harry Styles",2022,"Pop","Inglés"],
+["yebNIHKAC4A","Golden","Huntrix",2025,"Pop","Inglés"],
+["CZ-zGADsFSw","Potra salvaje","Isabel Aaiún",2021,"Pop","Español"],
+["Dwzk-XZxZ4k","Telepatía","Kali Uchis",2020,"Pop","Español"],
+["kPa7bsKwL-c","Die with a Smile","Lady Gaga y Bruno Mars",2024,"Pop","Inglés"],
+["4G8bm3zz1ck","El tonto","Lola Indigo y Quevedo",2023,"Pop","Español"],
+["0jNg2lG2dQg","La niña de la escuela","Lola Indigo, Tini y Belinda",2021,"Pop","Español"],
+["G7KNmW9a75Y","Flowers","Miley Cyrus",2023,"Pop","Inglés"],
+["GdagS_0hX8k","Zorra","Nebulossa",2023,"Pop","Español"],
+["ZmDBbnmKpqQ","drivers license","Olivia Rodrigo",2021,"Pop","Inglés"],
+["CFPLIaMpGrY","Todo de ti","Rauw Alejandro",2021,"Pop","Español"],
+["-z9qeALR7j0","Ay mamá","Rigoberta Bandini",2021,"Pop","Español"],
+["GkTWxDB21cA","La perla","Rosalía",2025,"Pop","Español"],
+["ekr2nIex040","APT.","Rosé y Bruno Mars",2024,"Pop","Inglés"],
+["eVli-tstM5E","Espresso","Sabrina Carpenter",2024,"Pop","Inglés"],
+["Qz9gmiLBVFA","Tacones rojos","Sebastián Yatra",2021,"Pop","Español"],
+["SRm2Ch4oFWs","Pareja del año","Sebastián Yatra y Myke Towers",2021,"Pop","Español"],
+["oBofuVYDoG4","Soltera","Shakira",2024,"Pop","Español"],
+["4I25nV9hXGA","Te felicito","Shakira",2022,"Pop","Español"],
+["b1kbLwvqugk","Anti-Hero","Taylor Swift",2022,"Pop","Inglés"],
+["ko70cExuzZM","The Fate of Ophelia","Taylor Swift",2025,"Pop","Inglés"],
+["kTJczUoc26U","Stay","The Kid LAROI y Justin Bieber",2021,"Pop","Inglés"],
+["XXYlFuWEuKI","Save Your Tears","The Weeknd",2020,"Pop","Inglés"],
+["SydGHrvcTZA","La triple T","Tini",2022,"Pop","Español"],
+["1j_dSNUGU-U","Nochentera","Vicco",2022,"Pop","Español"],
+["0GmmO7lBAm4","Mon amour (Remix)","zzoilo y Aitana",2021,"Pop","Español"],
+["0OkiUUU3Odw","Nathy Peluso: Bzrp Music Sessions, Vol. 36","Bizarrap y Nathy Peluso",2020,"Rap","Español"],
+["HO73gUhiYe0","Residente: Bzrp Music Sessions, Vol. 49","Bizarrap y Residente",2022,"Rap","Español"],
+["wvz97-lNPH8","Villano Antillano: Bzrp Music Sessions, Vol. 51","Bizarrap y Villano Antillano",2022,"Rap","Español"],
+["ltmO9XQVdSg","Tú me dejaste de querer","C. Tangana",2020,"Rap","Español"],
+["hsm4poTWjMs","WAP","Cardi B",2020,"Rap","Inglés"],
+["gUyeDnATsAs","Still Luvin","Delaossa y Quevedo",2025,"Rap","Español"],
+["wgOjjwg74jQ","Manos rotas","Dellafuente y Morad",2023,"Rap","Español"],
+["ymvYySd_P2E","Givenchy","Duki",2022,"Rap","Español"],
+["22tVWwmTie8","Houdini","Eminem",2024,"Rap","Inglés"],
+["H58vbez_m4E","Not Like Us","Kendrick Lamar",2024,"Rap","Inglés"],
+["UTHLKHL_whs","Industry Baby","Lil Nas X",2021,"Rap","Inglés"],
+["hueE1VHushU","Motorola","Morad",2020,"Rap","Español"],
+["gaxbVfsoF6Q","Real Gangsta Love","Trueno",2024,"Rap","Español"],
+["KU5V5WZVcVE","NuevaYol","Bad Bunny",2025,"Reguetón","Español"],
+["Cr8K88UcO0s","Tití me preguntó","Bad Bunny",2022,"Reguetón","Español"],
+["GtSRKwDCaZM","Yo perreo sola","Bad Bunny",2020,"Reguetón","Español"],
+["saGYMhApaH8","Me porto bonito","Bad Bunny y Chencho Corleone",2022,"Reguetón","Español"],
+["TmKh7lAwnBI","Dákiti","Bad Bunny y Jhayco",2020,"Reguetón","Español"],
+["vb8wloc4Xpw","Mamiii","Becky G y Karol G",2022,"Reguetón","Español"],
+["x2oUajHp8pg","Luna","Feid y ATL Jacob",2023,"Reguetón","Español"],
+["cD5T1Y4b7wA","Classy 101","Feid y Young Miko",2023,"Reguetón","Español"],
+["-r687V8yqKY","Gata Only","FloyyMenor y Cris MJ",2024,"Reguetón","Español"],
+["TWS5A61Ux2U","X'Clusivo","Gonzy",2023,"Reguetón","Español"],
+["QaXhVryxVBk","Bichota","Karol G",2020,"Reguetón","Español"],
+["ca48oMV59LU","Provenza","Karol G",2022,"Reguetón","Español"],
+["jZGpkLElSu8","TQG","Karol G y Shakira",2023,"Reguetón","Español"],
+["o1lKMrLat_I","Fiel","Los Legendarios, Wisin y Jhayco",2021,"Reguetón","Español"],
+["pK060iUFWXg","Hawái","Maluma",2020,"Reguetón","Español"],
+["pyZtr3_dN3E","La falda","Myke Towers",2023,"Reguetón","Español"],
+["BVdngsy95mY","Lala","Myke Towers",2023,"Reguetón","Español"],
+["BFlG5sD540k","Caramelo","Ozuna",2020,"Reguetón","Español"],
+["QlZNGcVfeF0","Columbia","Quevedo",2023,"Reguetón","Español"],
+["3d8MPbaTneE","Tattoo","Rauw Alejandro",2020,"Reguetón","Español"],
+["K9mTSekTktw","Desesperados","Rauw Alejandro y Chencho Corleone",2021,"Reguetón","Español"],
+["6o7bCAZSxsg","Saoko","Rosalía",2022,"Reguetón","Español"],
+["9V_HpS9p4QY","Santa","Rvssian, Rauw Alejandro y Ayra Starr",2024,"Reguetón","Español"],
+["c6D8v6DhKc4","Relación","Sech",2020,"Reguetón","Español"],
+["F1_aOX0acbY","La plena","W Sound, Beéle y Ovy On The Drums",2025,"Reguetón","Español"],
+["7Zwj4DQdmwA","Cowboys de la A3","Arde Bogotá",2023,"Rock","Español"],
+["iy-X7U6Znm0","Los perros","Arde Bogotá",2023,"Rock","Español"],
+["Oa_RSwwpPaA","Beautiful Things","Benson Boone",2024,"Rock","Inglés"],
+["9PP0_OjnQVg","Cielo hermético","Fito & Fitipaldis",2021,"Rock","Español"],
+["xEDEdNtdsbs","Gigante","Leiva",2024,"Rock","Español"],
+["yOb9Xaug35M","I Wanna Be Your Slave","Måneskin",2021,"Rock","Inglés"],
+["gNi_6U5Pm_o","good 4 u","Olivia Rodrigo",2021,"Rock","Inglés"],
+["tdSiLrbmKu4","Nada que perder","Robe",2023,"Rock","Español"],
+["JoQEWcZe3y0","Revolá","Sanguijuelas del Guadiana",2025,"Rock","Español"],
+["jiWeyDIUcQk","Finisterre","Vetusta Morla",2021,"Rock","Español"],
+["oIv_Y2RPQ_A","Man I Need","Olivia Dean",2025,"Soul y R&B","Inglés"],
+["adLGHcj_fmA","Leave the Door Open","Silk Sonic",2021,"Soul y R&B","Inglés"],
+["FkOpwodhROI","Lose Control","Teddy Swims",2023,"Soul y R&B","Inglés"]
+].map(([id,titulo,artista,anio,genero,idioma]) => ({id,titulo,artista,anio,genero,idioma,decada:Math.min(2020,Math.floor(anio/10)*10)}));
 
 const MODOS = {
   titulo:   {n:"Título",           d:"Adivinad cómo se llama. 1 punto."},
@@ -708,7 +823,9 @@ const MODOS = {
   anio:     {n:"¿De qué año?",     d:"1 punto al que más se acerque, 3 si lo clava."}
 };
 const NIVELES = [{s:5,p:3},{s:10,p:2},{s:20,p:1}];
-const DEC = {1960:"Años 60",1970:"Años 70",1980:"Años 80",1990:"Años 90",2000:"Años 2000",2010:"2010 a 2020"};
+const DEC = {1960:"Años 60",1970:"Años 70",1980:"Años 80",1990:"Años 90",2000:"Años 2000",2010:"Años 2010",2020:"2020 hasta ahora"};
+const ANIO_MAX = Math.max(...CANCIONES.map(c => c.anio));
+const tramo = d => d ? [d, Math.min(d+9, ANIO_MAX)] : [1960, ANIO_MAX];
 const SELLOS = ["#D3241F","#1F4FD8","#0B7A5B","#A3267F","#B24A00"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
@@ -894,11 +1011,11 @@ function cancion() {
     for (const x of baraja(f).sort((a,b) => afin(b)-afin(a))) { if (!otras.includes(x.titulo)) otras.push(x.titulo); if (otras.length === 3) break; }
     S.ops = baraja([c.titulo, ...otras]);
   }
-  if (R.modo === "anio") { const m = R.decada ? R.decada + 5 : 1990; S.anios = [m,m]; }
+  if (R.modo === "anio") { const [de,a] = tramo(R.decada), m = Math.round((de+a)/2); S.anios = [m,m]; }
   if (R.quien === "turnos" && R.modo !== "anio") S.turno = P.sale % 2;
   $("tapa").hidden = false; $("tapa").classList.remove("toca"); $("escena").classList.remove("suena");
   $("disco").style.setProperty("--sello", SELLOS[R.i % SELLOS.length]);
-  $("d1").textContent = R.decada ? (R.decada === 2010 ? "2010+" : R.decada < 2000 ? "Los "+R.decada%100 : "2000") : "Hit";
+  $("d1").textContent = R.decada ? (R.decada < 2000 ? "Los "+R.decada%100 : R.decada === 2020 ? "2020+" : R.decada) : "Hit";
   $("d2").textContent = `${R.i+1} de ${R.n}`;
   aviso("Cargando la canción"); $("error").hidden = true;
   marcador(); mandos(); zona(); scrollTo(0,0);
@@ -936,7 +1053,7 @@ function zona() {
     return;
   }
   if (R.modo === "anio") {
-    const [mn,mx] = R.decada ? [R.decada, R.decada + (R.decada === 2010 ? 10 : 9)] : [1960,2020];
+    const [mn,mx] = tramo(R.decada);
     z.innerHTML = `<div class="panel">${P.eq.map((e,i) => `<div class="anio ${"ab"[i]}" style="display:block"><div><span>${esc(e.nombre)}${quienSale(i) ? ": "+esc(quienSale(i)) : ""}</span><output id="o${i}">${S.anios[i]}</output></div>
       <div class="pasos"><button data-a="${i}" data-d="-1" aria-label="Un año menos">−</button><input type="range" min="${mn}" max="${mx}" value="${S.anios[i]}" data-a="${i}" aria-label="Año de ${esc(e.nombre)}"><button data-a="${i}" data-d="1" aria-label="Un año más">+</button></div></div>`).join("")}</div>
       <button class="pri" data-x="anio">Ver el año</button>`;
