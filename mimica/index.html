@@ -59,6 +59,7 @@
     }
 
     /* Setup */
+    #setup-screen { overflow-y: auto; }
     .setup-wrap {
       flex: 1;
       display: flex;
@@ -243,10 +244,18 @@
       <div class="brand-head">
         <div class="logo-box" aria-hidden="true">🎬</div>
         <h1>Las Películas</h1>
-        <p class="subtitle" id="setup-subtitle">Mímica familiar · 108 títulos sin repetir</p>
+        <p class="subtitle" id="setup-subtitle">Juego de mímica · 108 títulos sin repetir</p>
       </div>
 
       <form id="setup-form" class="card setup-card">
+        <div class="field">
+          <label>🍿 Películas</label>
+          <div class="seg" id="mode-group">
+            <button type="button" data-mode="infantiles" class="tactile-btn active">Infantiles</button>
+            <button type="button" data-mode="adultos" class="tactile-btn">Adultos</button>
+            <button type="button" data-mode="todas" class="tactile-btn">Todas</button>
+          </div>
+        </div>
         <div class="field red">
           <label for="input-red">🔴 Equipo 1</label>
           <input id="input-red" type="text" maxlength="22" placeholder="Equipo Rojo" />
@@ -335,13 +344,17 @@
         <button id="btn-menu-close" type="button" class="icon-btn" aria-label="Cerrar">✕</button>
       </div>
       <p id="menu-count" style="margin:0; font-size:0.85rem; color:var(--muted); font-weight:700;"></p>
-      <button id="btn-go-setup" type="button" class="btn-soft">✏️ Cambiar equipos o tiempo</button>
+      <button id="btn-go-setup" type="button" class="btn-soft">✏️ Cambiar películas, equipos o tiempo</button>
       <button id="btn-reset-all" type="button" class="btn-soft" style="border-color:#FECDD3; background:#FFF1F2; color:#BE123C;">🔄 Reiniciar partida y marcador</button>
     </div>
   </div>
 
   <script>
-    const MOVIES = [{"title":"El Rey León","category":"Disney"},{"title":"Frozen: El reino del hielo","category":"Disney"},{"title":"Aladdín","category":"Disney"},{"title":"La Bella y la Bestia","category":"Disney"},{"title":"La Sirenita","category":"Disney"},{"title":"Blancanieves y los siete enanitos","category":"Disney"},{"title":"Cenicienta","category":"Disney"},{"title":"Pinocho","category":"Disney"},{"title":"Dumbo","category":"Disney"},{"title":"Bambi","category":"Disney"},{"title":"Peter Pan","category":"Disney"},{"title":"El libro de la selva","category":"Disney"},{"title":"101 Dálmatas","category":"Disney"},{"title":"Tarzán","category":"Disney"},{"title":"Mulan","category":"Disney"},{"title":"Hércules","category":"Disney"},{"title":"Pocahontas","category":"Disney"},{"title":"Lilo y Stitch","category":"Disney"},{"title":"Vaiana","category":"Disney"},{"title":"Enredados","category":"Disney"},{"title":"Encanto","category":"Disney"},{"title":"Zootrópolis","category":"Disney"},{"title":"Rompe Ralph","category":"Disney"},{"title":"Big Hero 6","category":"Disney"},{"title":"Robin Hood","category":"Disney"},{"title":"Los Aristogatos","category":"Disney"},{"title":"Alicia en el país de las maravillas","category":"Disney"},{"title":"Winnie the Pooh","category":"Disney"},{"title":"Mary Poppins","category":"Clásico familiar"},{"title":"Raya y el último dragón","category":"Disney"},{"title":"La Bella Durmiente","category":"Disney"},{"title":"El jorobado de Notre Dame","category":"Disney"},{"title":"Toy Story","category":"Pixar"},{"title":"Buscando a Nemo","category":"Pixar"},{"title":"Buscando a Dory","category":"Pixar"},{"title":"Los Increíbles","category":"Pixar"},{"title":"Monstruos, S.A.","category":"Pixar"},{"title":"Cars","category":"Pixar"},{"title":"Ratatouille","category":"Pixar"},{"title":"WALL-E","category":"Pixar"},{"title":"Up","category":"Pixar"},{"title":"Del revés","category":"Pixar"},{"title":"Coco","category":"Pixar"},{"title":"Brave (Indomable)","category":"Pixar"},{"title":"Luca","category":"Pixar"},{"title":"Soul","category":"Pixar"},{"title":"Red","category":"Pixar"},{"title":"Elemental","category":"Pixar"},{"title":"Bichos","category":"Pixar"},{"title":"El viaje de Arlo","category":"Pixar"},{"title":"Shrek","category":"DreamWorks"},{"title":"Madagascar","category":"DreamWorks"},{"title":"Kung Fu Panda","category":"DreamWorks"},{"title":"Cómo entrenar a tu dragón","category":"DreamWorks"},{"title":"El gato con botas","category":"DreamWorks"},{"title":"Los Croods","category":"DreamWorks"},{"title":"Trolls","category":"DreamWorks"},{"title":"El bebé jefazo","category":"DreamWorks"},{"title":"Los tipos malos","category":"DreamWorks"},{"title":"El origen de los guardianes","category":"DreamWorks"},{"title":"Spirit: El corcel indomable","category":"DreamWorks"},{"title":"Megamind","category":"DreamWorks"},{"title":"Bee Movie","category":"DreamWorks"},{"title":"Evasión en la granja","category":"DreamWorks"},{"title":"Robot salvaje","category":"DreamWorks"},{"title":"Gru: Mi villano favorito","category":"Animación"},{"title":"Los Minions","category":"Animación"},{"title":"¡Canta!","category":"Animación"},{"title":"Mascotas","category":"Animación"},{"title":"Super Mario Bros: La película","category":"Animación"},{"title":"Ice Age: La edad de hielo","category":"Animación"},{"title":"Río","category":"Animación"},{"title":"Hotel Transilvania","category":"Animación"},{"title":"Spider-Man: Un nuevo universo","category":"Superhéroes"},{"title":"Lluvia de albóndigas","category":"Animación"},{"title":"La Lego película","category":"Animación"},{"title":"Happy Feet","category":"Animación"},{"title":"Space Jam","category":"Animación"},{"title":"Bob Esponja: La película","category":"Animación"},{"title":"Tom y Jerry","category":"Animación"},{"title":"Mi vecino Totoro","category":"Fantasía"},{"title":"El viaje de Chihiro","category":"Fantasía"},{"title":"Ponyo en el acantilado","category":"Fantasía"},{"title":"El Grinch","category":"Navidad"},{"title":"Polar Express","category":"Navidad"},{"title":"Harry Potter y la piedra filosofal","category":"Fantasía"},{"title":"E.T., el extraterrestre","category":"Clásico familiar"},{"title":"Solo en casa","category":"Comedia"},{"title":"Matilda","category":"Fantasía"},{"title":"Charlie y la fábrica de chocolate","category":"Fantasía"},{"title":"Jumanji","category":"Aventura"},{"title":"Noche en el museo","category":"Comedia"},{"title":"Paddington","category":"Comedia"},{"title":"Sonic: La película","category":"Aventura"},{"title":"Pokémon: Detective Pikachu","category":"Aventura"},{"title":"Barbie","category":"Comedia"},{"title":"Piratas del Caribe","category":"Aventura"},{"title":"Las crónicas de Narnia","category":"Fantasía"},{"title":"El mago de Oz","category":"Clásico familiar"},{"title":"La historia interminable","category":"Fantasía"},{"title":"Parque Jurásico","category":"Aventura"},{"title":"Regreso al futuro","category":"Aventura"},{"title":"Los Goonies","category":"Aventura"},{"title":"Karate Kid","category":"Aventura"},{"title":"Beethoven","category":"Comedia"},{"title":"Stuart Little","category":"Comedia"},{"title":"Hook","category":"Aventura"},{"title":"Cazafantasmas","category":"Comedia"}];
+    const KIDS_MOVIES = [{"title":"El Rey León","category":"Disney"},{"title":"Frozen: El reino del hielo","category":"Disney"},{"title":"Aladdín","category":"Disney"},{"title":"La Bella y la Bestia","category":"Disney"},{"title":"La Sirenita","category":"Disney"},{"title":"Blancanieves y los siete enanitos","category":"Disney"},{"title":"Cenicienta","category":"Disney"},{"title":"Pinocho","category":"Disney"},{"title":"Dumbo","category":"Disney"},{"title":"Bambi","category":"Disney"},{"title":"Peter Pan","category":"Disney"},{"title":"El libro de la selva","category":"Disney"},{"title":"101 Dálmatas","category":"Disney"},{"title":"Tarzán","category":"Disney"},{"title":"Mulan","category":"Disney"},{"title":"Hércules","category":"Disney"},{"title":"Pocahontas","category":"Disney"},{"title":"Lilo y Stitch","category":"Disney"},{"title":"Vaiana","category":"Disney"},{"title":"Enredados","category":"Disney"},{"title":"Encanto","category":"Disney"},{"title":"Zootrópolis","category":"Disney"},{"title":"Rompe Ralph","category":"Disney"},{"title":"Big Hero 6","category":"Disney"},{"title":"Robin Hood","category":"Disney"},{"title":"Los Aristogatos","category":"Disney"},{"title":"Alicia en el país de las maravillas","category":"Disney"},{"title":"Winnie the Pooh","category":"Disney"},{"title":"Mary Poppins","category":"Clásico familiar"},{"title":"Raya y el último dragón","category":"Disney"},{"title":"La Bella Durmiente","category":"Disney"},{"title":"El jorobado de Notre Dame","category":"Disney"},{"title":"Toy Story","category":"Pixar"},{"title":"Buscando a Nemo","category":"Pixar"},{"title":"Buscando a Dory","category":"Pixar"},{"title":"Los Increíbles","category":"Pixar"},{"title":"Monstruos, S.A.","category":"Pixar"},{"title":"Cars","category":"Pixar"},{"title":"Ratatouille","category":"Pixar"},{"title":"WALL-E","category":"Pixar"},{"title":"Up","category":"Pixar"},{"title":"Del revés","category":"Pixar"},{"title":"Coco","category":"Pixar"},{"title":"Brave (Indomable)","category":"Pixar"},{"title":"Luca","category":"Pixar"},{"title":"Soul","category":"Pixar"},{"title":"Red","category":"Pixar"},{"title":"Elemental","category":"Pixar"},{"title":"Bichos","category":"Pixar"},{"title":"El viaje de Arlo","category":"Pixar"},{"title":"Shrek","category":"DreamWorks"},{"title":"Madagascar","category":"DreamWorks"},{"title":"Kung Fu Panda","category":"DreamWorks"},{"title":"Cómo entrenar a tu dragón","category":"DreamWorks"},{"title":"El gato con botas","category":"DreamWorks"},{"title":"Los Croods","category":"DreamWorks"},{"title":"Trolls","category":"DreamWorks"},{"title":"El bebé jefazo","category":"DreamWorks"},{"title":"Los tipos malos","category":"DreamWorks"},{"title":"El origen de los guardianes","category":"DreamWorks"},{"title":"Spirit: El corcel indomable","category":"DreamWorks"},{"title":"Megamind","category":"DreamWorks"},{"title":"Bee Movie","category":"DreamWorks"},{"title":"Evasión en la granja","category":"DreamWorks"},{"title":"Robot salvaje","category":"DreamWorks"},{"title":"Gru: Mi villano favorito","category":"Animación"},{"title":"Los Minions","category":"Animación"},{"title":"¡Canta!","category":"Animación"},{"title":"Mascotas","category":"Animación"},{"title":"Super Mario Bros: La película","category":"Animación"},{"title":"Ice Age: La edad de hielo","category":"Animación"},{"title":"Río","category":"Animación"},{"title":"Hotel Transilvania","category":"Animación"},{"title":"Spider-Man: Un nuevo universo","category":"Superhéroes"},{"title":"Lluvia de albóndigas","category":"Animación"},{"title":"La Lego película","category":"Animación"},{"title":"Happy Feet","category":"Animación"},{"title":"Space Jam","category":"Animación"},{"title":"Bob Esponja: La película","category":"Animación"},{"title":"Tom y Jerry","category":"Animación"},{"title":"Mi vecino Totoro","category":"Fantasía"},{"title":"El viaje de Chihiro","category":"Fantasía"},{"title":"Ponyo en el acantilado","category":"Fantasía"},{"title":"El Grinch","category":"Navidad"},{"title":"Polar Express","category":"Navidad"},{"title":"Harry Potter y la piedra filosofal","category":"Fantasía"},{"title":"E.T., el extraterrestre","category":"Clásico familiar"},{"title":"Solo en casa","category":"Comedia"},{"title":"Matilda","category":"Fantasía"},{"title":"Charlie y la fábrica de chocolate","category":"Fantasía"},{"title":"Jumanji","category":"Aventura"},{"title":"Noche en el museo","category":"Comedia"},{"title":"Paddington","category":"Comedia"},{"title":"Sonic: La película","category":"Aventura"},{"title":"Pokémon: Detective Pikachu","category":"Aventura"},{"title":"Barbie","category":"Comedia"},{"title":"Piratas del Caribe","category":"Aventura"},{"title":"Las crónicas de Narnia","category":"Fantasía"},{"title":"El mago de Oz","category":"Clásico familiar"},{"title":"La historia interminable","category":"Fantasía"},{"title":"Parque Jurásico","category":"Aventura"},{"title":"Regreso al futuro","category":"Aventura"},{"title":"Los Goonies","category":"Aventura"},{"title":"Karate Kid","category":"Aventura"},{"title":"Beethoven","category":"Comedia"},{"title":"Stuart Little","category":"Comedia"},{"title":"Hook","category":"Aventura"},{"title":"Cazafantasmas","category":"Comedia"}];
+    const ADULT_MOVIES = [{"title":"Gladiator","category":"Acción"},{"title":"Braveheart","category":"Acción"},{"title":"Jungla de cristal","category":"Acción"},{"title":"Terminator","category":"Acción"},{"title":"Rambo","category":"Acción"},{"title":"Rocky","category":"Acción"},{"title":"Top Gun","category":"Acción"},{"title":"Misión: Imposible","category":"Acción"},{"title":"Mad Max","category":"Acción"},{"title":"Kill Bill","category":"Acción"},{"title":"John Wick","category":"Acción"},{"title":"300","category":"Acción"},{"title":"Speed","category":"Acción"},{"title":"Fast & Furious: A todo gas","category":"Acción"},{"title":"Arma letal","category":"Acción"},{"title":"Troya","category":"Acción"},{"title":"El último samurái","category":"Acción"},{"title":"Casino Royale","category":"Acción"},{"title":"Indiana Jones en busca del arca perdida","category":"Acción"},{"title":"Matrix","category":"Ciencia ficción"},{"title":"Alien, el octavo pasajero","category":"Ciencia ficción"},{"title":"Blade Runner","category":"Ciencia ficción"},{"title":"Avatar","category":"Ciencia ficción"},{"title":"Origen","category":"Ciencia ficción"},{"title":"Interstellar","category":"Ciencia ficción"},{"title":"La guerra de las galaxias","category":"Ciencia ficción"},{"title":"Depredador","category":"Ciencia ficción"},{"title":"El planeta de los simios","category":"Ciencia ficción"},{"title":"Dune","category":"Ciencia ficción"},{"title":"Yo, robot","category":"Ciencia ficción"},{"title":"2001: Una odisea del espacio","category":"Ciencia ficción"},{"title":"Gravity","category":"Ciencia ficción"},{"title":"Marte","category":"Ciencia ficción"},{"title":"El exorcista","category":"Terror"},{"title":"El resplandor","category":"Terror"},{"title":"Psicosis","category":"Terror"},{"title":"Tiburón","category":"Terror"},{"title":"It","category":"Terror"},{"title":"Scream","category":"Terror"},{"title":"Pesadilla en Elm Street","category":"Terror"},{"title":"Viernes 13","category":"Terror"},{"title":"La matanza de Texas","category":"Terror"},{"title":"Saw","category":"Terror"},{"title":"El sexto sentido","category":"Terror"},{"title":"Drácula","category":"Terror"},{"title":"Expediente Warren","category":"Terror"},{"title":"Los otros","category":"Terror"},{"title":"REC","category":"Terror"},{"title":"El orfanato","category":"Terror"},{"title":"Un lugar tranquilo","category":"Terror"},{"title":"El silencio de los corderos","category":"Suspense"},{"title":"Seven","category":"Suspense"},{"title":"Pulp Fiction","category":"Suspense"},{"title":"Reservoir Dogs","category":"Suspense"},{"title":"El club de la lucha","category":"Suspense"},{"title":"Los pájaros","category":"Suspense"},{"title":"La ventana indiscreta","category":"Suspense"},{"title":"Joker","category":"Suspense"},{"title":"El caballero oscuro","category":"Suspense"},{"title":"Ocean's Eleven","category":"Suspense"},{"title":"Atrápame si puedes","category":"Suspense"},{"title":"Parásitos","category":"Suspense"},{"title":"Instinto básico","category":"Suspense"},{"title":"Shutter Island","category":"Suspense"},{"title":"Memento","category":"Suspense"},{"title":"El padrino","category":"Drama"},{"title":"Titanic","category":"Drama"},{"title":"Forrest Gump","category":"Drama"},{"title":"La lista de Schindler","category":"Drama"},{"title":"Cadena perpetua","category":"Drama"},{"title":"La milla verde","category":"Drama"},{"title":"Salvar al soldado Ryan","category":"Drama"},{"title":"El pianista","category":"Drama"},{"title":"La vida es bella","category":"Drama"},{"title":"Una mente maravillosa","category":"Drama"},{"title":"Million Dollar Baby","category":"Drama"},{"title":"El lobo de Wall Street","category":"Drama"},{"title":"Náufrago","category":"Drama"},{"title":"El renacido","category":"Drama"},{"title":"Oppenheimer","category":"Drama"},{"title":"Bailando con lobos","category":"Drama"},{"title":"Uno de los nuestros","category":"Drama"},{"title":"Whiplash","category":"Drama"},{"title":"El show de Truman","category":"Drama"},{"title":"Resacón en Las Vegas","category":"Comedia"},{"title":"Algo pasa con Mary","category":"Comedia"},{"title":"La máscara","category":"Comedia"},{"title":"Dos tontos muy tontos","category":"Comedia"},{"title":"Aterriza como puedas","category":"Comedia"},{"title":"La vida de Brian","category":"Comedia"},{"title":"Torrente, el brazo tonto de la ley","category":"Comedia"},{"title":"Ocho apellidos vascos","category":"Comedia"},{"title":"Atrapado en el tiempo","category":"Comedia"},{"title":"Sister Act","category":"Comedia"},{"title":"Los padres de ella","category":"Comedia"},{"title":"Full Monty","category":"Comedia"},{"title":"El diablo viste de Prada","category":"Comedia"},{"title":"El gran Lebowski","category":"Comedia"},{"title":"Pretty Woman","category":"Romance"},{"title":"Ghost","category":"Romance"},{"title":"Dirty Dancing","category":"Romance"},{"title":"Love Actually","category":"Romance"},{"title":"El diario de Bridget Jones","category":"Romance"},{"title":"Notting Hill","category":"Romance"},{"title":"El diario de Noa","category":"Romance"},{"title":"Cuatro bodas y un funeral","category":"Romance"},{"title":"Los puentes de Madison","category":"Romance"},{"title":"Grease","category":"Musical"},{"title":"Moulin Rouge","category":"Musical"},{"title":"Mamma Mia!","category":"Musical"},{"title":"La La Land","category":"Musical"},{"title":"Chicago","category":"Musical"},{"title":"Bohemian Rhapsody","category":"Musical"},{"title":"Cantando bajo la lluvia","category":"Musical"},{"title":"Fiebre del sábado noche","category":"Musical"},{"title":"Casablanca","category":"Clásico"},{"title":"Lo que el viento se llevó","category":"Clásico"},{"title":"Ben-Hur","category":"Clásico"},{"title":"Desayuno con diamantes","category":"Clásico"},{"title":"Con faldas y a lo loco","category":"Clásico"},{"title":"El bueno, el feo y el malo","category":"Clásico"},{"title":"Espartaco","category":"Clásico"},{"title":"King Kong","category":"Clásico"},{"title":"Mar adentro","category":"Cine español"},{"title":"Volver","category":"Cine español"},{"title":"Mujeres al borde de un ataque de nervios","category":"Cine español"},{"title":"El laberinto del fauno","category":"Cine español"},{"title":"Celda 211","category":"Cine español"},{"title":"Campeones","category":"Cine español"},{"title":"La sociedad de la nieve","category":"Cine español"},{"title":"El día de la bestia","category":"Cine español"},{"title":"Átame","category":"Cine español"}];
+    // Las infantiles van primero: las partidas guardadas usan la posición de cada película.
+    const MOVIES = KIDS_MOVIES.concat(ADULT_MOVIES);
+    const MODES = ['infantiles', 'adultos', 'todas'];
     const STORAGE_KEY = 'las_peliculas_standalone_v1';
     const el = (id) => document.getElementById(id);
 
@@ -350,6 +363,7 @@
       teamNames: ['Equipo Rojo', 'Equipo Azul'],
       scores: [0, 0],
       activeTeam: 0,
+      mode: 'infantiles',
       roundDuration: 60,
       timeLeft: 60,
       timerState: 'idle',
@@ -358,6 +372,10 @@
       used: [],
       sound: true
     };
+
+    const inMode = (i, mode) => mode === 'todas' || (mode === 'adultos') === (i >= KIDS_MOVIES.length);
+    const poolFor = (mode) => MOVIES.map((_, i) => i).filter(i => inMode(i, mode));
+
     let intervalId = null;
     let toastTimer = null;
     let audioCtx = null;
@@ -374,12 +392,13 @@
         ];
         state.scores = [Number(p.scores && p.scores[0]) || 0, Number(p.scores && p.scores[1]) || 0];
         state.activeTeam = p.activeTeam === 1 ? 1 : 0;
+        state.mode = MODES.includes(p.mode) ? p.mode : 'infantiles';
         state.roundDuration = [60, 90, 120].includes(p.roundDuration) ? p.roundDuration : 60;
         state.timeLeft = typeof p.timeLeft === 'number' ? Math.max(0, Math.min(state.roundDuration, p.timeLeft)) : state.roundDuration;
         state.timerState = p.timerState === 'running' ? (state.timeLeft > 0 ? 'paused' : 'ended') : (p.timerState || 'idle');
         state.cardState = (p.currentMovieIndex !== null && (p.cardState === 'revealed' || p.cardState === 'hidden')) ? p.cardState : 'empty';
         state.currentMovieIndex = typeof p.currentMovieIndex === 'number' ? p.currentMovieIndex : null;
-        state.used = Array.isArray(p.used) ? p.used.filter(i => Number.isInteger(i) && i >= 0 && i < MOVIES.length) : [];
+        state.used = Array.isArray(p.used) ? p.used.filter(i => Number.isInteger(i) && i >= 0 && i < MOVIES.length && inMode(i, state.mode)) : [];
         state.sound = p.sound !== false;
         return p.screen === 'game';
       } catch { return false; }
@@ -420,12 +439,12 @@
     }
 
     function pickMovie(exclude) {
-      let avail = [];
+      const pool = poolFor(state.mode);
       const set = new Set(state.used);
-      for (let i = 0; i < MOVIES.length; i++) if (!set.has(i)) avail.push(i);
+      let avail = pool.filter(i => !set.has(i));
       if (avail.length === 0) {
         state.used = [];
-        for (let i = 0; i < MOVIES.length; i++) if (MOVIES.length === 1 || i !== exclude) avail.push(i);
+        avail = pool.filter(i => i !== exclude);
         showToast('¡Lista completa! Volvemos a mezclar todas las pelis.');
         tone(440, 0, 0.1, 'sine', 0.14); tone(660, 0.1, 0.2, 'sine', 0.16);
       }
@@ -438,9 +457,9 @@
       const isGame = state.screen === 'game';
       el('setup-screen').classList.toggle('hidden', isGame);
       el('game-screen').classList.toggle('hidden', !isGame);
-      el('setup-subtitle').textContent = 'Mímica familiar · ' + MOVIES.length + ' títulos sin repetir';
       if (!isGame) return;
 
+      const total = poolFor(state.mode).length;
       const isRed = state.activeTeam === 0;
       el('btn-sound').textContent = state.sound ? '🔊' : '🔇';
       el('name-red').textContent = state.teamNames[0];
@@ -459,8 +478,8 @@
 
       const movie = state.currentMovieIndex !== null ? MOVIES[state.currentMovieIndex] : null;
       el('movie-category').textContent = (state.cardState === 'revealed' && movie) ? movie.category : 'Mímica sin hablar';
-      el('movies-left').textContent = 'Quedan ' + (MOVIES.length - state.used.length);
-      el('menu-count').textContent = state.used.length + ' de ' + MOVIES.length + ' películas jugadas';
+      el('movies-left').textContent = 'Quedan ' + (total - state.used.length);
+      el('menu-count').textContent = state.used.length + ' de ' + total + ' películas jugadas';
 
       const center = el('movie-center');
       const actions = el('card-actions');
@@ -583,6 +602,18 @@
     syncDur();
     durBtns.forEach(b => b.onclick = () => { selectedDuration = Number(b.dataset.sec); syncDur(); });
 
+    let selectedMode = state.mode;
+    const modeBtns = Array.from(el('mode-group').querySelectorAll('button'));
+    const syncMode = () => {
+      modeBtns.forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === selectedMode);
+        b.setAttribute('aria-pressed', b.dataset.mode === selectedMode);
+      });
+      el('setup-subtitle').textContent = 'Juego de mímica · ' + poolFor(selectedMode).length + ' títulos sin repetir';
+    };
+    syncMode();
+    modeBtns.forEach(b => b.onclick = () => { selectedMode = b.dataset.mode; syncMode(); });
+
     if (hadGame || (state.scores[0] + state.scores[1] > 0)) {
       el('btn-resume').classList.remove('hidden');
       el('btn-resume').onclick = () => { state.screen = 'game'; save(); render(); };
@@ -592,6 +623,7 @@
       e.preventDefault();
       stopInterval();
       state.teamNames = [el('input-red').value.trim() || 'Equipo Rojo', el('input-blue').value.trim() || 'Equipo Azul'];
+      state.mode = selectedMode;
       state.roundDuration = selectedDuration;
       state.timeLeft = selectedDuration;
       state.scores = [0, 0];
@@ -623,6 +655,7 @@
       el('input-red').value = state.teamNames[0];
       el('input-blue').value = state.teamNames[1];
       selectedDuration = state.roundDuration; syncDur();
+      selectedMode = state.mode; syncMode();
       el('btn-resume').classList.remove('hidden');
       el('menu-modal').classList.add('hidden');
       save(); render();
