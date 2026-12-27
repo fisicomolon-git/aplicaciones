@@ -1,6 +1,6 @@
 import * as T from "three";
-import { NIVELES, LADO, CELDA, MITAD, creaMundo, altura, normal, creaQuad as creaFisica, coloca, avanza, rumbo, azar } from "./fisica.js";
-import { creaQuad, creaFlecha, creaArco, cosasDe } from "./modelos.js";
+import { NIVELES, LADO, CELDA, MITAD, creaMundo, altura, normal, creaQuad as creaFisica, coloca, avanza, rumbo, azar, creaAnimales, mueveAnimales, ESPECIES } from "./fisica.js";
+import { creaQuad, creaFlecha, creaArco, cosasDe, animalDe } from "./modelos.js";
 
 const $ = id => document.getElementById(id), CLAVE = "charyquad", CALMA = matchMedia("(prefers-reduced-motion:reduce)").matches;
 let G = { nivel: 0, modo: "ruta", mudo: false, nombre: "", tablas: {} };
@@ -71,7 +71,28 @@ function montaMundo(i) {
     const l = mundo.cosas.filter(c => c.tipo === tipo), im = new T.InstancedMesh(geo, new T.MeshLambertMaterial({ vertexColors: true }), l.length), o = new T.Object3D();
     l.forEach((c, i) => { o.position.set(c.x, altura(mundo, c.x, c.z) - .1, c.z); o.rotation.y = c.giro; o.scale.setScalar(c.t); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = true; im.frustumCulled = false; paisaje.add(im);
   });
-  montaHierba();
+  creaAnimales(mundo); montaAnimales(nv.id); montaHierba();
+}
+// rebaños: tres mallas repetidas (cuerpos, cabezas y patas)
+let fauna; const TONOS = { lomas: ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFF3DC", "#8A7568"], desierto: ["#FFFFFF", "#FFE9CC", "#C99F7C", "#FFFFFF"], nieve: ["#FFFFFF", "#E6D2BE", "#FFFFFF"] };
+const mA = new T.Matrix4(), mB = new T.Matrix4(), mC = new T.Matrix4(), qA = new T.Quaternion(), pA = new T.Vector3(), sA = new T.Vector3(), eA = new T.Euler();
+function montaAnimales(id) {
+  const f = animalDe(id), n = mundo.animales.length, hace = (g, n) => { const o = new T.InstancedMesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), n); o.castShadow = true; o.frustumCulled = false; paisaje.add(o); return o; }, c = new T.Color(), l = TONOS[id];
+  fauna = { ...f, cu: hace(f.cuerpo, n), ca: hace(f.cabeza, n), pa: hace(f.pata, n * 4) };
+  fauna.tonos = l.map(t => new T.Color(t)); c.set("#fff"); fauna.cu.setColorAt(0, c); fauna.ca.setColorAt(0, c); fauna.pa.setColorAt(0, c);
+}
+function dibujaAnimales() {
+  const [px, py, pz] = fauna.patas, [cx, cy, cz] = fauna.cuello;
+  let i = -1; const fx = F.p[0], fz = F.p[2]; cam.getWorldDirection(vB);
+  for (const a of mundo.animales) {       // solo los que se pueden ver
+    const x = a.p[0] - cam.position.x, z = a.p[2] - cam.position.z; if (Math.hypot(x, z) > 240 || x * vB.x + z * vB.z < -8 && Math.hypot(a.p[0] - fx, a.p[2] - fz) > 14) continue; i++;
+    const tono = fauna.tonos[a.tono * fauna.tonos.length | 0]; fauna.cu.setColorAt(i, tono); fauna.ca.setColorAt(i, tono); for (let j = 0; j < 4; j++) fauna.pa.setColorAt(i * 4 + j, tono);
+    const suelto = a.est === "rueda", ap = suelto || a.est === "tumbado"; mA.compose(pA.set(...a.p), qA.set(...a.q), sA.setScalar(a.tam)); fauna.cu.setMatrixAt(i, mA);
+    mB.makeRotationFromEuler(eA.set(ap ? Math.sin(tM * 15 + i) * .35 * suelto - .1 : a.pasta * fauna.baja + Math.sin(tM * 5 + i) * .05 * a.pasta, 0, ap ? .15 : Math.sin(tM * .7 + i) * .06)).setPosition(cx, cy, cz); fauna.ca.setMatrixAt(i, mC.multiplyMatrices(mA, mB));
+    for (let j = 0; j < 4; j++) { const s = j % 2 ? -1 : 1, d = j < 2 ? 1 : -1, g = ap ? Math.sin(tM * 24 + j * 1.7 + i) * (suelto ? .75 : .25) + d * -.2 : Math.sin(a.fase + (s * d > 0 ? 0 : Math.PI)) * Math.min(.6, a.vel * .5); mB.makeRotationFromEuler(eA.set(g, 0, ap ? s * .25 : 0)).setPosition(s * px, py, d * pz); fauna.pa.setMatrixAt(i * 4 + j, mC.multiplyMatrices(mA, mB)); }
+  }
+  fauna.cu.count = fauna.ca.count = i + 1; fauna.pa.count = (i + 1) * 4; for (const o of [fauna.cu, fauna.ca, fauna.pa]) o.instanceColor.needsUpdate = true;
+  fauna.cu.instanceMatrix.needsUpdate = fauna.ca.instanceMatrix.needsUpdate = fauna.pa.instanceMatrix.needsUpdate = true;
 }
 // matas que acompañan al quad: dan sensación de velocidad sin dibujar todo el mapa
 let matas; const NM = 900, AM = 110, sitios = (() => { const r = azar(77); return Array.from({ length: NM }, () => [r() * AM, r() * AM, .5 + r() * .8, r() * 7]); })(), om = new T.Object3D();
@@ -99,7 +120,7 @@ function echa(x, y, z, vx, vy, vz, s) { Object.assign(polvo[iP = (iP + 1) % NP],
 const F = creaFisica(), man = { gas: false, freno: false, giro: 0, turbo: false };
 let est = "intro", J = null, tM = 0, giroM = 0, tCuenta = 0, camP = new T.Vector3(), camR = 0, fov = 62, tPolvo = 0;
 const clave = () => NIVELES[G.nivel].id + "-" + G.modo;
-function alSalir() { const s = mundo.puntos[0]; coloca(mundo, F, s.x, s.z, Math.atan2(s.tx, s.tz)); F.turbo = .5; camR = rumbo(F); }
+function alSalir() { const s = mundo.puntos[0]; creaAnimales(mundo); coloca(mundo, F, s.x, s.z, Math.atan2(s.tx, s.tz)); F.turbo = .5; camR = rumbo(F); }
 function ponPunto(ant) {
   const P = mundo.puntos, a = ant ?? P[0];
   if (G.modo === "ruta") J.obj = P[(J.hechos + 1) % P.length];
@@ -109,7 +130,7 @@ function ponPunto(ant) {
   $("cual").textContent = G.modo === "ruta" ? `Punto ${J.hechos + 1} de ${P.length}` : `Punto ${J.hechos + 1}`;
 }
 function empieza() {
-  audio(); montaMundo(G.nivel); alSalir(); J = { t: 28, tot: 0, pts: 0, hechos: 0, salto: 0, mortales: 0, acaba: 0 }; ponPunto(); est = "cuenta"; tCuenta = 3.2; J.n = 4; capa(null);
+  audio(); montaMundo(G.nivel); alSalir(); J = { t: 28, tot: 0, pts: 0, hechos: 0, salto: 0, mortales: 0, choques: 0, serie: 0, tSerie: -9, acaba: 0 }; ponPunto(); est = "cuenta"; tCuenta = 3.2; J.n = 4; capa(null);
   camP.set(F.p[0] - Math.sin(camR) * 6, F.p[1] + 2.6, F.p[2] - Math.cos(camR) * 6); suelta(); pinta(true); $("letrero").className = "fuego";
 }
 function suma(n) { J.pts += n; }
@@ -120,11 +141,18 @@ function pasaPunto() {
   if (G.modo === "ruta" && J.hechos === mundo.puntos.length) { J.meta = true; J.sobra = J.t; suma(Math.ceil(J.t) * 50); letrero("¡Meta!"); son("meta"); acaba(); return; }
   J.t += extra; letrero(`${pr[0]} +${extra} s`); son("punto"); ponPunto({ x: J.obj.x, z: J.obj.z });
 }
+// cada animal volteado quita un segundo; los seguidos se cuentan juntos en el letrero
+function atropella(l) {
+  for (const a of l) for (let i = 0; i < 8; i++) echa(a.p[0], a.p[1], a.p[2], a.v[0] * .4 + (Math.random() - .5) * 5, 1 + Math.random() * 3, a.v[2] * .4 + (Math.random() - .5) * 5, .5);
+  son("golpe"); son("animal"); if (est !== "juega") return;
+  J.t = Math.max(.01, J.t - l.length); J.choques += l.length; J.serie = tM - J.tSerie < 1.3 ? J.serie + l.length : l.length; J.tSerie = tM; const e = ESPECIES[mundo.nivel.id];
+  letrero(`${J.serie > 1 ? `¡${J.serie} ${e.varios}!` : `¡${mundo.nivel.id === "lomas" ? "Beee" : "Cuidado"}!`} −${J.serie} s`); const r = $("reloj"); r.classList.remove("resta"); void r.offsetWidth; r.classList.add("resta");
+}
 function acaba() { est = "acaba"; J.acaba = 2.4; arco.g.visible = false; }
 function termina() {
   est = "fin"; J.pts = Math.round(J.pts); const k = clave(), l = G.tablas[k] ||= [], yo = { n: G.nombre || "Chary", p: J.pts }; if (J.pts) l.push(yo); l.sort((a, b) => b.p - a.p); l.length = Math.min(l.length, 5); graba();
   $("tituloFin").textContent = l[0] === yo && l.length > 1 ? "¡Récord!" : J.meta ? "¡Meta!" : "¡Tiempo!"; $("puntosFin").textContent = num(J.pts);
-  $("datosFin").replaceChildren(...[`Puntos de control: ${J.hechos}`, `Tiempo: ${Math.floor(J.tot / 60)}:${String(Math.floor(J.tot % 60)).padStart(2, "0")}`, J.meta && `Te sobraron ${Math.ceil(J.sobra)} s`, `Mejor salto: ${J.salto.toFixed(1).replace(".", ",")} s`, J.mortales && `Mortales: ${J.mortales}`].filter(Boolean).map(t => Object.assign(document.createElement("span"), { textContent: t })));
+  $("datosFin").replaceChildren(...[`Puntos de control: ${J.hechos}`, `Tiempo: ${Math.floor(J.tot / 60)}:${String(Math.floor(J.tot % 60)).padStart(2, "0")}`, J.meta && `Te sobraron ${Math.ceil(J.sobra)} s`, `Mejor salto: ${J.salto.toFixed(1).replace(".", ",")} s`, J.mortales && `Mortales: ${J.mortales}`, J.choques && `${ESPECIES[mundo.nivel.id].varios.replace(/^./, c => c.toUpperCase())} por los aires: ${J.choques}`].filter(Boolean).map(t => Object.assign(document.createElement("span"), { textContent: t })));
   $("tabla").replaceChildren(...l.map((e, i) => {
     const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span"), c = document.createElement("span"); a.textContent = i + 1; c.textContent = num(e.p);
     if (e === yo) { li.className = "yo"; const x = document.createElement("input"); x.value = G.nombre; x.placeholder = "Escribe tu nombre"; x.maxLength = 14; x.ariaLabel = "Tu nombre"; x.oninput = () => { G.nombre = x.value.trim(); yo.n = G.nombre || "Chary"; graba(); }; x.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter") x.blur(); }; b.append(x); } else b.textContent = e.n;
@@ -134,7 +162,7 @@ function termina() {
 function recoloca() { if (est !== "juega") return; const r = rumbo(F); let x = F.p[0], z = F.p[2]; for (const o of mundo.cosas) { const d = Math.hypot(x - o.x, z - o.z); if (d < o.r + 2) { x = o.x + (x - o.x || .1) / (d || 1) * (o.r + 2.2); z = o.z + (z - o.z) / (d || 1) * (o.r + 2.2); } } coloca(mundo, F, x, z, r); son("pon"); }
 
 function paso(dt) {
-  tM += dt;
+  tM += dt; const dados = mueveAnimales(mundo, F, dt); if (dados.length) atropella(dados);
   if (est === "menu" || est === "intro" || est === "fin") { giroM += dt * .16; avanza(mundo, F, QUIETO, dt); return; }
   if (est === "cuenta") { tCuenta -= dt; const n = Math.ceil(tCuenta - .2); if (n < J.n) { J.n = n; if (n > 0) { letrero(n, true); son("tic"); } else { letrero("¡Dale, Chary!"); son("ya"); est = "juega"; } } avanza(mundo, F, QUIETO, dt); return; }
   if (est !== "juega" && est !== "acaba") return;
@@ -180,7 +208,7 @@ function dibuja(dt) {
     flecha.visible = est !== "acaba"; if (J?.obj) { flecha.position.set(F.p[0], F.p[1] + 2.15 + Math.sin(tM * 4) * .06, F.p[2]); const y = altura(mundo, J.obj.x, J.obj.z) - F.p[1], h = Math.hypot(J.obj.x - F.p[0], J.obj.z - F.p[2]); flecha.rotation.set(-Math.atan2(y, h) * .6, Math.atan2(J.obj.x - F.p[0], J.obj.z - F.p[2]), 0, "YXZ"); flecha.quaternion.premultiply(qI.setFromAxisAngle(vA.set(-Math.cos(camR), 0, Math.sin(camR)), .5)); }
   }
   cam.fov = fov; cam.updateProjectionMatrix(); cupula.position.copy(cam.position); cupula.material.uniforms.t.value = tM; arco.haz.material.uniforms.t.value = tM;
-  vA.set(...aire.dir).normalize(); sol.target.position.set(...F.p); sol.position.copy(sol.target.position).addScaledVector(vA, 45); mueveHierba(F.p[0], F.p[2]);
+  vA.set(...aire.dir).normalize(); sol.target.position.set(...F.p); dibujaAnimales(); sol.position.copy(sol.target.position).addScaledVector(vA, 45); mueveHierba(F.p[0], F.p[2]);
   polvo.forEach((p, i) => { p.t += dt; const v = p.t / .9; if (v < 1) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= dt * 1.5; } pPos.set([p.x, v < 1 ? p.y : -999, p.z], i * 3); pDat.set([p.s * (1 + v * 2.2), v < 1 ? (1 - v) * .5 : 0], i * 2); });
   gp.attributes.position.needsUpdate = gp.attributes.dat.needsUpdate = true; matP.uniforms.c.value.set(aire.polvo); matP.uniforms.h.value = ren.domElement.height / 2 / Math.tan(fov * Math.PI / 360);
   ren.render(esc, cam);
@@ -200,8 +228,14 @@ function nota(f, cu, du, v = .2, tipo = "square", f2) { if (!ac || ac.state !== 
 function caja(cu, du, v, hz, tipo = "highpass") { if (!ac || ac.state !== "running") return; const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(), a = Math.max(ac.currentTime, cu); s.buffer = ac.ruido; f.type = tipo; f.frequency.value = hz; g.gain.setValueAtTime(v, a); g.gain.exponentialRampToValueAtTime(.001, a + du); s.connect(f).connect(g).connect(vol); s.start(a); s.stop(a + du); }
 function son(q) {
   if (!ac) return; const t = ac.currentTime, a = (l, p, v, ti) => l.forEach((f, i) => nota(f, t + i * p, .22, v, ti));
-  if (q === "tic") nota(620, t, .12, .2); if (q === "ya") nota(1240, t, .45, .22); if (q === "punto") a([659, 880, 1319], .07, .18); if (q === "meta") a([523, 659, 784, 1047, 1319, 1568], .1, .2);
+  if (q === "animal") balido(); if (q === "tic") nota(620, t, .12, .2); if (q === "ya") nota(1240, t, .45, .22); if (q === "punto") a([659, 880, 1319], .07, .18); if (q === "meta") a([523, 659, 784, 1047, 1319, 1568], .1, .2);
   if (q === "fin") a([440, 370, 294, 220], .17, .2, "sawtooth"); if (q === "salto") nota(400, t, .3, .16, "triangle", 1100); if (q === "mortal") a([784, 988, 1175, 1568], .06, .18); if (q === "pon") nota(300, t, .18, .15, "triangle", 600); if (q === "golpe") { caja(t, .22, .6, 380, "lowpass"); nota(110, t, .2, .35, "triangle", 45); }
+}
+// balido: una voz temblorosa, más grave en llamas y renos
+function balido() {
+  if (!ac || ac.state !== "running") return; const id = mundo.nivel.id, t = ac.currentTime + .04, f = (id === "lomas" ? 430 : id === "desierto" ? 300 : 170) * (.9 + Math.random() * .25), du = id === "nieve" ? .35 : .6, o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), b = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "sawtooth"; o.frequency.setValueAtTime(f * .9, t); o.frequency.linearRampToValueAtTime(f * 1.08, t + du * .3); o.frequency.linearRampToValueAtTime(f * .8, t + du); l.frequency.value = id === "nieve" ? 24 : 11; lg.gain.value = f * .07; l.connect(lg).connect(o.frequency);
+  b.type = "bandpass"; b.frequency.value = f * 2.6; b.Q.value = 1.1; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + .05); g.gain.setValueAtTime(.34, t + du * .6); g.gain.linearRampToValueAtTime(0, t + du); o.connect(b).connect(g).connect(vol); o.start(t); l.start(t); o.stop(t + du); l.stop(t + du);
 }
 // rock surfero: bajo, batería y una guitarra sencilla
 const BAJO = [40, 40, 43, 45], RIFF = [64, 0, 67, 64, 0, 62, 64, 0, 71, 69, 67, 0, 64, 62, 59, 0], hz = m => 440 * 2 ** ((m - 69) / 12);

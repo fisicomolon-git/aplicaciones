@@ -174,3 +174,84 @@ function paso(m, c, man) {
   c.volcado = arriba[1] < .35 && (toca || apoyos) ? c.volcado + DT : 0;
   c.vel = vf; c.derrape = apoyos ? resbala : 0;
 }
+
+// ---------- animales ----------
+// alto: del suelo al centro del cuerpo de pie; radio: lo que ocupa tumbado
+export const ESPECIES = {
+  lomas: { uno: "oveja", varios: "ovejas", alto: .74, radio: .42, paso: .9 },
+  desierto: { uno: "llama", varios: "llamas", alto: 1.02, radio: .42, paso: 1.1 },
+  nieve: { uno: "reno", varios: "renos", alto: .98, radio: .42, paso: 1.3 },
+};
+function posa(m, x, z, rumbo) {
+  const n = normal(m, x, z), a = unidad([n[2], 0, -n[0]]), g = Math.acos(Math.min(1, n[1])) * .7, s = Math.sin(g / 2);
+  return porQ([a[0] * s, a[1] * s, a[2] * s, Math.cos(g / 2)], [0, Math.sin(rumbo / 2), 0, Math.cos(rumbo / 2)]);
+}
+export function creaAnimales(m) {
+  const r = azar(m.nivel.semilla + 500), e = ESPECIES[m.nivel.id], M = m.camino.length, l = [];
+  m.rebanos = [];
+  for (let i = 0; i < 13; i++) {          // repartidos a lo largo del camino, nunca encima de la salida
+    const c = m.camino[Math.floor((.05 + i / 13 * .92) * M)], d = (r() < .5 ? -1 : 1) * (3 + r() * 8), h = { x: c.x + c.tz * d, z: c.z - c.tx * d, t: r() * 6 };
+    h.ox = h.cx = h.x; h.oz = h.cz = h.z; m.rebanos.push(h);
+    for (let j = 0, n = 5 + Math.floor(r() * 4); j < n; j++) {
+      const a = j * 2.4 + r(), k = 1.3 + Math.sqrt(j) * 1.7, x = h.x + Math.cos(a) * k, z = h.z + Math.sin(a) * k;
+      l.push({ h, dx: Math.cos(a) * k, dz: Math.sin(a) * k, p: [x, 0, z], v: [0, 0, 0], w: [0, 0, 0], q: [0, 0, 0, 1], rumbo: r() * 6.28, est: "anda", t: 0, para: r() * 5, vel: 0, fase: r() * 6, pasta: 0, tam: .85 + r() * .3, tono: r(), inmune: 0 });
+    }
+  }
+  for (const a of l) { a.q = posa(m, a.p[0], a.p[2], a.rumbo); a.p[1] = altura(m, a.p[0], a.p[2]) + e.alto * a.tam; }
+  return m.animales = l;
+}
+// mueve los rebaños y devuelve los animales atropellados en este paso
+export function mueveAnimales(m, c, dt) {
+  const e = ESPECIES[m.nivel.id], dados = [], qi = [-c.q[0], -c.q[1], -c.q[2], c.q[3]];
+  for (const h of m.rebanos) {
+    if ((h.t -= dt) < 0) { const a = Math.random() * 6.283, d = Math.random() * 13; h.t = 9 + Math.random() * 12; h.ox = h.cx + Math.cos(a) * d; h.oz = h.cz + Math.sin(a) * d; }
+    const x = h.ox - h.x, z = h.oz - h.z, d = Math.hypot(x, z); if (d > .5) { h.x += x / d * e.paso * .8 * dt; h.z += z / d * e.paso * .8 * dt; }
+  }
+  m.turno = (m.turno || 0) + 1; const real = dt;
+  for (let i = 0; i < m.animales.length; i++) {
+    const a = m.animales[i]; dt = real;
+    if (a.est === "anda" && Math.abs(a.p[0] - c.p[0]) + Math.abs(a.p[2] - c.p[2]) > 100) { if ((i + m.turno) % 4) continue; dt = real * 4; }   // los lejanos, uno de cada cuatro pasos
+    const alto = e.alto * a.tam, R = e.radio * a.tam; a.inmune -= dt; a.t += dt;
+    if (a.est === "rueda") {
+      a.v[1] -= G * dt; a.p = mas(a.p, a.v, dt);
+      const n = normal(m, a.p[0], a.p[2]), pie = R + (alto - R) * Math.max(0, punto(gira(a.q, [0, 1, 0]), n)) * .8, hondo = (altura(m, a.p[0], a.p[2]) - a.p[1]) * n[1] + pie;
+      if (hondo > 0) {
+        a.p[1] += hondo / n[1]; const vn = punto(a.v, n);
+        if (vn < 0) a.v = mas(a.v, n, -vn * (vn < -1.5 ? 1.42 : 1));
+        const f = Math.exp(-(1.6 + a.t * 1.5) * dt); a.v = mas(n.map(x => x * punto(a.v, n)), mas(a.v, n, -punto(a.v, n)), f);
+        const g = cruz(n, a.v).map(x => x / R), k = Math.min(1, dt * 10); a.w = a.w.map((x, i) => x + (g[i] - x) * k);   // rueda sin resbalar
+      }
+      const l = Math.hypot(...a.w); if (l > 13) a.w = a.w.map(x => x * 13 / l);
+      const dq = porQ([a.w[0] * dt / 2, a.w[1] * dt / 2, a.w[2] * dt / 2, 0], a.q); a.q = a.q.map((x, i) => x + dq[i]); const lq = Math.hypot(...a.q); a.q = a.q.map(x => x / lq);
+      const D = Math.hypot(a.p[0], a.p[2]); if (D > 335) { a.p[0] *= 335 / D; a.p[2] *= 335 / D; a.v[0] *= -.4; a.v[2] *= -.4; }
+      for (const o of m.cosas) { const x = a.p[0] - o.x, z = a.p[2] - o.z, d = Math.hypot(x, z), q = o.r + R; if (d < q && d > .001) { const vn = (a.v[0] * x + a.v[2] * z) / d; a.p[0] += x / d * (q - d); a.p[2] += z / d * (q - d); if (vn < 0) { a.v[0] -= 1.5 * vn * x / d; a.v[2] -= 1.5 * vn * z / d; } } }
+      if (hondo > -.05 && Math.hypot(...a.v) < 1.1 || a.t > 3.6 && hondo > -.05) { a.est = "tumbado"; a.t = 0; a.v = [0, 0, 0]; a.w = [0, 0, 0]; }
+    } else if (a.est === "tumbado") {
+      if (a.t > 1) { a.est = "levanta"; a.t = 0; a.q0 = a.q; a.y0 = a.p[1]; const f = gira(a.q, [0, 0, 1]); a.rumbo = Math.atan2(f[0], f[2]); }
+    } else if (a.est === "levanta") {
+      const k = Math.min(1, a.t / .55), s = k * k * (3 - 2 * k), b = posa(m, a.p[0], a.p[2], a.rumbo), sg = a.q0.reduce((x, y, i) => x + y * b[i], 0) < 0 ? -1 : 1, q = a.q0.map((x, i) => x * sg * (1 - s) + b[i] * s), l = Math.hypot(...q) || 1;
+      a.q = q.map(x => x / l); a.p[1] = a.y0 + (altura(m, a.p[0], a.p[2]) + alto - a.y0) * s + Math.sin(k * Math.PI) * .22;
+      if (k === 1) { a.est = "anda"; a.t = 0; a.para = .6; a.vel = 0; }
+    } else {
+      const x = a.h.x + a.dx - a.p[0], z = a.h.z + a.dz - a.p[2], d = Math.hypot(x, z); a.para -= dt;
+      const lejos = d > 9, quiere = a.para < 0 && d > .7; if (a.para < 0 && !quiere) a.para = 2 + Math.random() * 6; if (lejos) a.para = Math.min(a.para, .4);
+      a.vel += ((quiere ? e.paso * (lejos ? 2.4 : 1) : 0) - a.vel) * Math.min(1, dt * 3);
+      if (quiere) { let g = Math.atan2(x, z) - a.rumbo; g = Math.atan2(Math.sin(g), Math.cos(g)); a.rumbo += Math.max(-1.8 * dt, Math.min(1.8 * dt, g)); }
+      a.p[0] += Math.sin(a.rumbo) * a.vel * dt; a.p[2] += Math.cos(a.rumbo) * a.vel * dt; a.fase += a.vel * dt * 5.5; a.pasta += ((a.vel < .15 && a.para > .7 ? 1 : 0) - a.pasta) * Math.min(1, dt * 2.5);
+      if (a.vel > .1) for (const o of m.cosas) { const x = a.p[0] - o.x, z = a.p[2] - o.z, d = Math.hypot(x, z), q = o.r + .6; if (d < q && d > .001) { a.p[0] += x / d * (q - d) + z / d * dt; a.p[2] += z / d * (q - d) - x / d * dt; } }
+      for (const o of m.animales) if (o !== a && o.h === a.h && o.est === "anda") { const x = a.p[0] - o.p[0], z = a.p[2] - o.p[2], d = Math.hypot(x, z); if (d < 1.15 && d > .001) { a.p[0] += x / d * (1.15 - d) * .1; a.p[2] += z / d * (1.15 - d) * .1; } }
+      a.p[1] = altura(m, a.p[0], a.p[2]) + alto; a.q = posa(m, a.p[0], a.p[2], a.rumbo);
+    }
+    // choque con el quad
+    const s = mas(a.p, c.p, -1); if (Math.abs(s[0]) > 3 || Math.abs(s[2]) > 3 || Math.abs(s[1]) > 1.6) continue;
+    const l = gira(qi, s), ax = .72 + R, az = 1.12 + R; if (Math.abs(l[0]) > ax || Math.abs(l[2]) > az || l[1] < -1.1 || l[1] > 1.5) continue;
+    const vh = Math.hypot(c.v[0], c.v[2]), lado = gira(c.q, [Math.sign(l[0]) || 1, 0, 0]);
+    if (vh < 3 || a.est === "levanta" || a.inmune > 0) { if (a.est === "anda") { a.p[0] += lado[0] * dt * 3; a.p[2] += lado[2] * dt * 3; } continue; }
+    const u = [c.v[0] / vh, 0, c.v[2] / vh], b = Math.abs(l[0]) / ax, sale = 1.05 + Math.random() * .2;
+    a.v = [c.v[0] * sale + lado[0] * (1 + b * 4), 2.6 + vh * .17 + Math.random() * 1.2, c.v[2] * sale + lado[2] * (1 + b * 4)];
+    a.w = mas(cruz([0, 1, 0], u).map(x => x * (4 + vh * .3)), [Math.random() - .5, (Math.random() - .5) * 2, Math.random() - .5], 4); a.p[1] += .15;
+    a.est = "rueda"; a.t = 0; a.inmune = 1.2; a.pasta = 0; a.vel = 0;
+    c.v[0] *= .66; c.v[2] *= .66; dados.push(a);
+  }
+  return dados;
+}

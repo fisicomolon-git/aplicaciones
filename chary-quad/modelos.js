@@ -145,3 +145,24 @@ export function cosasDe(id) {
   return [junta([[tubo(.3, 2.6, 7, .2), "#6B4A2E", mat([0, 1, 0], [0, 0, .06])], [tubo(.13, 1.5, 6, .09), "#6B4A2E", mat([.4, 2.3, 0], [0, 0, -.8])],
     copa(1.5, "#66752F", [0, 3.5, 0]), copa(1.05, "#7C8A38", [1.1, 3.1, .4]), copa(1.1, "#586628", [-1, 3, -.3]), copa(.8, "#8C9A42", [.1, 4.4, .3])]), junta([roca("#8C8271")])];
 }
+
+// animales: cuerpo, cabeza (con su eje en el cuello) y pata, mirando hacia +z y con el centro del cuerpo en el origen
+export function animalDe(id) {
+  const r = azar(9), ojos = (x, y, z, t = .028) => [1, -1].flatMap(s => [[bola(t, 7), "#FFFFFF", mat([s * x, y, z])], [bola(t * .62, 6), "#17120F", mat([s * (x + t * .55), y, z + t * .5])]]);
+  if (id === "lomas") {
+    const lana = Array.from({ length: 34 }, (_, i) => { const a = i * 2.4, h = 1 - 2 * (i + .5) / 34, k = Math.sqrt(1 - h * h); return [new T.IcosahedronGeometry(.15 + r() * .05, 1), i % 3 ? "#F6F0E4" : "#E9E0D0", mat([Math.cos(a) * k * .27, h * .24, Math.sin(a) * k * .42])]; });
+    return { cuerpo: junta([[bola(.3), "#E9E0D0", mat([0, 0, 0], [0, 0, 0], [1, .9, 1.45])], ...lana, [bola(.1, 8), "#F6F0E4", mat([0, .05, -.58])]]), cuello: [0, .12, .45], baja: 1.05, pata: junta([[tubo(.045, .46, 7, .055), "#3B302C", mat([0, -.23, 0])]]), patas: [.17, -.24, .27],
+      cabeza: junta([[bola(.13, 12), "#3B302C", mat([0, .08, .14], [.5, 0, 0], [.85, .95, 1.35])], ...ojos(.095, .13, .17), ...[1, -1].map(s => [bola(.07, 8), "#3B302C", mat([s * .17, .13, .05], [0, 0, s * -.35], [1.3, .4, .7])]),
+        ...Array.from({ length: 7 }, (_, i) => [new T.IcosahedronGeometry(.075, 1), "#F6F0E4", mat([Math.cos(i * .9) * .07, .2 + (i % 2) * .02, .05 + Math.sin(i * .9) * .06])])], false) };
+  }
+  if (id === "desierto") {
+    const manta = (x, y, z) => y < -.02 ? "#7A1F3D" : ["#D8262C", "#F6B021", "#1E8C86", "#F6EAD2"][Math.floor((z + 2) * 13) % 4];
+    return { cuerpo: junta([[bola(.32, 16), "#E3C196", mat([0, 0, 0], [0, 0, 0], [.95, .95, 1.6])], [bola(.24, 12), "#EED3AE", mat([0, .08, .36])], [bola(.12, 9), "#EED3AE", mat([0, .14, -.52], [-.5, 0, 0], [.8, 1.2, .8])], [new T.CylinderGeometry(.325, .325, .46, 20, 14, true, Math.PI - 1.75, 3.5), manta, mat([0, .012, -.04], [Math.PI / 2, 0, 0])]], false), cuello: [0, .14, .42], baja: 1.5, pata: junta([[tubo(.05, .78, 8, .085), "#E3C196", mat([0, -.39, 0])], [caja(.1, .06, .13), "#5B4030", mat([0, -.76, .01])]]), patas: [.17, -.24, .32],
+      cabeza: junta([[tubo(.13, .62, 10, .095), "#EED3AE", mat([0, .28, .05], [.14, 0, 0])], [bola(.12, 12), "#E3C196", mat([0, .62, .13], [0, 0, 0], [.9, .95, 1.1])], [bola(.075, 10), "#F5E3C8", mat([0, .59, .26], [0, 0, 0], [.9, .8, 1.1])], [bola(.02, 6), "#4A332A", mat([0, .62, .335], [0, 0, 0], [1.4, .8, .6])], ...ojos(.085, .655, .19), ...[1, -1].map(s => [bola(.045, 8), "#E3C196", mat([s * .065, .78, .08], [0, 0, s * -.15], [.7, 2.1, .6])]), ...[0, 1, 2].map(i => [bola(.05, 7), "#EED3AE", mat([(i - 1) * .04, .73, .15])]), [new T.TorusGeometry(.115, .02, 6, 16), "#D8262C", mat([0, .42, .07], [Math.PI / 2 + .14, 0, 0])]], false) };
+  }
+  const asta = s => [[[.05, .5, .1], [.17, .72, .0]], [[.17, .72, 0], [.24, .98, .06]], [[.17, .72, 0], [.3, .8, .12]], [[.21, .86, .03], [.34, .98, -.05]], [[.1, .6, .05], [.12, .72, .2]]].map(([a, b]) => {
+    const A = new T.Vector3(a[0] * s, a[1], a[2]), B = new T.Vector3(b[0] * s, b[1], b[2]), d = B.clone().sub(A), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize());
+    return [tubo(.022, d.length() + .02, 6, .016), "#E2CBA4", new T.Matrix4().compose(A.add(B).multiplyScalar(.5), q, new T.Vector3(1, 1, 1))]; });
+  return { cuerpo: junta([[bola(.3, 16), "#7C5538", mat([0, 0, 0], [0, 0, 0], [.95, 1, 1.7])], [bola(.25, 12), "#D9C6AC", mat([0, .02, .4], [0, 0, 0], [.95, 1.05, .8])], [bola(.09, 8), "#F4EBDD", mat([0, .12, -.52], [-.4, 0, 0], [.8, 1.3, .8])]], false), cuello: [0, .12, .42], baja: 1.35, pata: junta([[tubo(.035, .74, 7, .07), "#5E3F2A", mat([0, -.37, 0])], [caja(.08, .07, .11), "#241A15", mat([0, -.73, .01])]]), patas: [.16, -.22, .34],
+    cabeza: junta([[tubo(.15, .42, 10, .1), "#D9C6AC", mat([0, .17, .08], [.45, 0, 0])], [bola(.115, 12), "#7C5538", mat([0, .4, .2], [.25, 0, 0], [.9, .95, 1.25])], [bola(.075, 10), "#A88462", mat([0, .355, .34], [.25, 0, 0], [.9, .85, 1.2])], [bola(.038, 8), "#D8262C", mat([0, .37, .43])], ...ojos(.085, .44, .25), ...[1, -1].map(s => [bola(.05, 8), "#7C5538", mat([s * .15, .46, .1], [0, 0, s * -.4], [1.6, .6, .5])]), ...asta(1), ...asta(-1)], false) };
+}
