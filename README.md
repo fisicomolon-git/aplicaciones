@@ -6,3 +6,4 @@ Aplicaciones web sencillas, listas para usar desde el navegador.
 - [¿Qué canción es?](https://fisicomolon-git.github.io/aplicaciones/canciones/): dos equipos adivinan canciones por rondas de década, género o idioma.
 - [El último acto](https://fisicomolon-git.github.io/aplicaciones/escape-room/): escape room de 60 minutos, con una bomba al final y [material opcional para imprimir](https://fisicomolon-git.github.io/aplicaciones/escape-room/material.pdf).
 - [El laberinto de las chuches](https://fisicomolon-git.github.io/aplicaciones/chuches/): escape room infantil, de 6 a 12 años, sin reloj y con [hojas opcionales para imprimir](https://fisicomolon-git.github.io/aplicaciones/chuches/material.pdf).
+- [Gomi y los caramelos](https://fisicomolon-git.github.io/aplicaciones/plataformas/): videojuego de plataformas infantil, con tres mundos de golosinas, para ordenador, tableta y móvil.
