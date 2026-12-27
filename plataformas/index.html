@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#9ADCF0">
-<meta name="description" content="Juego de plataformas infantil: ayuda a Gomi, el osito de gominola, a recoger caramelos por una casita llena de secretos y ocho mundos de golosinas.">
+<meta name="description" content="Juego de plataformas infantil: ayuda a Gomi, el osito de gominola, a recoger caramelos por una casita llena de secretos y trece mundos de golosinas.">
 <title>Gomi y los caramelos</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239ADCF0'/%3E%3Cg fill='%23F0304F' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='8' cy='9' r='4.5'/%3E%3Ccircle cx='24' cy='9' r='4.5'/%3E%3Cellipse cx='16' cy='17' rx='12' ry='11'/%3E%3C/g%3E%3Ccircle cx='12' cy='15' r='1.8' fill='%234A2116'/%3E%3Ccircle cx='20' cy='15' r='1.8' fill='%234A2116'/%3E%3Cellipse cx='16' cy='20' rx='4.5' ry='3.4' fill='%23FFC4CE'/%3E%3Ccircle cx='16' cy='19' r='1.5' fill='%234A2116'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 
 .capa{position:fixed;inset:0;z-index:3;overflow:auto;display:grid;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .capa>div{margin:auto;width:100%}
-#portada>div{max-width:900px;display:grid;gap:18px}
+#portada>div{max-width:1040px;display:grid;gap:18px}
 #portada h1{font-size:clamp(2.5rem,11vw,4.6rem);line-height:.98;text-align:center;color:#D2204F;
   text-shadow:5px 0 0 #fff,4.6px 1.9px 0 #fff,3.5px 3.5px 0 #fff,1.9px 4.6px 0 #fff,0 5px 0 #fff,-1.9px 4.6px 0 #fff,-3.5px 3.5px 0 #fff,-4.6px 1.9px 0 #fff,-5px 0 0 #fff,-4.6px -1.9px 0 #fff,-3.5px -3.5px 0 #fff,-1.9px -4.6px 0 #fff,0 -5px 0 #fff,1.9px -4.6px 0 #fff,3.5px -3.5px 0 #fff,4.6px -1.9px 0 #fff}
 #portada h1 span{display:block;font-size:.56em;color:var(--choco)}
@@ -52,7 +52,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #sabores button{background:#F6EFEA;border-radius:18px;padding:6px 2px 8px;font-weight:700;font-size:.95rem;line-height:1.2}
 #sabores button[aria-pressed=true]{background:var(--vainilla);box-shadow:inset 0 0 0 4px var(--choco)}
 #sabores canvas{display:block;width:62px;height:66px;margin:0 auto 2px}
-#mundos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#mundos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#mundos button:first-child{grid-column:span 2}
 #mundos button{border-radius:20px;padding:10px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;justify-content:center;min-height:68px;font-weight:700;line-height:1.25}
 #mundos b{font:400 1.12rem/1.12 var(--titulo)}
 #mundos button:active,.pri:active{transform:translateY(3px)}
@@ -69,7 +70,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #aviso{position:fixed;z-index:2;top:calc(max(10px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);background:#fff;border-radius:20px;padding:9px 18px;font-weight:700;text-align:center;transition:opacity .3s;pointer-events:none}
 #aviso.fuera{opacity:0}
 @media (max-width:560px){
-  #mundos{grid-template-columns:1fr 1fr}#mundos button:first-child{grid-column:1/-1}#sabores{gap:5px}#sabores button{font-size:.78rem}#sabores canvas{width:52px;height:55px}
+  #mundos{grid-template-columns:1fr 1fr}#mundos button:first-child{grid-column:auto}#sabores{gap:5px}#sabores button{font-size:.78rem}#sabores canvas{width:52px;height:55px}
   #mundos button{min-height:62px;gap:2px;padding:9px 14px}
   .dato{font-size:1.1rem;padding-right:11px}
   #mundos button span{font-size:1rem}
@@ -77,12 +78,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 }
 @media (max-width:380px){#d3{display:none}#sabores{grid-template-columns:repeat(3,1fr)}.hoja{padding:14px}#mundos b{font-size:.92rem}}
 @media (max-height:480px) and (min-width:561px){
-  #portada>div{gap:10px;max-width:760px}
+  #portada>div{gap:8px;max-width:820px}
   #portada h1{font-size:2.5rem}#portada h1 span{display:inline}
   .hoja{padding:12px;gap:8px}
   #sabores button{display:flex;align-items:center;justify-content:center;padding:2px}
   #sabores canvas{width:42px;height:45px;margin:0}
-  #mundos button{min-height:50px;padding:5px 12px;font-size:.9rem;line-height:1.15}#mundos b{font-size:.92rem}#mundos{gap:6px}
+  #mundos button{min-height:50px;padding:5px 12px;font-size:.9rem;line-height:1.15}#mundos b{font-size:.86rem}#mundos button{padding:5px 9px}#mundos{gap:6px}
   .velo .hoja{padding:16px;gap:10px;max-width:520px}.velo h2{font-size:1.5rem}
   .cuenta{font-size:2.3rem}.cuenta canvas{width:48px;height:48px}#premios canvas{width:43px;height:50px}
 }
@@ -195,30 +196,30 @@ const MUNDOS = [
     S(90,6,3); B(91.5,3); P(94,9,3); C(94,9,1); G(95.3,9); S(96,5,4); C(96.5,4,4);
     S(101,18); E(103,2,3); L(108,2.8,2.2); C(103,2,4); C(109,2,3); P(103,4.4,2.5); P(99.7,6.4,2.6); G(100.4,6.4); F(113);
   } },
-/* La casita por dentro: sin enemigos ni caídas. H habitación · D par de puertas unidas · X salida · O objeto que se abre · Z mueble de adorno
+/* La casita por dentro: sin enemigos ni caídas. H habitación · D par de puertas unidas · X salida · Y objeto que se abre · Z mueble de adorno
    Las x de cada habitación se cuentan desde su pared izquierda. */
 { nombre: "La casita por dentro", color: "#BDEBD8", plat: "estante", casa: true, cielo: ["#6B3420", "#6B3420", "#6B3420"], suelo: { capa: "#FF6FA8", brillo: "#FFB0CF", masa: "#6B3420", raya: "#5A2A1A", miga: "#7E4129" }, agua: ["#6B3420", "#6B3420"], nota: 5,
-  haz({H,S,P,B,C,G,D,X,O,Z}) {
+  haz({H,S,P,B,C,G,D,X,Y,Z}) {
     let a = H("El recibidor", 22, "#FFE0EA", "#FFCFDF", "rayas");
-    C(a+4,2,3); O("regalo",a+7,2,3); P(a+13,4,2.5); C(a+13.3,4,2); P(a+16.3,6,4.7); C(a+16.4,6,1); P(a+8.5,5.5,3); C(a+8.5,5.5,3); P(a+2.3,6.5,4.7); C(a+5.8,6.5,1); C(a+12.5,2,4);
+    C(a+4,2,3); Y("regalo",a+7,2,3); P(a+13,4,2.5); C(a+13.3,4,2); P(a+16.3,6,4.7); C(a+16.4,6,1); P(a+8.5,5.5,3); C(a+8.5,5.5,3); P(a+2.3,6.5,4.7); C(a+5.8,6.5,1); C(a+12.5,2,4);
     Z("ventana",a+3,2.6); Z("cuadro",a+13.5,6.8,0); Z("perchero",a+20.8,2); Z("lampara",a+11.5,11.4,0); Z("alfombra",a+10,2,0); Z("planta",a+16,2);
     let b = H("La cocina", 24, "#D5F4E7", "#BDEBD8", "azulejos");
-    P(b+4.7,3.6,6,"mesa"); C(b+4.8,3.6,3); O("tarro",b+9,3.6,5); C(b+5,2,5); P(b+11.3,5.6,3); C(b+11.3,5.6,3); P(b+15.7,6.6,4); C(b+15.7,6.6,4); P(b+6,6.7,3.3); C(b+6,6.7,3); O("nevera",b+17,2,5); C(b+15,2,1);
+    P(b+4.7,3.6,6,"mesa"); C(b+4.8,3.6,3); Y("tarro",b+9,3.6,5); C(b+5,2,5); P(b+11.3,5.6,3); C(b+11.3,5.6,3); P(b+15.7,6.6,4); C(b+15.7,6.6,4); P(b+6,6.7,3.3); C(b+6,6.7,3); Y("nevera",b+17,2,5); C(b+15,2,1);
     Z("encimera",b+4.7,2); Z("ventana",b+2.1,6); Z("cuadro",b+13,7.6,1); Z("lampara",b+10.5,11.4,2); Z("cazos",b+20.8,5); 
     let c = H("El salón", 26, "#FFE9BF", "#FFDDA0", "rombos");
     P(c+4.6,3.2,4.4,"sofa"); C(c+4.8,3.2,4); P(c+8.4,4.4,1.9); C(c+8.8,4.4,1); P(c+10.7,5.9,5); C(c+14.3,5.9,1); P(c+17.2,4.2,3); C(c+17.2,4.2,3); P(c+21,5.8,3.5); C(c+21,5.8,3); P(c+16.7,7.4,2.6); G(c+17.4,7.4); C(c+15.5,2,3);
     Z("sofa",c+4.6,2); Z("cuadro",c+5.6,6.2,2); Z("reloj",c+21,2); Z("lampara",c+9,11.4,1); Z("alfombra",c+16.5,2,3); Z("ventana",c+21.6,7);
     let d = H("El dormitorio", 22, "#E3D6FF", "#D3C1FB", "estrellas");
-    B(d+4.8,2,4.4,930); C(d+5.3,4.6,3); C(d+5.8,6,2); P(d+5,7.2,4); C(d+5,7.2,4); P(d+11.3,4.4,3); C(d+11.3,4.4,3); P(d+16,5.4,5.2); C(d+16.2,5.4,1); C(d+20,5.4,1); O("comoda",d+15.8,2,5);
+    B(d+4.8,2,4.4,930); C(d+5.3,4.6,3); C(d+5.8,6,2); P(d+5,7.2,4); C(d+5,7.2,4); P(d+11.3,4.4,3); C(d+11.3,4.4,3); P(d+16,5.4,5.2); C(d+16.2,5.4,1); C(d+20,5.4,1); Y("comoda",d+15.8,2,5);
     Z("cuadro",d+9.8,7.8,3); Z("lampara",d+13.5,11.4,3); Z("ventana",d+17.5,8.2); Z("mesilla",d+9.9,2);
     let e = H("El cuarto de baño", 20, "#CFF1FA", "#B5E6F4", "pompas");
-    P(e+6,3.4,5.4,"banera"); C(e+6,3.4,2); C(e+10,3.4,1); O("pato",e+8.4,3.4,4); P(e+3.6,5.4,2.5); C(e+3.6,5.4,2); P(e+7.6,6.8,3.5); C(e+7.6,6.8,3); P(e+12.7,5,2.7); C(e+12.7,5,2); C(e+12.5,2,3);
+    P(e+6,3.4,5.4,"banera"); C(e+6,3.4,2); C(e+10,3.4,1); Y("pato",e+8.4,3.4,4); P(e+3.6,5.4,2.5); C(e+3.6,5.4,2); P(e+7.6,6.8,3.5); C(e+7.6,6.8,3); P(e+12.7,5,2.7); C(e+12.7,5,2); C(e+12.5,2,3);
     Z("banera",e+6,2); Z("espejo",e+15.2,6.4); Z("lampara",e+12,11.4,4); Z("ventana",e+2.6,7.6);
     let f = H("El desván", 24, "#F0CB9A", "#E4B981", "tablas");
-    O("cofre",f+6.5,2,5); P(f+9.7,3.7,2.6,"caja"); C(f+9.8,3.7,2); P(f+12.6,5,2.6); C(f+12.6,5,2); P(f+15.8,6.2,6.6); C(f+16,6.2,3); P(f+4.6,5.6,4); C(f+6.6,5.6,2); G(f+5,5.6); C(f+14,2,5);
+    Y("cofre",f+6.5,2,5); P(f+9.7,3.7,2.6,"caja"); C(f+9.8,3.7,2); P(f+12.6,5,2.6); C(f+12.6,5,2); P(f+15.8,6.2,6.6); C(f+16,6.2,3); P(f+4.6,5.6,4); C(f+6.6,5.6,2); G(f+5,5.6); C(f+14,2,5);
     Z("caja",f+9.7,2); Z("redonda",f+12,9); Z("lampara",f+7,11.4,5); Z("piruletero",f+16.5,2); Z("cuadro",f+2.6,6.4,4);
     let g = H("La habitación del tesoro", 16, "#6547A6", "#7454B8", "brillos");
-    O("cofre",g+7.5,2,10); C(g+4.4,2,2); C(g+9.8,2,2); P(g+6,4.6,4); C(g+6,4.6,1); C(g+9,4.6,1); G(g+7.5,4.6); P(g+1.6,6,3.2); C(g+1.8,6,3); P(g+11.2,6,3.2); C(g+11.3,6,3);
+    Y("cofre",g+7.5,2,10); C(g+4.4,2,2); C(g+9.8,2,2); P(g+6,4.6,4); C(g+6,4.6,1); C(g+9,4.6,1); G(g+7.5,4.6); P(g+1.6,6,3.2); C(g+1.8,6,3); P(g+11.2,6,3.2); C(g+11.3,6,3);
     Z("lampara",g+8,11.4,0); Z("ventanaNoche",g+7.2,7.8);
     D(a+10,2, b+2.2,2, 0); D(a+18.3,2, c+2.2,2, 1); D(a+18.3,6, d+2.2,2, 2); D(b+21,2, c+23.3,2, 3); D(c+12.6,5.9, e+2,2, 4);
     D(e+17,2, d+18,5.4, 5); D(d+19.3,2, f+2.2,2, 6); D(f+20,6.2, a+3.5,6.5, 7); D(c+12.6,2, g+2,2, 8, "chimenea"); D(d+12.3,2, g+13,2, 9, "armario");
@@ -278,8 +279,65 @@ const MUNDOS = [
     S(82.5,9); E(84,2,5); C(84,2,5); P(86,4.6,2.5); C(86.2,4.6,2); P(89.3,6.6,3); C(89.3,6.6,1); G(90.8,6.6); Q(92.5,3,6,120); C(93,3,5);
     S(100,22); K(101.2,2); L(105,2.5,2.3); C(103,2,1); E(107,2,4); C(107,2,5); P(102.5,4.5,2.4); P(106.2,6.5,2.6); G(107,6.5); F(114);
   } },
+/* Los cinco difíciles, de menos a más. R galleta que se rompe al pisarla · O cabina de noria · U gruñón que vuela */
+{ nombre: "El bosque encantado", color: "#E3C3F5", plat: "estante", malo: "fantasma", vuela: "abeja", cielo: ["#4A2C6E", "#B0588E", "#FFB38A"],
+  suelo: { capa: "#8B4FE0", brillo: "#C6A3FA", masa: "#7A4530", raya: "#FF9A3D", miga: "#5F3323" }, agua: ["#3E9E6B", "#8FE0AE"], fondo: "bosque", nota: -2,
+  haz({S,P,M,B,C,A,E,L,V,G,K,F,Q,R,O,U}) {
+    S(0,9); C(4,2,4); E(6,2,2.5); R(10,2.8,2); R(13,3.6,2); R(16,4.4,2); C(10.5,2.8,1); C(13.5,3.6,1); C(16.5,4.4,1);
+    S(19.5,7,3); E(20.5,3,4.5); C(20.5,3,5); P(22,5.6,2.5); C(22.2,5.6,2); P(25.5,7.6,2.5); G(26.2,7.6);
+    S(29.5,5); K(30.2,2); C(31.5,2,2); R(35.5,3,1.8); R(38.6,4.2,1.8); R(41.7,3,1.8); R(44.8,4.2,1.8); C(35.9,3,1); C(39,4.2,1); C(42.1,3,1); C(45.2,4.2,1); U(38,7.3,5);
+    S(48,10); L(51,2.4,2.4); C(49.3,2,1); E(53,2,4); C(53,2,4); P(52.5,4.6,2.5); C(52.7,4.6,2); P(56,6.6,2.5); V(56.7,6.6); P(58.4,3.4,1.8);
+    S(60.8,3.2,5); C(61,5,3); R(65.5,5.6,1.8); R(68.8,6.3,1.8); C(65.9,5.6,1); C(69.2,6.3,1); P(72,7,2.5); G(72.7,7);
+    S(75.5,10.3); K(76.4,2); E(78,2,5); E(79,2,4); C(78,2,5); B(84,2); C(84.4,5,1); S(87,5,7); E(88,7,3); C(88,7,3);
+    R(93.5,6,1.8); R(96.5,5,1.8); R(99.5,4,1.8); C(93.9,6,1); C(96.9,5,1); C(99.9,4,1);
+    S(102.5,18); U(104,3.4,5); E(106,2,5); C(105,2,6); P(109.5,4.8,2); G(110,4.8); F(114);
+  } },
+{ nombre: "La feria de palomitas", color: "#FFC2C2", plat: "barquillo", malo: "palomita", vuela: "abeja", cielo: ["#3FA9E8", "#A9DDF8", "#FFE9C9"],
+  suelo: { capa: "#F0405E", brillo: "#FFA3B1", masa: "#FFE9B8", raya: "#F0405E", miga: "#F0CB85" }, agua: ["#FF9A3D", "#FFD08A"], fondo: "feria", nota: 5,
+  haz({S,P,M,B,C,A,E,L,V,G,K,F,Q,R,O,U}) { const NORIA = (x, h, r, per, k) => { for (let j = 0; j < k; j++) O(x, h, 2, r, per, j / k); };
+    S(0,8); C(4,2,3); M(8.6,2.4,2,3.4,0,3.25); C(9.8,4,3); S(15.5,7); E(17,2,4); C(17,2,4); P(19.3,4.4,2.5); C(19.5,4.4,2);
+    NORIA(26.7,4.6,2.9,6.5,3); C(26.2,8.6,3); C(23.8,5.5,1); C(30.6,5.5,1);
+    S(33,9); K(34,2); L(37,2.4,2.5); C(35.3,2,1); C(38.5,2,3); P(34.5,6.3,2.5); G(35.2,6.3);
+    M(42.4,3,2,3,0,3.25); C(43.5,4.6,2); M(47.8,4,2,3,0,3.25); C(49,5.6,2); S(53,8); E(54,2,5); E(56,2,3.5); C(54,2,4); B(59,2); P(61.5,7.4,3); C(61.6,7.4,1); V(63.2,7.4);
+    NORIA(67,4.8,3,6.5,3); NORIA(75.2,4.8,3,-6.5,3); C(66.5,8.8,2); C(75,8.8,2); C(71.1,5,1); G(71.1,8.6);
+    S(82.5,5,3); K(83.3,3); C(84.5,3,3); S(90,6,4); E(91,4,4); C(91,4,4); M(96.6,4,2,0,3,3.25); P(99.5,6.8,2.5); G(100.2,6.8);
+    S(99.5,20); U(102,3.4,5); E(103,2,6); E(105,2,4); C(102,2,7); F(112.5);
+  } },
+{ nombre: "El volcán de fresa", color: "#FF9F8F", plat: "galleta", vuela: "abeja", vel: 1.4, cielo: ["#5B1F3D", "#C23E4E", "#FFA866"],
+  suelo: { capa: "#4A2116", brillo: "#8A4B2F", masa: "#A83A4C", raya: "#FF9F6B", miga: "#8A2A3C" }, agua: ["#F0304F", "#FF8A6B"], fondo: "volcan", nota: -4,
+  haz({S,P,M,B,C,A,E,L,V,G,K,F,Q,R,O,U}) { const J = (x, h) => B(x, h, 1.7, 900);
+    S(0,7); C(3.5,2,3); L(7.8,0,5); S(9.8,6); E(10.7,2,3.5); C(10.7,2,4); R(16.6,3.2,1.8); R(19.7,4.6,1.8); R(22.8,6,1.8); C(17,3.2,1); C(20.1,4.6,1); C(23.2,6,1);
+    S(26,4,6.5); C(26.5,6.5,3); P(31,5,2); C(31.5,5,1); L(33,1,5.5); P(34.3,3.5,2); C(34.8,3.5,1);
+    S(37.3,7.7); K(38,2); E(39.5,2,4.5); E(41,2,3); C(39.5,2,5); P(40,4.6,2); C(40.5,4.6,1); P(43,6.6,2); G(43.5,6.6);
+    M(45.6,3,1.9,5,0,3.8); C(47.2,4.6,4); S(53.7,3); C(54.2,2,1); S(56.7,3,4.5); C(57,4.5,2); S(59.7,3,7); C(60,7,2);
+    R(64,7,1.8); R(67.2,7,1.8); R(70.4,7,1.8); C(64.4,7,1); C(67.6,7,1); C(70.8,7,1); U(65,9.8,6); S(73.6,4,6); K(74.3,6); C(75.6,6,2); P(78.7,8.2,2); V(79.2,8.2);
+    S(80.5,9.2); E(82,2,5); C(82,2,5); L(88,2.4,2.5); J(91,1.7); J(95,1.7); J(98.9,1.7); C(92.9,5,2); C(96.8,5,2); G(95.3,6.4);
+    S(102.2,18.5); K(103,2); E(105,2,5); E(107,2,4); C(105,2,6); P(108.5,4.8,2); G(109,4.8); F(114);
+  } },
+{ nombre: "El espacio de caramelo", color: "#B9C2FF", plat: "planeta", malo: "marciano", vuela: "ovni", g: .6, cielo: ["#120F3D", "#33257A", "#7A4AB0"],
+  suelo: { capa: "#35C7C0", brillo: "#A6EFE8", masa: "#5146B0", raya: "#FF9CC4", miga: "#7468D6" }, agua: ["#241A63", "#4A3AA0"], fondo: "espacio", nota: 0,
+  haz({S,P,M,B,C,A,E,L,V,G,K,F,Q,R,O,U}) {
+    S(0,8); C(4,2,3); A(9.5,5,3); P(13.5,4,2); C(14,4,1); A(16,7,3); P(20,6,2); C(20.5,6,1); A(23,7.5,3); P(26.5,4.5,2); C(27,4.5,1);
+    S(32,7.7); K(33,2); E(34.5,2,4); C(34.5,2,4); P(35,7,3); C(35,7,3); P(40,11,2.5); G(40.7,11);
+    R(44,4,1.8); R(50,5.5,1.8); R(56,4,1.8); C(44.4,4,1); C(50.4,5.5,1); C(56.4,4,1); C(47,8,2); C(53,8,2); U(46,10.5,8);
+    S(61.5,4,4); K(62.3,4); C(63.8,4,1); O(72,6,2,3.6,6.5,0); O(72,6,2,3.6,6.5,.5); C(71,11,3); C(67.8,7,1); C(76.8,7,1);
+    S(81,6,3); E(82,3,4); C(82,3,4); P(83,8.3,2); V(83.5,8.3); P(90,7,1.8); C(90.4,7,1); P(94.5,11.2,1.8); G(94.9,11.2); P(98.4,6,1.8); C(98.8,6,1);
+    S(102.8,18.2); E(104.5,2,5); U(104,6,6); C(104.5,2,6); P(109,8,2); G(109.5,8); F(115);
+  } },
+{ nombre: "El castillo de caramelo", color: "#FFD6EC", plat: "estante", vuela: "abeja", vel: 1.5, cielo: ["#6B3FA0", "#E77FB3", "#FFD9A0"],
+  suelo: { capa: "#FFF1DC", brillo: "#FFFFFF", masa: "#E8609A", raya: "#FFD23F", miga: "#CC467F" }, agua: ["#6B3420", "#A65C3B"], fondo: "castillo", nota: 2,
+  haz({S,P,M,B,C,A,E,L,V,G,K,F,Q,R,O,U}) {
+    S(0,8); E(5,2,2.2); C(4,2,3); S(8,3,4); C(8.4,4,2); S(11,3,6); C(11.4,6,2); U(8,9.6,5); R(15.6,6.6,1.8); R(18.7,7.3,1.8); C(16,6.6,1); C(19.1,7.3,1);
+    Q(21.8,6.5,5,-120); C(22,6.5,4); P(28.3,8.6,2); G(28.8,8.6); S(28,8); K(28.8,2); E(30.5,2,4.5); E(31.5,2,3); C(30.5,2,5);
+    for (let j = 0; j < 3; j++) O(40.3,4.6,2,3,6.5,j/3); C(40,8.8,3); C(37,5.4,1);
+    S(47,7,3); E(48,3,4.5); E(49,3,3.5); C(48,3,5); M(54.7,3.2,1.9,0,4.5,3.6); S(57.5,4,7.5); K(58.2,7.5); C(59.5,7.5,2);
+    R(62.7,8.3,1.7); R(65.6,9,1.7); C(63,8.3,1); C(66,9,1); P(68.5,9.8,2); G(69,9.8);
+    S(71.5,8.3); E(73,2,5); C(73,2,5); L(77.3,2.4,2.6); Q(81,3,5,130); C(81.2,3,4); L(86.2,1,5.5); Q(87.8,4.4,4.6,-130); C(88,4.4,4);
+    S(94,6); K(94.7,2); C(96,2,2); B(98.1,2); C(98.5,5.5,1); S(100.4,4,7); C(100.6,7,2); V(103,7);
+    R(105.4,6,1.7); R(108.3,4.5,1.7); C(105.7,6,1); C(108.6,4.5,1); S(111.3,20); E(113,2,6); E(115,2,4); U(113,3.4,6); C(113,2,6); P(117,4.9,2); G(117.5,4.9); F(122);
+  } },
 ];
-const ORDEN = [3, 0, 1, 2, 4, 5, 6, 7, 8];                                   // la casita va primero: sirve para aprender
+const ORDEN = [3, 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];                                   // la casita va primero: sirve para aprender
 function A2(C) { C(48,5,1); C(49,5,1); }
 
 const COLS = ["#F0304F", "#FF8A1E", "#2FAE66", "#2E86DE", "#8B4FE0", "#FF5FA2"];
@@ -290,6 +348,9 @@ function construye(i) {
   m.haz({
     S: (x, w, h = 2) => n.sol.push({ x: x * T, w: w * T, y: Y(h) }),
     P: (x, h, w, tipo = m.plat) => n.plat.push({ x: x * T, y: Y(h), w: w * T, dx: 0, dy: 0, tipo }),
+    R: (x, h, w) => n.plat.push({ x: x * T, y: Y(h), w: w * T, dx: 0, dy: 0, fragil: true, ve: 0, tipo: "fragil" }),
+    O: (x, h, w, r, per, f) => n.plat.push({ x: x * T, y: Y(h), w: w * T, dx: 0, dy: 0, r: r * T, per, f: f * TAU, tipo: m.g ? "planeta" : "cabina" }),
+    U: (x, h, d) => n.malos.push({ tipo: m.vuela, x0: x * T + 24, d: d * T, y0: Y(h), x: 0, y: 0, fel: 0, fase: r() * 9 }),
     Q: (x, h, w, v) => n.plat.push({ x: x * T, y: Y(h), w: w * T, dx: 0, dy: 0, v, tipo: "cinta" }),
     M: (x, h, w, dx, dy, per, tipo = "movil") => n.plat.push({ x: x * T, y: Y(h), w: w * T, dx: dx * T, dy: -dy * T, per, tipo }),
     B: (x, h, w = 1.7, v = BOTE) => n.bote.push({ x: x * T, y: Y(h), w: w * T, alto: 40, z: 0, v }),
@@ -303,7 +364,7 @@ function construye(i) {
     H: (nombre, w, c1, c2, papel) => { const x = n.ancho / T + 3; n.hab.push({ nombre, x: x * T, w: w * T, c1, c2, papel, vista: false }); n.sol.push({ x: (x - 3) * T, w: 3 * T, y: Y(24) }, { x: x * T, w: w * T, y: Y(2) }); n.ancho = (x + w) * T; return x; },
     D: (x, h, x2, h2, s, tipo = "puerta") => { const a = { x: x * T, y: Y(h), s, tipo, ab: 0 }, b = { x: x2 * T, y: Y(h2), s, tipo: "puerta", ab: 0, a }; a.a = b; n.puertas.push(a, b); },
     X: (x, h) => n.puertas.push({ x: x * T, y: Y(h), tipo: "salida", ab: 0 }),
-    O: (tipo, x, h, k) => n.abre.push({ tipo, x: x * T + T / 2, y: Y(h), k, ab: 0 }),
+    Y: (tipo, x, h, k) => n.abre.push({ tipo, x: x * T + T / 2, y: Y(h), k, ab: 0 }),
     Z: (tipo, x, h, v = 0) => n.muebles.push({ tipo, x: x * T, y: Y(h), v }),
   });
   if (m.casa) { n.sol.push({ x: n.ancho, w: 3 * T, y: Y(24) }); n.ancho += 3 * T; }
@@ -322,17 +383,17 @@ function construye(i) {
 }
 
 /* ───────── Física ───────── (solo depende de p, los mandos y el tiempo) */
-const GRAV = 1750, SALTO = 770, BOTE = 1090, VEL = 255, MED = 16;
-const platX = (o, t) => o.per ? o.x + o.dx * (.5 - .5 * Math.cos(t / o.per * TAU)) : o.x;
-const platY = (o, t) => o.per ? o.y + o.dy * (.5 - .5 * Math.cos(t / o.per * TAU)) : o.y;
-const nuevo = (x, y) => ({ x, y, vx: 0, vy: 0, cara: 1, suelo: true, en: null, coy: 0, buf: 0, corta: false, cin: 0, ev: "" });
+const GRAV = 1750, SALTO = 770, BOTE = 1090, VEL = 255, MED = 16, ROMPE = .75;
+const platX = (o, t) => o.r ? o.x + o.r * Math.cos(t / o.per * TAU + o.f) : o.per ? o.x + o.dx * (.5 - .5 * Math.cos(t / o.per * TAU)) : o.x;
+const platY = (o, t) => o.r ? o.y + o.r * Math.sin(t / o.per * TAU + o.f) : o.per ? o.y + o.dy * (.5 - .5 * Math.cos(t / o.per * TAU)) : o.y;
+const nuevo = (x, y) => ({ x, y, vx: 0, vy: 0, cara: 1, suelo: true, en: null, coy: 0, buf: 0, corta: false, cin: 0, ro: null, rt: 0, ev: "" });
 function mueve(n, p, man, dt, t) {
   p.ev = "";
   const quiere = (man.der ? 1 : 0) - (man.izq ? 1 : 0), ac = (n.m.hielo && p.suelo ? quiere ? 1250 : 560 : quiere ? 1900 : 2100) * dt;
   p.vx += Math.max(-ac, Math.min(ac, quiere * VEL - p.vx)); if (quiere) p.cara = quiere;
   p.buf = man.pulsa ? .14 : p.buf - dt; p.coy = p.suelo ? .11 : p.coy - dt; man.pulsa = false;
   if (p.suelo && p.en) { p.x += platX(p.en, t) - platX(p.en, t - dt); p.y = platY(p.en, t); }
-  if (p.buf > 0 && p.coy > 0) { p.vy = -SALTO; p.suelo = false; p.en = null; p.buf = p.coy = 0; p.corta = true; p.ev = "salto"; }
+  if (p.buf > 0 && p.coy > 0) { p.vy = -SALTO; p.suelo = false; p.en = null; p.buf = p.coy = 0; p.corta = true; p.ev = "salto"; p.sobre = false; }
   if (p.corta && !man.salta && p.vy < -330) p.vy = -330;      // toque corto, salto corto
   if (p.vy >= 0) p.corta = false;
   const xa = p.x, ya = p.y;
@@ -341,15 +402,15 @@ function mueve(n, p, man, dt, t) {
     if (xa <= s.x) p.x = s.x - MED; else if (xa >= s.x + s.w) p.x = s.x + s.w + MED; else continue;
     p.vx = 0;
   }
-  if (!(p.suelo && p.en)) { p.vy = Math.min(p.vy + GRAV * dt, 780); p.y += p.vy * dt; }
-  const estaba = p.suelo; p.suelo = false;
+  if (!(p.suelo && p.en)) { p.vy = Math.min(p.vy + GRAV * (n.m.g || 1) * dt, 780); p.y += p.vy * dt; }
+  const estaba = p.suelo; p.suelo = false; if (p.ro && (p.sobre || p.rt > ROMPE)) p.rt += dt;
   if (p.vy >= 0) {
     for (const b of n.bote) if (p.x + 10 > b.x && p.x - 10 < b.x + b.w && ya <= b.y - b.alto + 14 && p.y >= b.y - b.alto) { p.vy = -b.v; p.y = b.y - b.alto; p.corta = false; p.en = null; p.ev = "bote"; b.z = 1; return; }
-    let en = null, y = 1e9; p.cin = 0;
+    let en = null, y = 1e9, fr = null; p.cin = 0; p.sobre = false;
     for (const s of n.sol) if (p.x + MED - 3 > s.x && p.x - MED + 3 < s.x + s.w && p.y >= s.y && ya <= s.y + 10 && s.y < y) { y = s.y; en = null; p.suelo = true; }
-    for (const o of n.plat) { const x = platX(o, t), a = platY(o, t - dt), b = platY(o, t);
-      if (p.x + MED - 3 > x && p.x - MED + 3 < x + o.w && p.y >= b - .5 && ya <= a + 3 && b < y) { y = b; p.cin = o.v || 0; en = o.per ? o : null; p.suelo = true; } }
-    if (p.suelo) { p.y = y; if (!estaba) p.ev = "toca"; p.vy = 0; }
+    for (const o of n.plat) { if (o === p.ro && p.rt > ROMPE) continue; const x = platX(o, t), a = platY(o, t - dt), b = platY(o, t);
+      if (p.x + MED - 3 > x && p.x - MED + 3 < x + o.w && p.y >= b - .5 && ya <= a + 3 && b < y) { y = b; p.cin = o.v || 0; en = o.per ? o : null; fr = o.fragil ? o : null; p.suelo = true; } }
+    if (p.suelo) { if (fr !== p.ro) { p.ro = fr; p.rt = 0; } p.sobre = !!fr; p.y = y; if (!estaba) p.ev = "toca"; p.vy = 0; }
     p.en = en;
   }
 }
@@ -413,6 +474,11 @@ const PINTA = {
   bola(g, feliz) {
     pega(g, [[el(0, -15, 21, 17), "#F4FAFF"], [el(0, -38, 15, 13), "#F4FAFF"], [tr("M-12-48Q0-72 12-48Z"), feliz ? "#FF5FA2" : "#2E86DE"], [rr(-15, -51, 30, 8, 4), feliz ? "#FFC2DA" : "#A9D9F5"]]); g.save(); g.translate(0, -36); g.scale(.85, .85); cara(g, 0, 0, feliz, CH); g.restore(); g.fillStyle = "#F0304F"; g.fill(el(0, -20, 2.6)); g.fillStyle = "#FF8A1E"; g.fill(el(0, -11, 2.6));
   },
+  fantasma(g, feliz) { pega(g, [[tr("M-20 0V-24Q-20-46 0-46Q20-46 20-24V0Q14-8 8-1Q0-9-7-1Q-14-8-20 0Z"), feliz ? "#FFD3E4" : "#EDE4FA"]]); cara(g, 0, -24, feliz, CH); },
+  palomita(g, feliz) { const c = feliz ? "#FFE27A" : "#FFF3CF"; pega(g, [[el(-8, -2, 7, 5), "#F0405E"], [el(8, -2, 7, 5), "#F0405E"], [el(-13, -16, 12), c], [el(13, -16, 12), c], [el(-8, -30, 13), c], [el(9, -31, 13), c], [el(0, -19, 16), c]]); g.fillStyle = "#F5C24B"; g.fill(el(-14, -34, 4)); g.fill(el(17, -30, 4)); cara(g, 0, -18, feliz, CH); },
+  marciano(g, feliz) { const c = feliz ? "#FF9CC4" : "#7EE05A"; pega(g, [[tr("M-8-38L-13-54M8-38L13-54"), "#fff", 9], [el(-13, -55, 5), "#FFD23F"], [el(13, -55, 5), "#FFD23F"], [el(-9, -3, 7, 5), "#8B4FE0"], [el(9, -3, 7, 5), "#8B4FE0"], [tr("M-20-6Q-26-42 0-42Q26-42 20-6Q0 2-20-6Z"), c]]); raya(g, "M-8-40L-12-51M8-40L12-51", c, 4); cara(g, 0, -20, feliz, CH); },
+  abeja(g, feliz) { pega(g, [[el(-9, -40, 9, 13, -.4), "#DDF6FF"], [el(8, -41, 9, 13, .4), "#DDF6FF"], [tr("M20-22L32-17L20-12Z"), CH], [el(0, -18, 24, 17), "#FFC928"]]); g.save(); g.clip(el(0, -18, 24, 17)); g.fillStyle = CH; g.fillRect(9, -40, 5, 50); g.fillRect(18, -40, 5, 50); g.restore(); g.save(); g.translate(-5, -17); cara(g, 0, 0, feliz, CH); g.restore(); },
+  ovni(g, feliz) { pega(g, [[el(0, -26, 16, 18), "#BDEFFB"], [el(0, -12, 30, 11), feliz ? "#FF9CC4" : "#8B4FE0"]]); g.save(); g.translate(0, -30); g.scale(.85, .85); cara(g, 0, 0, feliz, CH); g.restore(); g.fillStyle = "#FFD23F"; for (const x of [-20, -7, 7, 20]) g.fill(el(x, -11, 3)); },
   limon(g, feliz) {
     const c = feliz ? "#FFB347" : "#D6E23A";
     pega(g, [[tr("M-26-20Q-20-24-17-29Q0-44 17-29Q20-24 26-20Q20-16 17-10Q0 4-17-10Q-20-16-26-20Z"), c], [tr("M2-37Q8-49 18-45Q14-36 2-37Z"), "#2FAE66"], [tr("M-13-24Q-9-31-2-33"), "#ffffffb0", 4]]);
@@ -462,6 +528,11 @@ const ADORNO = {
   cristal(g, x, y, k, c) { [[-26, 70, -.35, .2], [26, 60, .4, .1], [0, 112, 0, .3]].forEach(([dx, h, a, m]) => { g.save(); g.translate(x + dx * k, y); g.rotate(a); g.scale(k, k); g.fillStyle = claro(c, m); g.fill(tr(`M-15 6V${-h + 18}L0 ${-h}L15 ${-h + 18}V6Z`)); g.fillStyle = claro(c, m + .35); g.fill(tr(`M-15 6V${-h + 18}L0 ${-h}L-4 ${-h + 24}V6Z`)); g.restore(); }); },
   abeto(g, x, y, k, c) { g.fillStyle = "#D9A06B"; g.fillRect(x - 7 * k, y - 24 * k, 14 * k, 24 * k); [[52, 18, 62], [41, 58, 56], [28, 96, 50]].forEach(([a, b, h]) => { const Y = y - b * k; g.fillStyle = c; g.fill(tr(`M${x - a * k} ${Y}L${x} ${Y - h * k}L${x + a * k} ${Y}Q${x + a * .5 * k} ${Y + 14 * k} ${x} ${Y}Q${x - a * .5 * k} ${Y + 14 * k} ${x - a * k} ${Y}Z`)); g.fillStyle = "#fff"; g.fill(tr(`M${x - a * .4 * k} ${Y - h * .6 * k}L${x} ${Y - h * k}L${x + a * .4 * k} ${Y - h * .6 * k}Q${x + a * .2 * k} ${Y - h * .4 * k} ${x} ${Y - h * .58 * k}Q${x - a * .2 * k} ${Y - h * .4 * k} ${x - a * .4 * k} ${Y - h * .6 * k}Z`)); }); g.fillStyle = "#F0304F"; g.fill(el(x, y - 148 * k, 8 * k)); },
   chicles(g, x, y, k, c) { g.fillStyle = c; g.fill(rr(x - 34 * k, y - 66 * k, 68 * k, 66 * k, 9 * k)); g.fillStyle = "#fff"; g.fill(rr(x - 14 * k, y - 44 * k, 28 * k, 22 * k, 5 * k)); g.fillStyle = "#EAFBFF"; g.fill(el(x, y - 104 * k, 46 * k)); g.save(); g.clip(el(x, y - 104 * k, 42 * k)); for (let j = 0; j < 20; j++) { g.fillStyle = claro(COLS[j % 6], .25); g.fill(el(x + ((j * 17) % 80 - 40) * k, y - (68 + (j >> 2) * 14) * k, 9 * k)); } g.restore(); g.fillStyle = c; g.fill(rr(x - 26 * k, y - 158 * k, 52 * k, 14 * k, 6 * k)); g.fillStyle = "#ffffffb0"; g.fill(el(x - 20 * k, y - 126 * k, 6 * k, 10 * k, .6)); },
+  tronco(g, x, y, k, c) { raya(g, `M${x} ${y + 6}Q${x - 8 * k} ${y - 70 * k} ${x + 6 * k} ${y - 170 * k}`, "#4A2540", 22 * k); raya(g, `M${x} ${y - 90 * k}Q${x + 36 * k} ${y - 104 * k} ${x + 52 * k} ${y - 142 * k}M${x - 3 * k} ${y - 112 * k}Q${x - 36 * k} ${y - 122 * k} ${x - 50 * k} ${y - 158 * k}`, "#4A2540", 11 * k); for (const [a, b, q] of [[56, 148, 22], [-54, 166, 22], [6, 188, 32]]) nubeP(g, x + a * k, y - b * k, q * k, c, oscuro(c, .15)); },
+  calabaza(g, x, y, k, c) { g.fillStyle = "#2FAE66"; g.fill(rr(x - 5 * k, y - 66 * k, 10 * k, 18 * k, 4 * k)); g.fillStyle = "#E8751A"; g.fill(el(x, y - 26 * k, 42 * k, 30 * k)); g.fillStyle = "#FF9A3D"; g.fill(el(x, y - 26 * k, 24 * k, 30 * k)); g.save(); g.translate(x, y - 24 * k); g.scale(k, k); cara(g, 0, 0, true, CH); g.restore(); },
+  carpa(g, x, y, k, c) { g.fillStyle = "#FFF6E3"; g.fill(tr(`M${x - 84 * k} ${y - 70 * k}H${x + 84 * k}L${x + 74 * k} ${y + 4}H${x - 74 * k}Z`)); g.fillStyle = c; for (const a of [-70, -14, 42]) g.fillRect(x + a * k, y - 70 * k, 28 * k, 72 * k); g.fill(tr(`M${x - 92 * k} ${y - 68 * k}L${x} ${y - 150 * k}L${x + 92 * k} ${y - 68 * k}Z`)); g.fillStyle = "#FFF6E3"; g.fill(tr(`M${x - 34 * k} ${y - 68 * k}L${x} ${y - 150 * k}L${x + 34 * k} ${y - 68 * k}Z`)); g.fillStyle = "#FFC928"; g.fill(tr(`M${x} ${y - 150 * k}V${y - 184 * k}L${x + 30 * k} ${y - 173 * k}L${x + 4 * k} ${y - 162 * k}V${y - 150 * k}Z`)); },
+  palomitas(g, x, y, k, c) { for (const [a, b] of [[-30, 92], [0, 98], [30, 92], [-16, 114], [17, 114], [0, 128]]) { g.fillStyle = "#FFF3CF"; g.fill(el(x + a * k, y - b * k, 19 * k)); g.fillStyle = "#F5D68A"; g.fill(el(x + (a + 5) * k, y - (b - 4) * k, 6 * k)); } const f = tr(`M${x - 46 * k} ${y - 88 * k}H${x + 46 * k}L${x + 34 * k} ${y + 3}H${x - 34 * k}Z`); g.fillStyle = "#fff"; g.fill(f); g.save(); g.clip(f); g.fillStyle = c; for (const a of [-46, -10, 26]) g.fillRect(x + a * k, y - 90 * k, 18 * k, 96 * k); g.restore(); },
+  torre(g, x, y, k, c) { caja(g, x - 34 * k, y - 170 * k, 68 * k, 176 * k, 3, "#FFE3EE"); for (const a of [-40, -12, 16]) caja(g, x + a * k, y - 184 * k, 24 * k, 26 * k, 5 * k, "#FFE3EE"); g.fillStyle = c; g.fill(tr(`M${x - 38 * k} ${y - 184 * k}L${x} ${y - 270 * k}L${x + 38 * k} ${y - 184 * k}Z`)); g.fillStyle = "#FFD23F"; g.fill(el(x, y - 272 * k, 9 * k)); caja(g, x - 12 * k, y - 142 * k, 24 * k, 38 * k, 12 * k, "#8A4585"); raya(g, `M${x - 32 * k} ${y - 84 * k}q16 14 ${32 * k} 0t${32 * k} 0`, claro(c, .3), 7 * k); },
   rueda(g, x, y, k, c) { g.fillStyle = c; for (let j = 0; j < 10; j++) { g.save(); g.translate(x, y); g.rotate(j / 10 * TAU); g.fill(rr(-9 * k, -66 * k, 18 * k, 24 * k, 5 * k)); g.restore(); } g.fill(el(x, y, 54 * k)); g.fillStyle = claro(c, .4); g.fill(el(x, y, 36 * k)); g.fillStyle = c; g.fill(el(x, y, 13 * k)); },
 };
 function lomas(g, base, amp, c, n1, n2, f) {
@@ -487,6 +558,16 @@ const FONDO = {
     g => { const y = lomas(g, 470, 28, "#EFF7FF", 2, 5, 1); planta(g, y, 14, 9, ["abeto"], ["#7FD3B8", "#8FC3EE", "#F7A8C6"], .95); }],
   fabrica: [g => { g.fillStyle = "#FFC2B5"; g.fillRect(0, 330, TW, 310); for (const [x, h] of [[120, 210], [420, 150], [800, 240], [1180, 170]]) { nubeP(g, x + 40, h - 60, 34, "#fff", "#FFE3EC"); nubeP(g, x + 85, h - 118, 22, "#fff", "#FFE3EC"); caja(g, x, h, 60, 200, 4, "#FFC2B5"); caja(g, x - 6, h, 72, 20, 8, "#F9A79B"); } for (let x = 0; x < TW; x += 128) { g.fillStyle = "#FFC2B5"; g.fill(tr(`M${x} 334V286L${x + 128} 334Z`)); caja(g, x + 34, 372, 60, 54, 10, "#FFE9A8"); } },
     g => { for (const [x, y, k, c] of [[250, 330, 1, "#F7B267"], [345, 408, .7, "#E88FB4"], [1010, 320, 1.1, "#E88FB4"], [1112, 408, .75, "#F7B267"]]) ADORNO.rueda(g, x, y, k, c); g.fillStyle = "#F79C95"; g.fillRect(0, 480, TW, 160); raya(g, `M0 250H150V480M560 480V290H900V480M${TW} 250H1390V480`, "#7CCFC4", 24); raya(g, `M0 244H150M560 284H900M${TW} 244H1390`, "#C2EFE8", 5); planta(g, () => 482, 31, 7, ["chicles", "chicles", "baston"], ["#F0507A", "#8B4FE0", "#2E9BE6"], 1); }],
+  bosque: [g => { g.fillStyle = "#FFE9B8"; g.fill(el(1150, 150, 70)); g.fillStyle = "#F5D28E"; for (const [x, y, k] of [[1130, 130, 14], [1172, 172, 18], [1176, 118, 8]]) g.fill(el(x, y, k)); const y = lomas(g, 390, 34, "#8A4584", 2, 5, 1); for (let j = 0; j < 12; j++) { const x = 50 + j * 128, h = 130 + (j * 47) % 90; g.fillStyle = "#8A4584"; g.fill(tr(`M${x - 50} ${y(x) + 30}L${x} ${y(x) - h}L${x + 50} ${y(x) + 30}Z`)); } },
+    g => { const y = lomas(g, 475, 24, "#5C2F63", 3, 4, 2); planta(g, y, 41, 9, ["tronco", "calabaza", "tronco"], ["#F07FB0", "#FF9A3D", "#A97BE8", "#F0C04A"], 1); }],
+  feria: [g => { for (const [x, y, k] of [[180, 150, 40], [760, 110, 48], [1290, 190, 36]]) nubeP(g, x, y, k, "#fff", "#DDF0FB"); lomas(g, 420, 30, "#A9DDA0", 2, 3, 1); for (const [x, y, c, l] of [[430, 160, "#F0507A", "#FFD35C"], [1030, 130, "#8B4FE0", "#FF9CC4"]]) { raya(g, `M${x - 26} ${y + 58}L${x - 15} ${y + 92}M${x + 26} ${y + 58}L${x + 15} ${y + 92}`, "#A65C3B", 3); g.fillStyle = c; g.fill(tr(`M${x} ${y + 72}C${x - 80} ${y + 10} ${x - 60} ${y - 66} ${x} ${y - 66}C${x + 60} ${y - 66} ${x + 80} ${y + 10} ${x} ${y + 72}Z`)); g.fillStyle = l; g.fill(tr(`M${x} ${y + 72}C${x - 30} ${y + 10} ${x - 24} ${y - 66} ${x} ${y - 66}C${x + 24} ${y - 66} ${x + 30} ${y + 10} ${x} ${y + 72}Z`)); caja(g, x - 18, y + 90, 36, 24, 6, "#D98F4E"); } },
+    g => { for (let j = 0; j < 4; j++) { const x = j * 384; raya(g, `M${x} 190Q${x + 192} 270 ${x + 384} 190`, "#fff", 4); for (let i = 1; i < 9; i++) { const q = i / 9, X0 = x + q * 384, Y0 = 190 + 160 * q * (1 - q); g.fillStyle = claro(COLS[(i + j) % 6], .15); g.fill(tr(`M${X0 - 14} ${Y0}h28l-14 26z`)); } } const y = lomas(g, 485, 16, "#7CC98A", 2, 5, 1); planta(g, y, 9, 8, ["carpa", "palomitas"], ["#F0405E", "#F0405E", "#8B4FE0", "#2E9BE6"], 1); }],
+  volcan: [g => { for (const [x, a, w] of [[330, 170, 330], [1090, 230, 290]]) { g.fillStyle = "#8F2F4A"; g.fill(tr(`M${x - w} 640Q${x - 90} ${a + 130} ${x - 62} ${a}H${x + 62}Q${x + 90} ${a + 130} ${x + w} 640Z`)); nubeP(g, x + 10, a - 64, 40, "#FF9FB4", "#E8788F"); nubeP(g, x + 60, a - 130, 26, "#FFC2CF", "#F09AAC"); g.fillStyle = "#FF6B7F"; g.fill(tr(`M${x - 64} ${a - 4}H${x + 64}Q${x + 72} ${a + 60} ${x + 50} ${a + 60}Q${x + 38} ${a + 60} ${x + 36} ${a + 30}Q${x + 26} ${a + 130} ${x + 6} ${a + 130}Q${x - 14} ${a + 130} ${x - 14} ${a + 40}Q${x - 26} ${a + 86} ${x - 44} ${a + 80}Q${x - 66} ${a + 74} ${x - 64} ${a - 4}Z`)); } lomas(g, 470, 26, "#8F2F4A", 3, 4, 2); },
+    g => { const y = lomas(g, 495, 26, "#6B2039", 3, 5, 1); planta(g, y, 51, 9, ["cristal", "gominola", "cristal"], ["#FF6B4A", "#E8405E", "#FFB347"], .85); }],
+  espacio: [g => { const q = azar(12); for (let j = 0; j < 130; j++) { g.globalAlpha = .4 + q() * .6; g.fillStyle = ["#fff", "#FFE27A", "#FFB3D1"][j % 3]; g.fill(el(q() * TW, q() * 620, .8 + q() * 2.2)); } g.globalAlpha = 1; for (const [x, y, k, c, a] of [[260, 170, 62, "#FF8FB8", 1], [700, 270, 38, "#6FD6B4", 0], [1060, 130, 48, "#FFB347", 0], [1340, 300, 58, "#8FA8FF", 1]]) { g.fillStyle = c; g.fill(el(x, y, k)); g.save(); g.clip(el(x, y, k)); g.fillStyle = claro(c, .35); for (const b of [-.5, .1, .65]) g.fill(rr(x - k * 1.1, y + b * k, k * 2.2, k * .2, 4)); g.restore(); if (a) { g.strokeStyle = "#FFE9B8"; g.lineWidth = 9; g.beginPath(); g.ellipse(x, y, k * 1.6, k * .42, -.3, -.35, Math.PI + .35); g.stroke(); } } },
+    g => { const y = lomas(g, 540, 18, "#3E3190", 2, 5, 1); for (let j = 0; j < 14; j++) { const x = 50 + j * 110; g.fillStyle = "#2F2478"; g.fill(el(x, y(x) + 34, 26, 9)); } planta(g, y, 61, 5, ["cristal", "piruleta"], ["#35C7C0", "#FF8FB8", "#FFD35C"], .8); }],
+  castillo: [g => { for (const [x, y, k] of [[140, 130, 44], [1300, 170, 50]]) nubeP(g, x, y, k, "#FFD9E8", "#F2B3D3"); lomas(g, 450, 24, "#C46BB0", 2, 3, 1); g.save(); g.globalAlpha = 1; for (const [x, k, c] of [[560, 1, "#B06BE0"], [960, 1, "#B06BE0"], [660, 1.25, "#F07FB0"], [860, 1.25, "#F07FB0"], [760, 1.55, "#8B4FE0"]]) ADORNO.torre(g, x, 470, k, c); caja(g, 560, 390, 400, 90, 4, "#FFE3EE"); caja(g, 720, 392, 80, 90, 40, "#8A4585"); g.restore(); },
+    g => { const y = lomas(g, 490, 22, "#9A4C98", 3, 4, 2); planta(g, y, 71, 8, ["piruleta", "torre", "algodon", "baston"], ["#FFC928", "#F07FB0", "#FFB3D1", "#F0405E"], .85); }],
 };
 function planta(g, y, s, n, tipos, cols, k) { const r = azar(s); for (let i = 0; i < n; i++) { const x = 95 + i * (TW - 60) / n + r() * 40; ADORNO[tipos[i % tipos.length]](g, x, y(x) + 6, k * (.75 + r() * .5), cols[i % cols.length]); } }
 function tira(tipo, j) {
@@ -508,7 +589,7 @@ function empieza(i) {
   if (N.m.casa) { p.x = N.hab[0].x + 2 * T; entra(); }
   document.querySelectorAll("#d1 canvas,#meta .cuenta canvas").forEach(c => c.dataset.icono = N.m.casa ? "moneda" : "caramelo"); $("d2").hidden = !!N.m.casa; $("accion").hidden = true;
   capa(null); est = "juega"; pinta(); suelta(); iconos($("marcador"));
-  avisa(["Recoge caramelos y llega a la casita", "¡Cuidado con el chocolate! Salta de barquillo en barquillo", "El algodón de azúcar te hace volar", tactil ? "Ponte delante de una puerta y toca la mano" : "Ponte delante de una puerta y pulsa la flecha de arriba", "Salta sobre la gelatina para cruzar", "Los dónuts flotan: ¡súbete!", "Súbete a las vagonetas", "¡Cuidado, la nata resbala!", "Las cintas te llevan solas"][i], N.m.casa ? 6 : 4.5);
+  avisa(["Recoge caramelos y llega a la casita", "¡Cuidado con el chocolate! Salta de barquillo en barquillo", "El algodón de azúcar te hace volar", tactil ? "Ponte delante de una puerta y toca la mano" : "Ponte delante de una puerta y pulsa la flecha de arriba", "Salta sobre la gelatina para cruzar", "Los dónuts flotan: ¡súbete!", "Súbete a las vagonetas", "¡Cuidado, la nata resbala!", "Las cintas te llevan solas", "¡Las galletas agrietadas se rompen!", "¡Sube a la noria!", "¡Cuidado con los limones que saltan!", "En el espacio se salta mucho más alto", "¡El último mundo! Tiene de todo"][i], N.m.casa ? 6 : 4.5);
 }
 const cosaN = k => (N.m.casa ? "moneda" : "caramelo") + (k === 1 ? "" : "s");
 function entra() {                                              // cambia de habitación y coloca la cámara
@@ -550,7 +631,8 @@ function paso(dt) {
   for (const g of N.guarda) if (g.ok) g.t += dt;
   for (const m of N.malos) {
     const f = m.fase + t; if (m.fel) m.fel += dt;
-    if (m.tipo !== "limon") { const v = m.fel ? m.pf : f * 62 / m.d, k = v % 2; m.pf = v; m.x = m.x0 + m.d * (k < 1 ? k : 2 - k); m.dir = k < 1 ? 1 : -1; m.y = m.y0 - (m.fel ? Math.abs(Math.sin(m.fel * 5)) * 12 : 0); }
+    if (m.tipo === N.m.vuela) { const k = (f * 85 / m.d) % 2; if (!m.fel) { m.x = m.x0 + m.d * (k < 1 ? k : 2 - k); m.dir = k < 1 ? 1 : -1; m.y = m.y0 + Math.sin(f * 4) * 9; } else m.y -= dt * 30 * Math.max(0, 1.5 - m.fel); }
+    else if (m.tipo !== "limon") { const v = m.fel ? m.pf : f * 62 * (N.m.vel || 1) / m.d, k = v % 2; m.pf = v; m.x = m.x0 + m.d * (k < 1 ? k : 2 - k); m.dir = k < 1 ? 1 : -1; m.y = m.y0 - (m.fel ? Math.abs(Math.sin(m.fel * 5)) * 12 : 0); }
     else { m.x = m.x0; m.y = m.fel ? m.y + (m.y0 - m.d - m.y) * dt * 2 : m.y0 - m.d * (.5 - .5 * Math.cos(f * 1.7)); }
   }
   part = part.filter(q => { q.t -= dt; q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; return q.t > 0; });
@@ -603,7 +685,7 @@ function dibuja() {
   const g = X.createLinearGradient(0, 0, 0, lz.height * .9); m.cielo.forEach((c, i) => g.addColorStop(i / 2, c)); X.fillStyle = g; X.fillRect(0, 0, lz.width, lz.height);
   const vy = ALTO + bajo - vh + camY;                           // y del mundo en el borde de arriba
   X.setTransform(k, 0, 0, k, 0, 0);
-  if (!m.casa) for (const j of [0, 1]) { const f = j ? .4 : .15, c = tira(m.fondo, j), y = ALTO - TH + 10 - vy + camY * (j ? .5 : .8), d = -((camX * f) % TW); for (let x = d; x < vw; x += TW) X.drawImage(c, x, y, TW + .5, TH); if (y + TH < vh) { X.fillStyle = { prado: ["#BFEBD3", "#95DDB6"], choco: ["#D99570", "#B9704E"], helado: ["#EBC3EC", "#FFE3F2"], selva: ["#A9E3A0", "#6CC97F"], playa: ["#7ADCE0", "#FFE9B0"], mina: ["#5A3A86", "#43296B"], nieve: ["#DCEBFA", "#EFF7FF"], fabrica: ["#FFC2B5", "#F79C95"] }[m.fondo][j]; if (j) X.fillRect(0, y + TH - 1, vw, vh); } }
+  if (!m.casa) for (const j of [0, 1]) { const f = j ? .4 : .15, c = tira(m.fondo, j), y = ALTO - TH + 10 - vy + camY * (j ? .5 : .8), d = -((camX * f) % TW); for (let x = d; x < vw; x += TW) X.drawImage(c, x, y, TW + .5, TH); if (y + TH < vh) { X.fillStyle = { prado: ["#BFEBD3", "#95DDB6"], choco: ["#D99570", "#B9704E"], helado: ["#EBC3EC", "#FFE3F2"], selva: ["#A9E3A0", "#6CC97F"], playa: ["#7ADCE0", "#FFE9B0"], mina: ["#5A3A86", "#43296B"], nieve: ["#DCEBFA", "#EFF7FF"], fabrica: ["#FFC2B5", "#F79C95"], bosque: ["#8A4584", "#5C2F63"], feria: ["#A9DDA0", "#7CC98A"], volcan: ["#8F2F4A", "#6B2039"], espacio: ["#2B2170", "#3E3190"], castillo: ["#C46BB0", "#9A4C98"] }[m.fondo][j]; if (j) X.fillRect(0, y + TH - 1, vw, vh); } }
   X.translate(-camX, -vy);
   const ve = (x, w) => x + w > camX - 60 && x < camX + vw + 60, base = vy + vh;
   if (m.casa) casaPorDentro(vy, base);
@@ -621,8 +703,10 @@ function dibuja() {
   casita(N.meta + 150, ALTO - 2 * T);
   for (const q of N.guarda) if (ve(q.x - 30, 60)) { X.save(); X.translate(q.x, q.y); X.fillStyle = "#fff"; X.fillRect(-5, -88, 10, 88); X.translate(0, -100); if (q.ok) X.rotate(q.t < 1.2 ? (1 - Math.pow(1 - q.t / 1.2, 3)) * TAU * 2 : 0); const c = q.ok ? 1 : 0; sello("guarda" + c, 84, 84, 42, 42, d => { pega(d, [[el(0, 0, 32), c ? "#FFC928" : "#D9CFE0"], [tr("M0-19L5.6-7.700 18-5.900 9 2.900 11.200 15.400 0 9.500-11.200 15.400-9 2.900-18-5.900-5.600-7.700Z"), c ? "#F0304F" : "#fff"]]); }); X.restore(); }
   // plataformas
-  for (const o of N.plat) if (o.per) { X.strokeStyle = "#ffffffa0"; X.lineWidth = 5; X.setLineDash([1, 14]); X.beginPath(); X.moveTo(o.x + o.w / 2, o.y + 13); X.lineTo(o.x + o.w / 2 + o.dx, o.y + 13 + o.dy); X.stroke(); X.setLineDash([]); }
-  for (const o of N.plat) { const x = platX(o, t); if (!ve(x, o.w)) continue; X.save(); X.translate(x, platY(o, t)); sello("pl" + o.tipo + o.w, o.w + 40, 80, 20, 22, d => plataforma(d, o.tipo, o.w));
+  for (const o of N.plat) if (o.r) { if (o.f) continue; X.save(); X.translate(o.x + o.w / 2, o.y + 13); X.strokeStyle = "#ffffffa0"; X.lineWidth = 5; X.stroke(el(0, 0, o.r)); if (!m.g) { X.rotate(t / o.per * TAU); X.beginPath(); for (let j = 0; j < 12; j++) { X.moveTo(0, 0); X.lineTo(Math.cos(j / 12 * TAU) * o.r, Math.sin(j / 12 * TAU) * o.r); } X.lineWidth = 3; X.stroke(); X.fillStyle = "#FFC928"; X.strokeStyle = "#fff"; X.lineWidth = 6; const e = el(0, 0, 24); X.stroke(e); X.fill(e); X.fillStyle = "#F0405E"; X.fill(tr(SIMB[1][1])); } else sello("sol", 120, 120, 60, 60, d => { pega(d, [[el(0, 0, 44), "#FFC928"]]); d.fillStyle = "#FFE27A"; d.fill(el(0, 0, 33)); cara(d, 0, 0, true, CH); }); X.restore(); } else if (o.per) { X.strokeStyle = "#ffffffa0"; X.lineWidth = 5; X.setLineDash([1, 14]); X.beginPath(); X.moveTo(o.x + o.w / 2, o.y + 13); X.lineTo(o.x + o.w / 2 + o.dx, o.y + 13 + o.dy); X.stroke(); X.setLineDash([]); }
+  for (const o of N.plat) { const x = platX(o, t); if (!ve(x, o.w)) continue; X.save(); X.translate(x, platY(o, t));
+    if (o.fragil && p?.ro === o) { const q = p.rt; if (q > ROMPE) { X.globalAlpha = Math.max(0, 1 - (q - ROMPE) * 2.5); X.translate(0, (q - ROMPE) ** 2 * 900); o.ve = 0; } else if (p.sobre) X.translate(Math.sin(t * 60) * 2.5 * q / ROMPE, 0); } else if (o.fragil) { o.ve = Math.min(1, (o.ve ?? 1) + .04); X.globalAlpha = o.ve; }
+    const tono = o.tipo === "planeta" ? Math.round(o.x / 24 + (o.f || 0)) % 6 : 0; sello("pl" + o.tipo + o.w + "-" + tono, o.w + 40, 80, 20, 22, d => plataforma(d, o.tipo, o.w, tono));
     if (o.v) { X.strokeStyle = "#fff"; X.lineWidth = 4; X.lineCap = X.lineJoin = "round"; const s = Math.sign(o.v), l = o.w - 34; X.beginPath(); for (let j = 0; j < l / 44 - .5; j++) { const q = 17 + (((j * 44 + t * o.v) % l) + l) % l; X.moveTo(q - 4 * s, 2); X.lineTo(q + 3 * s, 6); X.lineTo(q - 4 * s, 10); } X.stroke(); }
     X.restore(); }
   for (const b of N.bote) if (ve(b.x, b.w)) { X.save(); X.translate(b.x + b.w / 2, b.y); const z = Math.sin(b.z * 11) * b.z * .32; X.scale(1 + z * (m.casa ? .3 : 1), 1 - z); if (m.casa) sello("cama", b.w + 60, 150, b.w / 2 + 30, 130, d => cama(d, b.w));
@@ -713,10 +797,13 @@ function objeto(g, tipo, ab) {
   else if (tipo === "pato") { pega(g, [[el(-2, -13, 24, 14), "#FFD23F"], [el(12, -33, 13), "#FFD23F"], [tr("M22-35L36-31L22-27Z"), "#FF8A1E"]]); g.fillStyle = CH; g.fill(el(15, -36, 2.6)); raya(g, "M-14-14Q-6-4 4-13", "#F2A900", 4); if (ab) raya(g, "M9-24Q14-20 19-24", CH, 2.500); }
   else { pega(g, [[rr(-36, -32, 72, 33, 6), "#A65C3B"], [ab ? tr("M-36-36L-40-60Q0-80 40-60L36-36Z") : tr("M-36-32Q-36-56-14-56H14Q36-56 36-32Z"), "#C97F3C"]]); if (ab) { g.fillStyle = "#FFD23F"; for (const x of [-22, -8, 7, 21]) g.fill(el(x, -34, 9, 6)); } raya(g, "M-36-30H36M-20-28V-2M20-28V-2", "#FFD23F", 5); g.fillStyle = "#FFF1C9"; g.fill(el(0, -26, 7)); }
 }
-function plataforma(d, tipo, w) {
+function plataforma(d, tipo, w, tono = 0) {
   if (tipo === "galleta") { pega(d, [[rr(0, 0, w, 27, 13), "#EDB46A"], [rr(5, 3, w - 10, 10, 5), "#F8CD8D"]]); d.fillStyle = CH; for (let x = 15, i = 0; x < w - 10; x += 21, i++) d.fill(el(x, i % 2 ? 9 : 19, 3.6, 2.8)); }
   else if (tipo === "barquillo") { pega(d, [[rr(0, 0, w, 27, 6), "#F2C27B"]]); d.fillStyle = "#FF8FB8"; d.fillRect(0, 9, w, 9); d.strokeStyle = "#CF9148"; d.lineWidth = 2; for (let x = 12; x < w; x += 14) d.stroke(tr(`M${x} 1v7M${x} 19v7`)); }
   else if (tipo === "nube") { const q = [[rr(0, 0, w, 24, 12), "#FFB3D1"]]; for (let x = 15; x < w - 8; x += 24) q.push([el(x, 20, 15, 13), "#FFB3D1"]); pega(d, q); d.fillStyle = "#FFDCEA"; d.fill(rr(5, 3, w - 10, 10, 5)); }
+  else if (tipo === "fragil") { pega(d, [[tr(`M4 2Q${w / 2}-3 ${w - 4} 2L${w} 12L${w - 7} 24L${w - 16} 21L${w - 27} 27L${w / 2} 22L26 27L15 21L6 24L0 12Z`), "#F3D3A0"]]); raya(d, `M${w * .3} 0l6 9-7 6 5 9M${w * .68} 0l-5 8 7 7-4 8`, "#B9783E", 3); d.fillStyle = "#D9A05F"; for (const x of [.14, .5, .86]) d.fill(el(w * x, 11, 3)); }
+  else if (tipo === "cabina") { pega(d, [[tr(`M4 8H${w - 4}L${w - 16} 34H16Z`), "#2E9BE6"], [rr(0, 0, w, 14, 7), "#FFD23F"]]); d.fillStyle = "#fff"; for (let x = 24; x < w - 18; x += 16) d.fill(el(x, 23, 4)); }
+  else if (tipo === "planeta") { const c = COLS[tono]; pega(d, [[tr(`M2 6Q${w / 2}-6 ${w - 2} 6Q${w - 4} 48 ${w / 2} 50Q4 48 2 6Z`), claro(c, .25)]]); d.fillStyle = claro(c, .6); d.fill(rr(8, 2, w - 16, 9, 4)); d.fillStyle = oscuro(c, .1); d.fill(el(w * .3, 26, 7, 5)); d.fill(el(w * .66, 34, 9, 6)); d.fill(el(w * .62, 18, 4, 3)); }
   else if (tipo === "hoja") { pega(d, [[tr(`M0 8Q${w * .2}-4 ${w / 2} 0Q${w * .8}-4 ${w} 8Q${w * .8} 32 ${w / 2} 25Q${w * .2} 32 0 8Z`), "#2FAE66"], [rr(8, 2, w - 16, 7, 3), "#7EDB9B"]]); raya(d, `M${w * .15} 14H${w * .85}`, "#1F8A4C", 3); }
   else if (tipo === "helada") { pega(d, [[rr(0, 0, w, 24, 8), "#8AD3F7"], [rr(4, 2, w - 8, 8, 4), "#E6F8FF"]]); for (let x = 14; x < w - 10; x += 24) raya(d, `M${x} 20l7-7`, "#ffffffc0", 3); }
   else if (tipo === "donut") { pega(d, [[rr(0, 2, w, 30, 15), "#EDB46A"], [rr(2, -1, w - 4, 19, 9), "#FF8FB8"]]); for (let x = 14, i = 0; x < w - 8; x += 13, i++) raya(d, `M${x} ${5 + i % 2 * 5}l5 ${i % 3 - 1}`, ["#fff", "#FFD23F", "#6FD0F0"][i % 3], 3.500); }
@@ -809,7 +896,7 @@ ORDEN.forEach(i => { const m = MUNDOS[i], b = document.createElement("button"); 
 const totales = MUNDOS.map((_, i) => construye(i).totC);
 function pintaMenu() {
   [...$("sabores").children].forEach((b, i) => { b.ariaPressed = i === G.sabor; icono(b.firstChild, "osito", SAB[i][1], 0, 0, i === G.sabor); });
-  [...$("mundos").children].forEach((b, j) => { const i = ORDEN[j], q = MUNDOS[i].casa ? "monedas" : "caramelos"; b.innerHTML = `<b>${MUNDOS[i].nombre}</b><span>${G.mejor[i] ? `${G.mejor[i]} de ${totales[i]} ${q}` : totales[i] + " " + q}</span>`; });
+  [...$("mundos").children].forEach((b, j) => { const i = ORDEN[j], q = MUNDOS[i].casa ? "monedas" : "caramelos"; b.innerHTML = `<b>${j ? j + ". " : ""}${MUNDOS[i].nombre}</b><span>${G.mejor[i] ? `${G.mejor[i]} de ${totales[i]} ${q}` : totales[i] + " " + q}</span>`; });
 }
 $("bPausa").onclick = pausa; $("bSon").onclick = () => { G.mudo = !G.mudo; graba(); pintaSon(); if (G.mudo) window.speechSynthesis?.cancel(); else audio(); $("bSon").blur(); };
 $("pSeguir").onclick = sigue; $("pOtra").onclick = $("mOtra").onclick = () => empieza(N.i); $("pInicio").onclick = $("sInicio").onclick = $("mInicio").onclick = menu;
