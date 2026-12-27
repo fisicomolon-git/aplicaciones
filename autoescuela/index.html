@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>La Campiña: prácticas a toda pastilla</title>
+<meta name="description" content="Juego de conducción: recoge alumnos por el pueblo con el coche de la autoescuela, pasa los checkpoints y llega a tiempo.">
+<meta name="theme-color" content="#0b7a3b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230b7a3b'/%3E%3Cpath d='M10 5h5v17h9v5H10z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(overpass-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(overpass-latin-900-normal.woff2) format("woff2")}
+:root{--verde:#0b7a3b;--verde-osc:#075427;--rojo:#cf1f2b;--azul:#1457a8;--tinta:#14201a;--cal:#fbfaf4;--ambar:#ffc53d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9cfe6;font:700 16px/1.3 Overpass,"Trebuchet MS",sans-serif;color:var(--tinta);touch-action:none;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--ambar);outline-offset:3px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+/* Panel con el aspecto de una señal de carretera */
+.panel{background:var(--verde);color:#fff;border-radius:12px;box-shadow:inset 0 0 0 3px var(--verde),inset 0 0 0 6px #fff,0 3px 0 rgba(0,0,0,.28);padding:13px 18px 10px}
+
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#reloj{position:absolute;left:18px;top:16px;width:112px;height:112px;border-radius:50%;background:#fff;border:14px solid var(--rojo);display:grid;place-items:center;font-weight:900;font-size:46px;line-height:1;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+#reloj span{transform:translateY(3px)}
+#reloj.prisa{animation:late .5s infinite alternate}
+@keyframes late{to{transform:scale(1.1)}}
+#mas{position:absolute;left:138px;top:46px;font-weight:900;font-size:34px;color:#fff;text-shadow:0 2px 0 var(--verde-osc),0 0 8px var(--verde-osc);opacity:0}
+#mas.ver{animation:sube 1.3s}
+@keyframes sube{0%{opacity:0;transform:translateY(18px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
+#destino{position:absolute;left:50%;top:104px;transform:translateX(-50%);text-align:center;max-width:min(430px,44vw);min-width:220px}
+#destino b{display:block;font-weight:900;font-size:21px;line-height:1.12}
+#destino small{display:block;font-size:14px;margin-top:3px}
+#puntos{position:absolute;right:18px;top:16px;text-align:right}
+#puntos .val{font-weight:900;font-size:36px;line-height:1;color:#fff;text-shadow:0 2px 0 var(--tinta),0 0 10px rgba(0,0,0,.45)}
+#mapa{position:absolute;right:18px;top:64px;width:172px;height:auto;border-radius:10px;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.28);background:#7c9a55}
+#vel{position:absolute;right:20px;bottom:18px;color:#fff;text-align:right;text-shadow:0 2px 0 var(--tinta),0 0 10px rgba(0,0,0,.45);font-weight:900;font-size:54px;line-height:.9}
+#vel small{font-size:17px;display:block}
+#bocadillo{position:absolute;left:20px;bottom:22px;max-width:min(350px,40vw);background:#fff;border-radius:16px 16px 16px 3px;padding:12px 16px 10px;box-shadow:0 3px 0 rgba(0,0,0,.28);opacity:0;transform:translateY(12px);transition:.18s}
+#bocadillo.ver{opacity:1;transform:none}
+#bocadillo b{color:var(--verde);font-weight:900}
+#aviso{position:absolute;left:0;right:0;top:29%;text-align:center;color:#fff;font-weight:900;font-size:clamp(28px,5vw,54px);line-height:1.05;text-shadow:0 3px 0 var(--verde-osc),0 0 14px rgba(0,50,20,.75);opacity:0;padding:0 16px}
+#aviso small{display:block;font-size:.48em;margin-top:6px}
+#aviso.ver{animation:pop var(--t,1.6s)}
+#aviso.mal{text-shadow:0 3px 0 #6d0d14,0 0 14px rgba(110,10,20,.8)}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}16%,78%{opacity:1;transform:none}100%{opacity:0}}
+.redondo{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.redondo svg{width:22px;height:22px}
+#btnPausa{position:absolute;left:22px;top:142px}
+
+/* Mandos táctiles */
+#tactil button{position:absolute;pointer-events:auto;background:rgba(255,255,255,.82);display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.28);touch-action:none}
+#tactil button.on{background:var(--ambar);transform:translateY(2px)}
+#tactil svg{width:42%;height:42%;pointer-events:none}
+#tIzq,#tDer{width:88px;height:88px;border-radius:20px;bottom:calc(20px + env(safe-area-inset-bottom))}
+#tIzq{left:calc(16px + env(safe-area-inset-left))}#tDer{left:calc(116px + env(safe-area-inset-left))}
+#tGas{width:78px;height:128px;border-radius:14px;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+#tFreno{width:88px;height:88px;border-radius:14px;right:calc(106px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+#tMano{width:62px;height:62px;border-radius:50%;right:calc(119px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));font-weight:900;font-size:22px}
+#tactil span{font-weight:900;font-size:14px;pointer-events:none}
+body.tactil #vel{bottom:160px;font-size:34px}
+body.tactil #bocadillo{bottom:122px;max-width:min(270px,34vw);font-size:14px;padding:9px 13px 7px}
+
+.pantalla{position:fixed;inset:0;display:flex;overflow:auto;touch-action:pan-y;padding:max(18px,env(safe-area-inset-top)) 26px max(18px,env(safe-area-inset-bottom))}
+#menu{align-items:center;background:linear-gradient(90deg,rgba(7,50,25,.78),rgba(7,50,25,.42) 42%,transparent 66%)}
+#menu .col{width:min(470px,100%);margin:auto 0;color:#fff;padding-left:min(4vw,50px)}
+.placa{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.placa .l{flex:none;width:92px;background:#fff;border-radius:9px;padding:6px 6px 4px;color:var(--tinta);text-align:center;font-weight:900;font-size:11.5px;line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.placa .l svg{display:block;width:100%;border-radius:4px}
+h1{font-weight:900;font-size:clamp(38px,5vw,56px);line-height:.9;margin:0;white-space:nowrap}
+.placa p{margin:6px 0 0;font-size:18px}
+.lema{font-size:18px;margin:0 0 18px;max-width:40ch}
+.modo{display:block;width:100%;text-align:left;margin-bottom:12px;font-size:16px}
+.modo b{display:block;font-weight:900;font-size:25px;line-height:1.1}
+.modo:hover{filter:brightness(1.13)}.modo:active{transform:translateY(2px)}
+.modo.blanco{background:#fff;color:var(--verde);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--verde),0 3px 0 rgba(0,0,0,.28)}
+.teclas{font-size:15px;margin:14px 0 0;line-height:1.75}
+kbd{font:inherit;background:#fff;color:var(--tinta);border-radius:5px;padding:3px 7px 1px;margin-right:2px}
+#record{margin:10px 0 0;font-size:15px}
+.centro{align-items:center;justify-content:center;background:rgba(7,50,25,.62)}
+.hoja{background:var(--cal);border-radius:14px;padding:26px 28px 22px;width:min(520px,100%);margin:auto;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.hoja h2{font-weight:900;font-size:32px;line-height:1.05;margin:0 0 4px}
+.hoja p{margin:0 0 14px}
+.hoja table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:17px}
+.hoja td{padding:8px 0 5px;border-bottom:2px solid #dcdccb}
+.hoja td:last-child{text-align:right;font-weight:900}
+.nota{float:right;border:5px solid var(--verde);color:var(--verde);font-weight:900;font-size:25px;line-height:1;padding:12px 14px 8px;border-radius:8px;transform:rotate(-7deg);margin:0 0 8px 12px}
+.nota.mal{border-color:var(--rojo);color:var(--rojo)}
+.fila{display:flex;gap:10px;flex-wrap:wrap}
+.b{background:var(--verde);color:#fff;border-radius:10px;padding:14px 18px 11px;font-weight:900;font-size:18px;flex:1 1 150px}
+.b.sec{background:#e2e4d3;color:var(--tinta)}
+.b:active{transform:translateY(2px)}
+#carga{position:fixed;inset:0;background:var(--verde);color:#fff;display:grid;place-items:center;font-weight:900;font-size:24px;text-align:center;padding:20px}
+
+@media (max-width:760px),(max-height:480px){
+ #reloj{width:78px;height:78px;border-width:10px;font-size:31px;left:12px;top:10px}
+ #mas{left:98px;top:30px;font-size:26px}
+ #btnPausa{left:16px;top:98px;width:42px;height:42px}
+ #destino{top:66px;min-width:0;padding:10px 14px 7px;max-width:46vw}
+ #destino b{font-size:16px}#destino small{font-size:12.5px}
+ #puntos{right:12px;top:10px}#puntos .val{font-size:26px}#mapa{width:108px;top:44px;right:12px;border-width:3px}
+ #menu .col{padding-left:0}.placa{margin-bottom:10px}.placa .l{width:70px;font-size:8.8px}
+ .lema{font-size:16px;margin-bottom:12px}
+}
+@media (max-height:480px){#menu .col{width:min(390px,100%)}.modo b{font-size:22px}}
+@media (max-width:760px) and (orientation:portrait){
+ #menu{background:linear-gradient(0deg,rgba(7,50,25,.9) 45%,rgba(7,50,25,.2) 80%);align-items:flex-end}
+ #menu .col{margin:auto auto 0}
+ #destino{top:168px;max-width:62vw;min-width:190px}#tIzq,#tDer{width:72px;height:80px}#tDer{left:94px}
+ #tGas{width:68px;height:116px}#tFreno{width:72px;height:80px;right:92px}#tMano{right:97px;bottom:116px}
+ body.tactil #bocadillo{bottom:120px;max-width:50vw}
+}
+@media (prefers-reduced-motion:reduce){#reloj.prisa{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <div id="reloj"><span class="num" id="seg">60</span></div>
+  <div id="mas"></div>
+  <button id="btnPausa" class="redondo" aria-label="Pausa"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+  <div id="destino" class="panel"><b></b><small></small></div>
+  <div id="puntos"><div class="val num">0</div></div>
+  <canvas id="mapa" width="344" height="300"></canvas>
+  <div id="aviso" role="status"></div>
+  <div id="bocadillo"><b></b> <span></span></div>
+  <div id="vel"><span class="num">0</span><small>km/h</small></div>
+  <div id="tactil" hidden>
+    <button id="tIzq" aria-label="Izquierda"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M15 2v16L3 10z"/></svg></button>
+    <button id="tDer" aria-label="Derecha"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 2v16l12-8z"/></svg></button>
+    <button id="tFreno"><span>FRENO</span></button>
+    <button id="tGas"><span>GAS</span></button>
+    <button id="tMano" aria-label="Freno de mano">P</button>
+  </div>
+</div>
+
+<section id="menu" class="pantalla" hidden><div class="col">
+  <div class="placa">
+    <div class="l"><svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#0b7a3b"/><path d="M26 12h13v43h20v12H26z" fill="#fff"/></svg>LA CAMPIÑA</div>
+    <div><h1>La Campiña</h1><p>Autoescuela de Fernán Núñez</p></div>
+  </div>
+  <p class="lema">Recoge a los alumnos, pasa todos los checkpoints y llega antes de que se acabe el tiempo.</p>
+  <button class="modo panel" id="jugar"><b>Jornada de prácticas</b>Contra el reloj: cada checkpoint suma segundos</button>
+  <button class="modo panel blanco" id="libre"><b>Clase tranquila</b>Sin reloj, para pasear por el pueblo</button>
+  <p class="teclas" id="ayudaTeclas"><kbd>Flechas</kbd> conducir &nbsp; <kbd>Espacio</kbd> freno de mano<br><kbd>H</kbd> claxon &nbsp; <kbd>C</kbd> cámara &nbsp; <kbd>R</kbd> volver a la calle &nbsp; <kbd>P</kbd> pausa</p>
+  <p id="record"></p>
+</div></section>
+
+<section id="pausa" class="pantalla centro" hidden><div class="hoja">
+  <h2>En pausa</h2><p>El coche está aparcado en doble fila.</p>
+  <div class="fila"><button class="b" id="seguir">Seguir</button><button class="b sec" id="bMusica"></button><button class="b sec" id="bSonido"></button><button class="b sec" id="salir">Terminar la jornada</button></div>
+</div></section>
+
+<section id="fin" class="pantalla centro" hidden><div class="hoja">
+  <div class="nota"></div><h2>Fin de la jornada</h2><p id="finTexto"></p>
+  <table><tbody id="finTabla"></tbody></table>
+  <div class="fila"><button class="b" id="otra">Otra jornada</button><button class="b sec" id="aMenu">Menú</button></div>
+</div></section>
+
+<div id="carga">Arrancando el coche…</div>
+<script type="module">
+import('./juego.js').catch(e=>{console.error(e);document.getElementById('carga').textContent='No se ha podido arrancar el juego. Prueba a recargar la página o a usar otro navegador.'});
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+three.module.min.js: three.js r170, licencia MIT, © 2010-2024 three.js authors (https://threejs.org)
+overpass-*.woff2: tipografía Overpass, licencia SIL Open Font License 1.1, © 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
