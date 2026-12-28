@@ -38,6 +38,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #b-ronda:disabled{opacity:1;background:#8d86a3}
 .txt{background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500;align-self:center}
 .panel{background:var(--papel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+legend .nota{font-weight:400}
 .nota{font-size:.92rem;color:var(--suave)}
 .fila{display:flex;gap:10px}.fila>*{flex:1;min-width:0}
 .cab{display:flex;align-items:center;gap:16px}
@@ -158,8 +159,8 @@ td small{display:block;color:var(--suave)}
     <h2 id="tit-ronda"></h2>
     <div class="panel">
       <fieldset><legend>¿Cómo se juega?</legend><div class="modos" id="f-modo"></div></fieldset>
-      <fieldset id="fs-decada"><legend>Década</legend><div class="chips" id="f-decada"></div></fieldset>
-      <fieldset id="fs-genero"><legend>Género</legend><div class="chips" id="f-genero"></div></fieldset>
+      <fieldset id="fs-decada"><legend>Décadas <span class="nota">(una o varias)</span></legend><div class="chips" id="f-decada"></div></fieldset>
+      <fieldset id="fs-genero"><legend>Géneros <span class="nota">(uno o varios)</span></legend><div class="chips" id="f-genero"></div></fieldset>
       <fieldset id="fs-idioma"><legend>Idioma</legend><div class="chips" id="f-idioma"></div></fieldset>
       <fieldset><legend id="ley-n">Canciones en la ronda</legend><div class="chips" id="f-n"></div></fieldset>
       <fieldset id="fs-quien"><legend>¿Quién responde?</legend><div class="chips" id="f-quien"></div></fieldset>
@@ -881,8 +882,9 @@ let R = null;                       // ronda en curso (también en P.ronda)
 let S = null;                       // canción en curso (no se guarda)
 let oidas = leeLS("oidas") || [];   // para no repetir canciones entre partidas
 const rotas = new Set();            // vídeos que han fallado hoy
-const cfg = Object.assign({modo:"ambos",decada:"",genero:"",idioma:"",n:10,quien:"pulsador",ini:"0",seg:"60"}, leeLS("cfg"));
+const cfg = Object.assign({modo:"ambos",decada:[],genero:[],idioma:"",n:10,quien:"pulsador",ini:"0",seg:"60"}, leeLS("cfg"));
 if (!MODOS[cfg.modo]) cfg.modo = "ambos";
+for (const k of ["decada","genero"]) if (!Array.isArray(cfg[k])) cfg[k] = cfg[k] ? [String(cfg[k])] : [];   // antes solo se podía elegir una
 
 /* ---------- pantallas y marcador ---------- */
 function ver(p) {
@@ -922,20 +924,30 @@ $("b-seguir").onclick = () => {
 };
 
 /* ---------- elegir ronda ---------- */
-const filtra = c => (!cfg.decada || c.decada === +cfg.decada) && (!cfg.genero || c.genero === cfg.genero) && (!cfg.idioma || c.idioma === cfg.idioma) && !rotas.has(c.id);
+const filtra = c => (!cfg.decada.length || cfg.decada.includes(String(c.decada))) && (!cfg.genero.length || cfg.genero.includes(c.genero)) && (!cfg.idioma || c.idioma === cfg.idioma) && !rotas.has(c.id);
 const libres = () => cfg.modo === "palabra"
   ? Object.keys(PALABRAS).filter(l => !cfg.idioma || l === cfg.idioma).flatMap(l => PALABRAS[l].map(w => ({id:l+":"+w}))).filter(c => !P.usadas.includes(c.id))
   : CANCIONES.filter(c => (cfg.modo === "letra" ? LETRAS[c.id] && !rotas.has(c.id) : filtra(c)) && !P.usadas.includes(c.id));
 const pedidas = () => cfg.modo === "tarareo" ? cfg.n*2 : cfg.n;
-const nombreCat = () => cfg.modo === "letra" ? "En español, desde 2000" : cfg.modo === "palabra" ? "Palabras"+(cfg.idioma ? " en "+cfg.idioma.toLowerCase() : "") : [cfg.decada && DEC[cfg.decada], cfg.genero, cfg.idioma && "en "+cfg.idioma.toLowerCase()].filter(Boolean).join(", ") || "De todo";
+const lista = l => l.length > 1 ? l.slice(0,-1).join(", ")+" y "+l[l.length-1] : l[0] || "";
+const nombreCat = () => cfg.modo === "letra" ? "En español, desde 2000" : cfg.modo === "palabra" ? "Palabras"+(cfg.idioma ? " en "+cfg.idioma.toLowerCase() : "") : [[lista(cfg.decada.slice().sort().map(d => DEC[d])), lista(cfg.genero)].filter(Boolean).join(": "), cfg.idioma && "en "+cfg.idioma.toLowerCase()].filter(Boolean).join(", ") || "De todo";
 
-function chips(id, clave, lista) {
-  $(id).innerHTML = lista.map(([v,t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(cfg[clave]) === String(v)}">${t}</button>`).join("");
+function chips(id, clave, opciones) {
+  const varias = Array.isArray(cfg[clave]);   // década y género admiten varias; la primera opción es «todas»
+  const marcada = v => varias ? (v ? cfg[clave].includes(v) : !cfg[clave].length) : String(cfg[clave]) === v;
+  $(id).innerHTML = opciones.map(([v,t]) => `<button type="button" data-v="${esc(v)}">${t}</button>`).join("");
+  const pinta = () => { for (const x of $(id).children) x.setAttribute("aria-pressed", marcada(x.dataset.v)); };
+  pinta();
   $(id).onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
-    cfg[clave] = clave === "n" ? +b.dataset.v : b.dataset.v;
-    for (const x of $(id).children) x.setAttribute("aria-pressed", x === b);
-    guardaLS("cfg", cfg); cuenta();
+    const v = b.dataset.v;
+    if (!varias) cfg[clave] = clave === "n" ? +v : v;
+    else if (!v) cfg[clave] = [];
+    else {
+      cfg[clave] = cfg[clave].includes(v) ? cfg[clave].filter(x => x !== v) : cfg[clave].concat(v);
+      if (cfg[clave].length === opciones.length-1) cfg[clave] = [];
+    }
+    pinta(); guardaLS("cfg", cfg); cuenta();
   };
 }
 function cuenta() {
@@ -946,7 +958,7 @@ function cuenta() {
   $("fs-idioma").hidden = cfg.modo === "letra";
   $("fs-ini").hidden = cfg.modo !== "ambos";
   $("ley-n").textContent = pal ? "Palabras en la ronda" : cfg.modo === "tarareo" ? "Canciones para cada equipo" : "Canciones en la ronda";
-  $("hay").textContent = n === 0 ? cfg.modo === "letra" ? "Ya habéis jugado todas las canciones de este modo en esta partida. Elegid otro." : `No quedan ${cosas} con esa combinación. Cambia ${pal ? "el idioma" : "la década, el género o el idioma"}.`
+  $("hay").textContent = n === 0 ? cfg.modo === "letra" ? "Ya habéis jugado todas las canciones de este modo en esta partida. Elegid otro." : `No quedan ${cosas} con esa combinación. Cambia ${pal ? "el idioma" : "las décadas, los géneros o el idioma"}.`
     : n < pedidas() ? `${cfg.modo === "letra" ? "En este modo" : "Con esa combinación"} ${n === 1 ? "solo queda 1 "+cosa : "quedan "+n+" "+cosas}: la ronda será más corta.`
     : `Hay ${n} ${cosas}${cfg.modo === "letra" ? " en español, del 2000 en adelante," : ""} para elegir al azar.`;
   $("b-ronda").disabled = !n;
@@ -968,7 +980,7 @@ function elegir() {
 $("b-ronda").onclick = () => {
   const l = baraja(libres());
   const cola = [...l.filter(c => !oidas.includes(c.id)), ...l.filter(c => oidas.includes(c.id)).sort((a,b) => oidas.indexOf(a.id)-oidas.indexOf(b.id))].map(c => c.id);
-  R = P.ronda = {modo:cfg.modo, cat:nombreCat(), decada:cfg.modo === "ambos" || cfg.modo === "tarareo" ? +cfg.decada||0 : 0, quien:cfg.modo === "tarareo" ? "turnos" : cfg.quien, seg:+cfg.seg, ini:cfg.modo==="ambos" ? +cfg.ini : 0, n:Math.min(pedidas(),cola.length), i:0, cola, pts:[0,0]};
+  R = P.ronda = {modo:cfg.modo, cat:nombreCat(), decada:cfg.modo === "ambos" || cfg.modo === "tarareo" ? (cfg.decada.length === 1 ? +cfg.decada[0] : 0) : 0, quien:cfg.modo === "tarareo" ? "turnos" : cfg.quien, seg:+cfg.seg, ini:cfg.modo==="ambos" ? +cfg.ini : 0, n:Math.min(pedidas(),cola.length), i:0, cola, pts:[0,0]};
   if (R.modo === "tarareo" && R.n > 1) R.n -= R.n % 2;   // las mismas para cada equipo
   ver("juego"); cancion();
 };
