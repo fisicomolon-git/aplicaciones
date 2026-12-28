@@ -21,15 +21,39 @@ var MOV = {
   lanza: {esp: 1}, super: {esp: 1}, agarra: {d: 120, agarre: 1},
   sube: null, avanza: null
 };
+/* alto y ag: estatura de pie y agachado; def: cuánto le duelen los golpes; at: fuerza; largo y zan: lo que compensa los brazos cortos.
+   A las niñas no se las puede agarrar, y cuando pierden se sientan mareadas. */
+var FICHA = {
+  pedro:   {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 1, at: 1, largo: 0, zan: 0},
+  antonio: {alto: 102, ag: 74, ala: 15, paso: 1.7, def: 1, at: 1.02, largo: 0, zan: 0},
+  chary:   {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 0.93, at: 1.08, largo: 2, zan: .4},
+  cintia:  {alto: 86, ag: 66, ala: 13, paso: 2, def: 1.03, at: 0.96, largo: 9, zan: 1.5, nina: 1},
+  sara:    {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.03, at: 0.98, largo: 13, zan: 2.2, nina: 1}
+};
 var ESP = {
+  chary: {
+    sube:   {tipo: 'arriba', vx: 1.2, vy: 6.3, d: 112, t: 24, b: 18, p: 2, alt: 'm', par: 11, fuerte: 1, der: [1.6, 6.2], esp: 1, chip: 14, invul: 12, golpes: 1},
+    avanza: {tipo: 'quad', d: 92, t: 24, b: 17, p: 5, alt: 'm', par: 12, fuerte: 1, der: [3, 4], esp: 1, chip: 14, golpes: 1},
+    onda: {v: 3.9, r: 12, y: 13, d: 68, sup: 30}
+  },
+  cintia: {
+    sube:   {tipo: 'arriba', vx: 1, vy: 6.2, d: 104, t: 24, b: 18, p: 2, alt: 'm', par: 11, fuerte: 1, der: [1.8, 6], esp: 1, chip: 14, invul: 12, golpes: 1, gir: [34, 20, 96]},
+    avanza: {tipo: 'rueda', v: 3.6, vueltas: 0, d: 62, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.6], esp: 1, chip: 9, golpes: 2, cada: 10, gir: [36, 6, 84]},
+    onda: {v: 3.5, r: 13, y: 58, d: 72, sup: 58}
+  },
+  sara: {
+    sube:   {tipo: 'arriba', vx: 1.5, vy: 6, gr: .24, d: 100, t: 24, b: 18, p: 2, alt: 'm', par: 10, fuerte: 1, der: [1.8, 6], esp: 1, chip: 12, invul: 12, golpes: 1, gir: [38, 20, 70]},
+    avanza: {tipo: 'rueda', v: 4.2, vueltas: 1, bajo: 40, d: 60, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.4], esp: 1, chip: 9, golpes: 2, cada: 12, gir: [22, 2, 40]},
+    onda: {v: 3.8, r: 11, y: 58, d: 70, cae: 1, sup: 52}
+  },
   pedro: {
-    sube:   {d: 126, t: 24, b: 18, p: 2, alt: 'm', par: 11, fuerte: 1, der: [1.6, 6.4], esp: 1, chip: 16, invul: 14, golpes: 1},
-    avanza: {d: 72, t: 22, b: 15, p: 3.4, alt: 'm', par: 8, fuerte: 1, der: [2.2, 3.4], esp: 1, chip: 9, golpes: 2, cada: 11},
+    sube:   {tipo: 'arriba', vx: 1.1, vy: 6.6, d: 126, t: 24, b: 18, p: 2, alt: 'm', par: 11, fuerte: 1, der: [1.6, 6.4], esp: 1, chip: 16, invul: 14, golpes: 1},
+    avanza: {tipo: 'gira', gir: [46, 36, 62], d: 72, t: 22, b: 15, p: 3.4, alt: 'm', par: 8, fuerte: 1, der: [2.2, 3.4], esp: 1, chip: 9, golpes: 2, cada: 11},
     onda: {v: 3.7, r: 11, y: 70, d: 78}
   },
   antonio: {
-    sube:   {d: 42, t: 22, b: 13, p: 1.2, alt: 'm', par: 7, fuerte: 1, der: [2.0, 5.0], esp: 1, chip: 7, invul: 5, golpes: 3, cada: 10},
-    avanza: {d: 74, t: 24, b: 17, p: 5, alt: 'm', par: 12, fuerte: 1, der: [2.8, 3.8], esp: 1, chip: 14, golpes: 1},
+    sube:   {tipo: 'remolino', gir: [48, 48, 100], d: 42, t: 22, b: 13, p: 1.2, alt: 'm', par: 7, fuerte: 1, der: [2.0, 5.0], esp: 1, chip: 7, invul: 5, golpes: 3, cada: 10},
+    avanza: {tipo: 'vuela', d: 74, t: 24, b: 17, p: 5, alt: 'm', par: 12, fuerte: 1, der: [2.8, 3.8], esp: 1, chip: 14, golpes: 1},
     onda: {v: 3.1, r: 14, y: 66, d: 66}
   }
 };
@@ -44,19 +68,21 @@ Luchador.prototype.cuadro = function () { var l = DATOS[this.quien].a[this.an]; 
 Luchador.prototype.aire = function () { return this.y > 0; };
 Luchador.prototype.caja = function () { // donde se le puede dar
   if (this.inv > 0 || this.est === 'suelo' || this.est === 'levanta' || this.est === 'preso' || this.est === 'fin') return null;
-  var a = this.an, h = 102, b = 0, w = 15;
-  if (this.est === 'cae') { b = 22; h = 80; w = 20; }
-  else if (this.y > 0) { b = 16; h = 104; if (a === 'avanza' && this.quien === 'antonio') { b = 34; h = 66; w = 30; } }
-  else if (this.ab) h = 74;
+  var a = this.an, F = FICHA[this.quien], h = F.alto, b = 0, w = F.ala, E = this.est === 'ataca' && ESP[this.quien][a];
+  if (this.est === 'cae') { b = 22; h = Math.min(80, h - 6); w = 20; }
+  else if (E && E.bajo) h = E.bajo;
+  else if (this.y > 0) { b = 16; h += 2; if (E && E.tipo === 'vuela') { b = 34; h = 66; w = 30; } }
+  else if (this.ab) h = F.ag;
   var e = this.est === 'ataca' ? 8 : 0;
   return {x0: this.x - w - (this.dir < 0 ? e : 0), x1: this.x + w + (this.dir > 0 ? e : 0), y0: this.y + b, y1: this.y + h};
 };
 Luchador.prototype.pega = function () { // zona del golpe en este instante
   var c = this.cuadro(); if (this.est !== 'ataca' || c.length < 3 || c[2] === 'sale' || this.an === 'agarra') return null;
   var x = this.x, y = this.y, d = this.dir;
-  if (c[2] === 'gira') { var r = this.quien === 'pedro' ? 46 : 48, a = this.quien === 'pedro' ? [36, 62] : [56, 100]; return {x0: x - r, x1: x + r, y0: y + a[0], y1: y + a[1]}; }
-  var p = c[3], x0 = p[0] > 20 ? 8 : p[0] - 12, x1 = p[0] + 9; if (c[2] === 'cab') { x0 = 6; x1 = 58; }
-  return {x0: d > 0 ? x + x0 : x - x1, x1: d > 0 ? x + x1 : x - x0, y0: y + p[1] - 11 - (this.an === 'sp' || this.an === 'sk' ? 8 : 0), y1: y + p[1] + 11};
+  if (c[2] === 'gira') { var G = golpeDe(this, this.an).gir; return {x0: x - G[0], x1: x + G[0], y0: y + G[1], y1: y + G[2]}; }
+  if (c[2] === 'quad') return {x0: d > 0 ? x - 8 : x - 40, x1: d > 0 ? x + 40 : x + 8, y0: y + 4, y1: y + 60};
+  var p = c[3], F = FICHA[this.quien], x0 = p[0] > 20 ? 8 : p[0] - 12, x1 = p[0] + 9 + (p[0] > 8 ? F.largo : 0); if (c[2] === 'cab') { x0 = 6; x1 = 58; }
+  return {x0: d > 0 ? x + x0 : x - x1, x1: d > 0 ? x + x1 : x - x0, y0: y + p[1] - (this.an === 'sp' || this.an === 'sk' ? 19 : p[1] > 60 ? 17 : 11), y1: y + p[1] + 11};
 };
 function choca(a, b) { return a && b && a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1; }
 
@@ -82,7 +108,7 @@ function num(f, b) { var a = (b & DE ? 1 : 0) - (b & IZ ? 1 : 0); a *= f.dir; va
 Combate.prototype.empieza = function (f, a) {
   f.est = 'ataca'; f.pon(a); f.dado = 0; f.toca = 0; f.vuelta = 0; f.buf = 0; f.recien = 1;
   if (a !== 'sp' && a !== 'sk') f.vx = 0;
-  f.ab = a.charAt(0) === 'a' && (a.length === 3) ? 1 : 0;
+  f.ab = a.charAt(0) === 'a' && (a.length === 3) ? 1 : 0; if (MOV[a] && MOV[a].d && f.y === 0 && a !== 'agarra') f.emp += f.dir * FICHA[f.quien].zan;
   var g = golpeDe(f, a); if (g && g.invul) f.inv = g.invul;
   if (g && g.esp) { if (a !== 'super') f.sup = Math.min(SUPER, f.sup + 25); this.di('grito', {i: f.i, a: a}); }
   if (a === 'super') { f.sup = 0; this.oscuro = 34; f.inv = 40; this.di('super', {i: f.i, x: f.x, y: 60}); }
@@ -105,7 +131,7 @@ Combate.prototype.ordena = function (f, r, b, nue) { // decide qué golpe sale; 
   if (nue & (ES | SU)) return this.especial(f, n <= 3 ? 'sube' : n % 3 === 0 || n % 3 === 1 ? 'avanza' : 'lanza');
   if (can) return false;
   if (n <= 3) { this.empieza(f, nue & PF ? 'apf' : nue & PG ? 'apF' : nue & KF ? 'akf' : 'akF'); return true; }
-  if ((nue & PG) && n !== 5 && Math.abs(f.x - r.x) < 40 && r.y === 0 && (r.est === 'libre' || r.est === 'ataca')) { this.empieza(f, 'agarra'); return true; }
+  if ((nue & PG) && n !== 5 && !FICHA[r.quien].nina && Math.abs(f.x - r.x) < 40 && r.y === 0 && (r.est === 'libre' || r.est === 'ataca')) { this.empieza(f, 'agarra'); return true; }
   this.empieza(f, nue & PF ? 'pf' : nue & PG ? 'pF' : nue & KF ? 'kf' : 'kF'); return true;
 };
 Combate.prototype.golpea = function (a, v, g, o) { // a pega a v con g; o = {x, y, bala}
@@ -118,7 +144,7 @@ Combate.prototype.golpea = function (a, v, g, o) { // a pega a v con g; o = {x, 
     this.di('cubre', {x: o.x, y: o.y, dir: o.dir}); return;
   }
   var sigue = v.est === 'dolor' || v.est === 'cae'; if (!sigue) { v.combo = 0; v.dcombo = 0; }
-  v.combo++; var d = Math.round(g.d * Math.max(.35, 1 - .13 * (v.combo - 1))); if (v.est === 'ataca') { d = Math.round(d * 1.2); this.di('contra', {i: a.i}); }
+  v.combo++; var d = Math.round(g.d * FICHA[a.quien].at * FICHA[v.quien].def * Math.max(.35, 1 - .13 * (v.combo - 1))); if (v.est === 'ataca') { d = Math.round(d * 1.2); this.di('contra', {i: a.i}); }
   v.dcombo += d; v.vida = Math.max(0, v.vida - d); v.sup = Math.min(SUPER, v.sup + d * .45); if (this.op.entreno) { v.curar = 60; }
   this.di('golpe', {x: o.x, y: o.y, dir: o.dir, fuerte: g.fuerte || 0, i: v.i, combo: v.combo, esp: g.esp || 0}); if (v.combo > 1) this.di('combo', {i: a.i, n: v.combo, d: v.dcombo});
   v.dir = -o.dir; v.presa = null;
@@ -152,7 +178,7 @@ Combate.prototype.mueve = function (f, r, b) {
       if (this.amenaza(f, r) && n === 1) f.pon('cubre_ag'); else if (f.an === 'cubre_ag') f.pon('agacha', 1); break; }
     f.ab = 0;
     if (n === 4 && this.amenaza(f, r)) { f.vx = 0; if (f.an !== 'cubre') f.pon('cubre'); if (fin) f.k = 0; break; }
-    if (n === 6 || n === 4) { f.vx = f.dir * (n === 6 ? 1.75 : -1.4); if (f.an !== 'anda') f.pon('anda'); f.atras = n === 4; } else { f.vx = 0; if (f.an !== 'quieto') f.pon('quieto'); }
+    if (n === 6 || n === 4) { f.vx = f.dir * FICHA[f.quien].paso * (n === 6 ? 1 : -.8); if (f.an !== 'anda') f.pon('anda'); f.atras = n === 4; } else { f.vx = 0; if (f.an !== 'quieto') f.pon('quieto'); }
     if (f.k >= an[f.an].length) f.k = 0; break;
   case 'presalto': if (--f.gt <= 0) { f.est = 'salto'; f.y = .1; f.vy = 6.1; f.vx = f.sx * f.dir * 2.15; f.pegado = 0; f.pon('salta', 1); this.di('salto', {x: f.x}); } break;
   case 'salto': if (fin) f.k = an[f.an].length - 1; if (j && f.buf) this.ordena(f, r, b, f.buf); break;
@@ -160,7 +186,7 @@ Combate.prototype.mueve = function (f, r, b) {
   case 'cae': if (fin) f.k = 1; if (f.vy < .5) f.k = 1; break;
   case 'suelo': if (fin) f.k = 1; if (--f.gt <= 0) { if (f.vida <= 0) { f.est = 'fin'; break; } f.est = 'levanta'; f.combo = 0; f.pon('levanta'); } break;
   case 'levanta': if (fin) { f.est = 'libre'; f.inv = 10; f.pon('quieto'); } break;
-  case 'fin': f.k = 1; break;
+  case 'fin': f.k = an.suelo.length > 2 ? 2 + (this.ft >> 4 & 1) : 1; break;
   case 'preso': break;
   case 'ataca':
     if (j && f.buf && f.dado && f.y === 0 && this.ordena(f, r, b, f.buf)) return;
@@ -170,17 +196,19 @@ Combate.prototype.mueve = function (f, r, b) {
       if (c[2] && an[f.an][f.k - 1][2] !== c[2] && c[2] !== 'sale') this.di('aire', {fuerte: g.fuerte});
       if (c[2] === 'sale') {
         var o = ESP[f.quien].onda, s = f.an === 'super';
-        this.balas.push({i: f.i, quien: f.quien, x: f.x + f.dir * 46, y: s ? 62 : o.y, dir: f.dir, v: s ? 4.4 : o.v, r: s ? 26 : o.r, d: s ? 74 : o.d, g: s ? 5 : 1, s: s ? 1 : 0, t: 0, esp: 0}); this.di('lanza', {i: f.i, s: s, x: f.x + f.dir * 40, y: 66}); if (s) f.emp = -f.dir * 3;
+        this.balas.push({i: f.i, quien: f.quien, x: f.x + f.dir * 46, y: s ? o.sup || 62 : o.y, dir: f.dir, vy: o.cae && !s ? 1.3 : 0, cae: s ? 0 : o.cae, v: s ? 4.4 : o.v, r: s ? 26 : o.r, d: s ? 74 : o.d, g: s ? 5 : 1, s: s ? 1 : 0, t: 0, esp: 0}); this.di('lanza', {i: f.i, s: s, x: f.x + f.dir * 40, y: 66}); if (s) f.emp = -f.dir * 3;
       }
       if (f.an === 'agarra') {
         if (f.k === 1) { if (Math.abs(f.x - r.x) < 44 && r.y === 0 && r.est !== 'suelo' && r.est !== 'levanta' && r.est !== 'cae' && r.inv <= 0 && this.fase === 'pelea') { r.est = 'preso'; r.pon('dolor_a'); r.vx = r.emp = 0; r.dir = -f.dir; f.presa = r; this.di('agarre', {x: r.x, y: 70}); } }
         if (f.k === 2 && !f.presa) { f.pon('agarra', 4); }
         if (f.k === 3 && f.presa) { var v = f.presa; f.presa = null; v.combo = 0; v.est = 'libre'; v.x = f.x - f.dir * 14; v.y = 30; v.but = 0; this.golpea(f, v, {d: MOV.agarra.d, par: 10, der: [3.2, 3.2], fuerte: 1, alt: 'x'}, {x: v.x, y: 60, dir: -f.dir}); }
       }
-      if (f.quien === 'pedro' && f.an === 'sube' && f.k === 2) { f.y = Math.max(f.y, .1); f.vy = 6.6; f.vx = f.dir * 1.1; f.ab = 0; }
-      if (f.quien === 'pedro' && f.an === 'avanza') { if (f.k === 1 && !f.vuelta) { f.y = .1; f.vy = 3.9; f.vx = f.dir * 3; } if (f.k === 7) { f.k = 1; f.vuelta++; } }
-      if (f.quien === 'antonio' && f.an === 'avanza' && f.k === 2) { f.y = 2; f.vy = 1.7; f.vx = f.dir * 4.8; }
-      if (f.quien === 'antonio' && f.an === 'sube') { if (f.k === 7 && f.vuelta < 1) { f.k = 1; f.vuelta++; } f.vx = f.k >= 1 && f.k < 7 ? f.dir * 1.5 : 0; }
+      if (g.tipo === 'arriba' && f.k === 2) { f.y = Math.max(f.y, .1); f.vy = g.vy; f.vx = f.dir * g.vx; f.ab = 0; }
+      if (g.tipo === 'quad') { if (f.k === 1) this.di('quad'); if (f.k === 2) f.vx = f.dir * 5.2; if (f.k === 7) { if (!f.dado && f.vuelta < 2) { f.k = 3; f.vuelta++; } else f.vx = f.dado ? -f.dir : f.dir * 2; } if (f.k === 8) f.vx = 0; }
+      if (g.tipo === 'rueda') { if (f.k === 1) f.vx = f.dir * g.v; if (f.k === 9) { if (f.vuelta < g.vueltas && !(f.dado && f.gn >= g.golpes)) { f.k = 1; f.vuelta++; } else f.vx = 0; } }
+      if (g.tipo === 'gira') { if (f.k === 1 && !f.vuelta) { f.y = .1; f.vy = 3.9; f.vx = f.dir * 3; } if (f.k === 7) { f.k = 1; f.vuelta++; } }
+      if (g.tipo === 'vuela' && f.k === 2) { f.y = 2; f.vy = 1.7; f.vx = f.dir * 4.8; }
+      if (g.tipo === 'remolino') { if (f.k === 7 && f.vuelta < 1) { f.k = 1; f.vuelta++; } f.vx = f.k >= 1 && f.k < 7 ? f.dir * 1.5 : 0; }
     }
     if (fin) { if (f.y > 0) { f.k = an[f.an].length - 1; break; } f.est = 'libre'; f.vx = 0; f.pon(f.ab ? 'agacha' : 'quieto', f.ab ? 1 : 0); }
     if (f.presa) { f.presa.x += (f.x + f.dir * (f.k > 1 ? 8 : 26) - f.presa.x) * .35; f.presa.y = f.k > 1 ? Math.min(30, f.presa.y + 5) : 0; }
@@ -193,7 +221,7 @@ Combate.prototype.amenaza = function (f, r) { // ¿merece la pena enseñar la gu
 };
 Combate.prototype.fisica = function (f) {
   if (f.est === 'preso') return;
-  var gr = .29; if (f.est === 'ataca') { if (f.an === 'avanza') gr = f.quien === 'pedro' ? .22 : .12; if (f.an === 'sube') gr = .27; }
+  var gr = .29; if (f.est === 'ataca') { var g = ESP[f.quien][f.an]; if (g) gr = g.gr || {gira: .22, vuela: .12}[g.tipo] || .27; }
   f.x += f.vx + f.emp; f.emp *= .84; if (Math.abs(f.emp) < .08) f.emp = 0;
   if (f.y > 0) {
     f.vy -= gr; f.y += f.vy;
@@ -201,7 +229,7 @@ Combate.prototype.fisica = function (f) {
       f.y = 0; f.vy = 0;
       if (f.est === 'salto' || (f.est === 'ataca' && (f.an === 'sp' || f.an === 'sk'))) { f.est = 'libre'; f.vx = 0; f.pon('agacha'); f.ab = 0; f.an = 'quieto'; this.di('polvo', {x: f.x}); }
       else if (f.est === 'cae') { this.di('suelo', {x: f.x}); if (!f.reb) { f.reb = 1; f.y = .5; f.vy = 2; f.vx *= .5; } else { f.est = 'suelo'; f.vx = 0; f.gt = 20; f.pon('suelo'); } }
-      else if (f.est === 'ataca') { f.est = 'dolor'; f.gt = f.dado === 2 ? 8 : f.quien === 'antonio' ? 24 : 18; f.combo = 0; f.ab = 1; f.vx = 0; f.pon('agacha'); this.di('polvo', {x: f.x}); }
+      else if (f.est === 'ataca') { f.est = 'dolor'; f.gt = f.dado === 2 ? 8 : f.an === 'avanza' ? 24 : 19; f.combo = 0; f.ab = 1; f.vx = 0; f.pon('agacha'); this.di('polvo', {x: f.x}); }
     }
   }
 };
@@ -223,18 +251,18 @@ Combate.prototype.paso = function (b0, b1) {
   // golpes cuerpo a cuerpo
   var L = []; f.forEach(function (a, i) { var v = f[1 - i], g = golpeDe(a, a.an), z = a.pega(); if (a.toca > 0) a.toca--; if (!z || !g || !v.caja()) return; if (a.dado && !(g.golpes && a.gn < g.golpes && a.toca <= 0)) return; var h = v.caja(); if (choca(z, h)) L.push([a, v, g, {x: (Math.max(z.x0, h.x0) + Math.min(z.x1, h.x1)) / 2, y: (Math.max(z.y0, h.y0) + Math.min(z.y1, h.y1)) / 2, dir: v.x === a.x ? a.dir : v.x > a.x ? 1 : -1}]); });
   if (this.fase === 'pelea') L.forEach(function (l) {
-    var a = l[0], g = l[2]; if (!a.dado) a.gn = 0; a.gn++; a.toca = g.cada || 0; if (g.golpes > 1 && a.gn < g.golpes && a.quien === 'antonio') g = Object.assign({}, g, {der: null, p: .6}); s.golpea(a, l[1], g, l[3]);
-    if (a.an === 'avanza' && a.quien === 'antonio') { a.vx = -a.dir * 1.3; a.vy = 2.6; } else if (!g.esp && a.y === 0 && (l[1].x <= izq + 2 || l[1].x >= der - 2)) a.emp = -l[3].dir * g.p * .7;
+    var a = l[0], g = l[2]; if (!a.dado) a.gn = 0; a.gn++; a.toca = g.cada || 0; if (g.golpes > 1 && a.gn < g.golpes && g.tipo === 'remolino') g = Object.assign({}, g, {der: null, p: .6}); s.golpea(a, l[1], g, l[3]);
+    if (g.tipo === 'quad') { a.pon('avanza', 7); a.vx = -a.dir; } else if (g.tipo === 'vuela') { a.vx = -a.dir * 1.3; a.vy = 2.6; } else if (!g.esp && a.y === 0 && (l[1].x <= izq + 2 || l[1].x >= der - 2)) a.emp = -l[3].dir * g.p * .7;
   });
   // ondas y ventoleras
   this.balas = this.balas.filter(function (b) {
-    b.t++; if (b.esp > 0) { b.esp--; b.x += b.dir * .5; } else b.x += b.dir * b.v;
+    b.t++; if (b.esp > 0) { b.esp--; b.x += b.dir * .5; } else b.x += b.dir * b.v; if (b.cae) { b.vy -= .07; b.y += b.vy; if (b.y < 8) { s.di('plof', {x: b.x, y: 6}); return false; } }
     var v = f[1 - b.i], h = v.caja(), z = {x0: b.x - b.r, x1: b.x + b.r, y0: b.y - b.r * (b.quien === 'antonio' ? 1.5 : 1), y1: b.y + b.r};
-    if (v.quien === 'antonio' && v.an === 'sube' && v.est === 'ataca' && !b.s && choca(z, v.pega())) { s.di('chocan', {x: b.x, y: b.y}); return false; }
+    if (v.est === 'ataca' && (ESP[v.quien][v.an] || {}).tipo === 'remolino' && !b.s && choca(z, v.pega())) { s.di('chocan', {x: b.x, y: b.y}); return false; }
     if (s.fase === 'pelea' && b.esp <= 0 && choca(z, h)) { b.g--; b.esp = 7; var ult = b.g <= 0; s.golpea(f[b.i], v, {d: b.d, t: 24, b: 16, p: b.s ? 2 : 4.4, alt: 'm', par: b.s ? 5 : 9, fuerte: 1, esp: 1, chip: b.s ? 9 : 12, der: b.s && ult ? [3.2, 5] : null}, {x: v.x - b.dir * 10, y: b.y, dir: b.dir}); if (ult) return false; }
     return b.x > s.cam - 40 && b.x < s.cam + VISTA + 40;
   });
-  if (this.balas.length > 1) { var P = this.balas.filter(function (b) { return b.i === 0; })[0], Q = this.balas.filter(function (b) { return b.i === 1; })[0]; if (P && Q && Math.abs(P.x - Q.x) < P.r + Q.r) { s.di('chocan', {x: (P.x + Q.x) / 2, y: 68}); var p = P.g, q2 = Q.g; P.g -= q2; Q.g -= p; this.balas = this.balas.filter(function (b) { return b.g > 0; }); } }
+  if (this.balas.length > 1) { var P = this.balas.filter(function (b) { return b.i === 0; })[0], Q = this.balas.filter(function (b) { return b.i === 1; })[0]; if (P && Q && Math.abs(P.x - Q.x) < P.r + Q.r && Math.abs(P.y - Q.y) < P.r + Q.r + 14) { s.di('chocan', {x: (P.x + Q.x) / 2, y: 68}); var p = P.g, q2 = Q.g; P.g -= q2; Q.g -= p; this.balas = this.balas.filter(function (b) { return b.g > 0; }); } }
   // marcha del asalto
   if (this.fase === 'intro' && this.ft >= (this.ronda === 1 ? 165 : 125)) { this.fase = 'pelea'; this.ft = 0; f.forEach(function (q) { q.est = 'libre'; q.pon('quieto'); }); this.di('empieza'); }
   else if (this.fase === 'pelea') {
@@ -283,6 +311,6 @@ Rival.prototype.piensa = function (C) {
   if (d < 38 && p < [.05, .13, .2][n]) return sec(ad | PG, 3);
   if (p < .28) return sec(PF, 3, 0, 5, PF, 3); if (p < .42) return sec(KF, 3); if (p < .55) return sec(PG, 3); if (p < .66) return sec(KG, 3); if (p < .8) return sec(AB, 3, AB | KF, 3, AB, 4, AB | (A() < .5 ? KG : PG), 3); if (p < .87) return sec(AB | ES, 3); this.man = at; return at;
 };
-var M = {Combate: Combate, Rival: Rival, B: {IZ: IZ, DE: DE, AR: AR, AB: AB, PF: PF, PG: PG, KF: KF, KG: KG, ES: ES, SU: SU}, VIDA: VIDA, SUPER: SUPER, ANCHO: ANCHO, VISTA: VISTA, secuencia: secuencia};
+var M = {FICHA: FICHA, ESP: function (q) { return ESP[q]; }, Combate: Combate, Rival: Rival, B: {IZ: IZ, DE: DE, AR: AR, AB: AB, PF: PF, PG: PG, KF: KF, KG: KG, ES: ES, SU: SU}, VIDA: VIDA, SUPER: SUPER, ANCHO: ANCHO, VISTA: VISTA, secuencia: secuencia};
 if (typeof module !== 'undefined') module.exports = M; else raiz.MOTOR = M;
 })(typeof window !== 'undefined' ? window : globalThis);
