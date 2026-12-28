@@ -7,7 +7,7 @@ var IMG = {}, blanco = {}, QUI = ['chary', 'cintia', 'sara', 'pedro', 'antonio']
 var ESC = [{id: 'plaza', n: 'LA PLAZA DEL PUEBLO', mus: 'plaza'}, {id: 'lab', n: 'EL LABORATORIO', mus: 'lab'}, {id: 'circuito', n: 'EL CIRCUITO DE CHARY', mus: 'circuito'}], NIV = ['FÁCIL', 'NORMAL', 'DIFÍCIL'], CASA = {chary: 2, cintia: 0, sara: 2, pedro: 1, antonio: 0};
 var FRASE = {chary: ['¡APARTA, QUE VOY EN QUAD!', '¡SOY LA REINA DEL CIRCUITO!', 'ESTE JUEGO LLEVA MI NOMBRE.'], cintia: ['¡TE HE GANADO CON EL CORAZÓN!', '¡PUEDO DAR VOLTERETAS TODO EL DÍA!', '¿OTRA VEZ? ¡VENGA!'], sara: ['¡SOY PEQUEÑA PERO MATONA!', '¡TE HE DEJADO EMPAPADO!', '¡CROQUETA, CROQUETA, CROQUETA!'], pedro: ['¡LA FÍSICA SIEMPRE GANA!', 'ACCIÓN, REACCIÓN... ¡Y AL SUELO!', 'NI SE ME HAN CAÍDO LAS GAFAS.'], antonio: ['¿PEINARME? ¡NI HABLAR!', '¡TE HA DADO UN BUEN AIRE!', 'ESTA BARBA NO SE TOCA.']};
 var S = {niv: 1, mus: 1, fx: 1}; try { Object.assign(S, JSON.parse(localStorage.getItem('pedro-antonio') || '{}')); } catch (e) {} function guarda() { try { localStorage.setItem('pedro-antonio', JSON.stringify(S)); } catch (e) {} } SON.vol(S.mus, S.fx);
-var tor = null, pan = 'carga', T = 0, tp = 0, zonas = [], cur = 0, C = null, riv = null, modo = 1, eli = [0, 4], ok = [0, 0], esc = 0, fx = [], tiembla = 0, flash = 0, cartel = null, combos = [null, null], vv = [1, 1], pausado = false, rastro = [[], []], frase = '', luces = [0, 0], cubreE = false, volver = 'menu', fund = 0;
+var tor = null, pan = 'carga', T = 0, tp = 0, zonas = [], cur = 0, C = null, riv = null, modo = 1, eli = [0, 4], ok = [0, 0], esc = 0, fx = [], tiembla = 0, flash = 0, cartel = null, combos = [null, null], vv = [1, 1], pausado = false, rastro = [[], []], frase = '', luces = [0, 0], cubreE = false, volver = 'menu', fund = 0, red = null, sinc = null, on = {}, menuOn = false, sala = '', dig = '', aviso = '';
 
 /* ── mandos ── */
 var tec = {}, tac = 0, puls = [];   // puls: acciones de menú
@@ -15,15 +15,16 @@ var K1 = {KeyW: B.AR, KeyA: B.IZ, KeyS: B.AB, KeyD: B.DE}, KF = {ArrowUp: B.AR, 
 var KU = {KeyU: B.PF, KeyI: B.PG, KeyJ: B.KF, KeyK: B.KG, KeyO: B.ES, KeyL: B.SU}, KP = {Numpad4: B.PF, Numpad5: B.PG, Numpad1: B.KF, Numpad2: B.KG, Numpad6: B.ES, Numpad3: B.SU}, KI = {KeyF: B.PF, KeyG: B.PG, KeyV: B.KF, KeyB: B.KG, KeyH: B.ES, KeyN: B.SU};
 function lee() { var b = 0; for (var i = 0; i < arguments.length; i++) for (var k in arguments[i]) if (tec[k]) b |= arguments[i][k]; return b; }
 var MENU = {ArrowUp: 'ar', KeyW: 'ar', ArrowDown: 'ab', KeyS: 'ab', ArrowLeft: 'iz', KeyA: 'iz', ArrowRight: 'de', KeyD: 'de', Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', KeyU: 'ok', KeyF: 'ok', Escape: 'no', Backspace: 'no', KeyP: 'pausa'};
-addEventListener('keydown', function (e) { if (e.ctrlKey || e.metaKey || e.altKey) return; SON.abre(); document.body.classList.remove('tactil'); if (/^(Arrow|Space|Numpad|Key|Enter|Escape|Backspace)/.test(e.code)) e.preventDefault(); if (e.repeat) return; tec[e.code] = 1; var j = /^Arrow|Numpad/.test(e.code) ? 1 : 0; if (MENU[e.code]) puls.push([MENU[e.code], j]); });
+addEventListener('keydown', function (e) { if (e.ctrlKey || e.metaKey || e.altKey) return; SON.abre(); document.body.classList.remove('tactil'); if (/^(Arrow|Space|Numpad|Digit|Key|Enter|Escape|Backspace)/.test(e.code)) e.preventDefault(); if (e.repeat) return; tec[e.code] = 1; if (pan === 'codigo' && /^(Digit|Numpad)\d$/.test(e.code)) return pone(e.code.slice(-1)); if (pan === 'codigo' && e.code === 'Backspace') return pone('<'); var j = /^Arrow|Numpad/.test(e.code) ? 1 : 0; if (MENU[e.code]) puls.push([MENU[e.code], j]); });
 addEventListener('keyup', function (e) { delete tec[e.code]; });
-addEventListener('blur', function () { tec = {}; tac = 0; pinta_mandos(); if (pan === 'pelea' && C && C.fase !== 'acabado') pausado = true; });
-document.addEventListener('visibilitychange', function () { SON.duerme(document.hidden); });
+addEventListener('blur', function () { tec = {}; tac = 0; pinta_mandos(); if (pan === 'pelea' && modo !== 5 && C && C.fase !== 'acabado') pausado = true; });
+document.addEventListener('visibilitychange', function () { SON.duerme(document.hidden); if (!document.hidden && red) red.despierta(); });
+addEventListener('hashchange', function () { if (/sala=\d{5}/.test(location.hash)) location.reload(); });
 var gpa = [{}, {}];
 function mandoPad(i) {
   var l = navigator.getGamepads ? [].filter.call(navigator.getGamepads(), function (p) { return p && p.connected; }) : [], p = l[i]; if (!p) return 0; var b = 0, q = function (n) { return p.buttons[n] && p.buttons[n].pressed; }, x = p.axes[0] || 0, y = p.axes[1] || 0;
   if (q(14) || x < -.45) b |= B.IZ; if (q(15) || x > .45) b |= B.DE; if (q(12) || y < -.55) b |= B.AR; if (q(13) || y > .55) b |= B.AB; if (q(2)) b |= B.PF; if (q(3)) b |= B.PG; if (q(0)) b |= B.KF; if (q(1)) b |= B.KG; if (q(5) || q(4)) b |= B.ES; if (q(7) || q(6)) b |= B.SU;
-  var m = {iz: b & B.IZ, de: b & B.DE, ar: b & B.AR, ab: b & B.AB, ok: q(0), no: q(1), pausa: q(9)}; for (var k in m) { if (m[k] && !gpa[i][k]) { puls.push([k === 'no' && pan === 'pelea' && !pausado ? 'nada' : k, i]); SON.abre(); } gpa[i][k] = m[k]; } return b;
+  var m = {iz: b & B.IZ, de: b & B.DE, ar: b & B.AR, ab: b & B.AB, ok: q(0), no: q(1), pausa: q(9)}; for (var k in m) { if (m[k] && !gpa[i][k]) { puls.push([k === 'no' && pan === 'pelea' && !pausado && !menuOn ? 'nada' : k, i]); SON.abre(); } gpa[i][k] = m[k]; } return b;
 }
 // táctil: cruceta que sigue el dedo y botones
 var cruz = $('#cruz'), dedos = {};
@@ -37,7 +38,7 @@ addEventListener('pointermove', function (e) { if (!(e.pointerId in dedos)) retu
 addEventListener('contextmenu', function (e) { e.preventDefault(); });
 lz.addEventListener('pointerdown', function (e) { SON.abre(); if (e.pointerType === 'touch') document.body.classList.add('tactil'), mide(); var r = lz.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; for (var i = zonas.length - 1; i >= 0; i--) { var z = zonas[i]; if (x >= z[0] && y >= z[1] && x < z[0] + z[2] && y < z[1] + z[3]) { z[4](x, y); return; } } });
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('tactil');
-var esca = 0; function mide() { var tact = document.body.classList.contains('tactil'), w = innerWidth, h = innerHeight, s = Math.min(w / W, h / H), n = Math.max(1, Math.ceil(s * (devicePixelRatio || 1) - .01)); n = Math.min(n, 8); if (n !== esca) { esca = n; lz.width = W * n; lz.height = H * n; } lz.style.width = Math.floor(W * s) + 'px'; lz.style.height = Math.floor(H * s) + 'px'; var q = lz.getBoundingClientRect(), b = $('#parar').style; b.left = q.left + q.width / 2 + 'px'; b.top = q.top + 20 * s - 6 + 'px'; }
+var esca = 0; function mide() { var tact = document.body.classList.contains('tactil'), w = innerWidth, h = innerHeight, s = Math.min(w / W, h / H), n = Math.max(1, Math.ceil(s * (devicePixelRatio || 1) - .01)); n = Math.min(n, 8); if (n !== esca) { esca = n; lz.width = W * n; lz.height = H * n; } lz.style.width = Math.floor(W * s) + 'px'; lz.style.height = Math.floor(H * s) + 'px'; var q = lz.getBoundingClientRect(), b = $('#parar').style; b.left = q.left + q.width / 2 + 'px'; b.top = q.top + 20 * s - 6 + 'px'; b = $('#enlace').style; b.left = q.left + q.width / 2 + 'px'; b.top = q.top + 146 * s + 'px'; b.fontSize = Math.max(13, 9 * s) + 'px'; }
 addEventListener('resize', mide); mide();
 
 /* ── dibujo básico ── */
@@ -124,12 +125,12 @@ function sucesos(ev) {
   });
 }
 /* ── pantallas ── */
-function ve(p) { if (p === 'elegir') tor = null; pan = p; tp = 0; cur = 0; pausado = false; fund = 12; document.body.classList.toggle('enpelea', p === 'pelea'); dedos = {}; tac = 0; puls = [];
-  if (p === 'titulo' || p === 'menu' || p === 'elegir') SON.musica('menu'); if (p === 'intro') SON.musica('intro'); if (p === 'campeon') { SON.musica('gana'); di('Torneo ganado'); } if (p === 'elegir') { ok = [0, 0]; eli = [0, 4]; } if (p === 'pelea') SON.musica(ESC[esc].mus); if (p === 'final') { SON.musica('gana'); var f = FRASE[C.f[C.ganador].quien]; frase = f[Math.floor(Math.random() * f.length)]; di('Gana ' + C.f[C.ganador].quien + '. ' + frase); } if (p === 'vs') { SON.musica(null); SON.fx('super'); } }
-function empieza() { C = new MOTOR.Combate(QUI[eli[0]], QUI[eli[1]], {entreno: modo === 3, cubre: cubreE}); riv = modo === 1 || modo === 4 ? new MOTOR.Rival(1, modo === 1 && tor && tor.n === 3 ? Math.min(2, S.niv + 1) : S.niv) : null; fx = []; combos = [null, null]; vv = [1, 1]; cartel = null; rastro = [[], []]; if (modo === 3) { C.fase = 'pelea'; C.f.forEach(function (f) { f.est = 'libre'; f.pon('quieto'); }); } ve('pelea'); }
+function ve(p) { if (p === 'elegir') tor = null; pan = p; tp = 0; cur = 0; pausado = false; fund = 12; menuOn = false; document.body.classList.toggle('enpelea', p === 'pelea'); document.body.classList.toggle('ensala', p === 'sala'); dedos = {}; tac = 0; puls = [];
+  if (p === 'titulo' || p === 'menu' || p === 'elegir' || p === 'online' || p === 'elegiron') SON.musica('menu'); if (p === 'intro') SON.musica('intro'); if (p === 'campeon') { SON.musica('gana'); di('Torneo ganado'); } if (p === 'elegir') { ok = [0, 0]; eli = [0, 4]; } if (p === 'pelea') SON.musica(ESC[esc].mus); if (p === 'final') { SON.musica('gana'); var f = FRASE[C.f[C.ganador].quien]; frase = f[Math.floor(Math.random() * f.length)]; di('Gana ' + C.f[C.ganador].quien + '. ' + frase); } if (p === 'vs') { SON.musica(null); SON.fx('super'); } }
+function empieza() { C = new MOTOR.Combate(QUI[eli[0]], QUI[eli[1]], {entreno: modo === 3, cubre: cubreE}); if (modo === 5) empiezaOn(); riv = modo === 1 || modo === 4 ? new MOTOR.Rival(1, modo === 1 && tor && tor.n === 3 ? Math.min(2, S.niv + 1) : S.niv) : null; fx = []; combos = [null, null]; vv = [1, 1]; cartel = null; rastro = [[], []]; if (modo === 3) { C.fase = 'pelea'; C.f.forEach(function (f) { f.est = 'libre'; f.pon('quieto'); }); } ve('pelea'); }
 function lista(L, x, y, dy, centro) { L.forEach(function (o, i) { var s = i === cur, t = typeof o[0] === 'function' ? o[0]() : o[0], n = t.length * 8; if (s) { R('#f04840', x - (centro ? n / 2 : 0) - 14, y + i * dy - 4, n + 28, 15); R('#c02040', x - (centro ? n / 2 : 0) - 14, y + i * dy + 9, n + 28, 2); } txt(t, x, y + i * dy, s ? '#fff' : '#c8bce8', centro ? 1 : 0); zonas.push([x - 90, y + i * dy - 6, 180, dy, function () { cur = i; SON.fx('ok'); o[1](0); }]); }); }
 function mueveLista(L) { puls.forEach(function (p) { if (p[0] === 'ar') { cur = (cur + L.length - 1) % L.length; SON.fx('mueve'); } else if (p[0] === 'ab') { cur = (cur + 1) % L.length; SON.fx('mueve'); } else if (p[0] === 'ok') { SON.fx('ok'); L[cur][1](0); } else if ((p[0] === 'iz' || p[0] === 'de') && L[cur][2]) { SON.fx('mueve'); L[cur][1](p[0] === 'iz' ? -1 : 1); } }); puls = []; }
-var MEN = [['TORNEO', function () { modo = 1; ve('elegir'); }], ['COMBATE LIBRE', function () { modo = 4; ve('elegir'); }], ['2 JUGADORES', function () { modo = 2; ve('elegir'); }], ['ENTRENAMIENTO', function () { modo = 3; ve('elegir'); }], ['CONTROLES Y GOLPES', function () { volver = 'menu'; ve('ayuda'); }], [function () { return 'DIFICULTAD: ' + NIV[S.niv]; }, function (d) { S.niv = (S.niv + (d || 1) + 3) % 3; guarda(); }, 1], [function () { return 'MÚSICA: ' + (S.mus ? 'SÍ' : 'NO'); }, function () { S.mus = 1 - S.mus; SON.vol(S.mus, S.fx); guarda(); }, 1], [function () { return 'EFECTOS: ' + (S.fx ? 'SÍ' : 'NO'); }, function () { S.fx = 1 - S.fx; SON.vol(S.mus, S.fx); guarda(); }, 1]];
+var MEN = [['TORNEO', function () { modo = 1; ve('elegir'); }], ['COMBATE LIBRE', function () { modo = 4; ve('elegir'); }], ['2 JUGADORES', function () { modo = 2; ve('elegir'); }], ['2 JUGADORES ONLINE', function () { ve('online'); }], ['ENTRENAMIENTO', function () { modo = 3; ve('elegir'); }], ['CONTROLES Y GOLPES', function () { volver = 'menu'; ve('ayuda'); }], [function () { return 'DIFICULTAD: ' + NIV[S.niv]; }, function (d) { S.niv = (S.niv + (d || 1) + 3) % 3; guarda(); }, 1], [function () { return 'MÚSICA: ' + (S.mus ? 'SÍ' : 'NO'); }, function () { S.mus = 1 - S.mus; SON.vol(S.mus, S.fx); guarda(); }, 1], [function () { return 'EFECTOS: ' + (S.fx ? 'SÍ' : 'NO'); }, function () { S.fx = 1 - S.fx; SON.vol(S.mus, S.fx); guarda(); }, 1]];
 var PAU = [['SEGUIR', function () { pausado = false; cur = 0; }], ['CONTROLES Y GOLPES', function () { volver = 'pelea'; pan = 'ayuda'; pag = 0; document.body.classList.remove('enpelea'); }], [function () { return modo === 3 ? 'EL RIVAL SE CUBRE: ' + (cubreE ? 'SÍ' : 'NO') : 'EMPEZAR DE NUEVO'; }, function () { if (modo === 3) { cubreE = !cubreE; C.op.cubre = cubreE; } else empieza(); }], ['SALIR AL MENÚ', function () { ve('menu'); }]];
 var SIG = [['SIGUIENTE RIVAL', function () { if (++tor.n > 3) return ve('campeon'); rivalTorneo(); ve('vs'); }], ['MENÚ', function () { ve('menu'); }]];
 function rivalTorneo() { eli[1] = QUI.indexOf(tor.l[tor.n]); esc = CASA[tor.l[tor.n]]; }
@@ -137,7 +138,7 @@ var FIN = [['REVANCHA', function () { empieza(); }], ['CAMBIAR DE LUCHADOR', fun
 function fondoMenu() { for (var y = 0; y < H; y += 4) { var k = y / H; R('rgb(' + [24 + 60 * k, 14 + 14 * k, 52 + 50 * k].map(Math.round) + ')', 0, y, W, 4); } g.globalAlpha = .13; for (var i = -4; i < 16; i++) { var x = i * 44 + (T * .4) % 44; for (var j = 0; j < H; j += 4) R('#ff70a0', x + j * .5 - 40, j, 16, 4); } g.globalAlpha = 1; }
 var P = {
   carga: function () { R('#140c26', 0, 0, W, H); var n = LISTA.filter(function (k) { return IMG[k] && IMG[k].width; }).length; R('#4c3c74', 92, 104, 200, 8); R('#ffd048', 94, 106, 196 * n / LISTA.length, 4); },
-  entrada: function () { R('#0c0818', 0, 0, W, H); if (T % 50 < 34) txt(document.body.classList.contains('tactil') ? 'TOCA LA PANTALLA' : 'PULSA UNA TECLA', 192, 104, '#ffe070', 1); zonas.push([0, 0, W, H, function () { ve('intro'); }]); if (puls.length || Object.keys(tec).length) { ve('intro'); } puls = []; },
+  entrada: function () { R('#0c0818', 0, 0, W, H); if (T % 50 < 34) txt(document.body.classList.contains('tactil') ? 'TOCA LA PANTALLA' : 'PULSA UNA TECLA', 192, 104, '#ffe070', 1); zonas.push([0, 0, W, H, function () { entra(); }]); if (puls.length || Object.keys(tec).length) { entra(); } if (sala) txt('TE HAN INVITADO A LUCHAR', 192, 80, '#fff', 1); puls = []; },
   intro: intro,
   titulo: function () {
     g.drawImage(IMG.intro_calle, 0, -T0Y); var e = tp < 14 ? 1 + (14 - tp) * .45 : 1, dy = tp >= 14 && tp < 26 ? Math.round(Math.sin(tp * 2.2) * (26 - tp) * .35) : 0; if (tp === 14) SON.fx('ko');
@@ -145,7 +146,7 @@ var P = {
     if (tp > 34) { if (T % 50 < 34) txt(document.body.classList.contains('tactil') ? 'TOCA PARA EMPEZAR' : 'PULSA INTRO', 192, 180, '#ffe070', 1); txt('© FISICOMOLON', 192, 202, '#c8bce8', 1); }
     zonas.push([0, 0, W, H, function () { SON.fx('ok'); ve('menu'); }]); if (tp > 8 && puls.some(function (p) { return p[0] === 'ok'; })) { SON.fx('ok'); ve('menu'); } puls = []; if (tp > 1500) ve('intro');
   },
-  menu: function () { fondoMenu(); var k = Math.floor(T / 200) % 5; cara(QUI[k], 0, -8, 120, 1); cara(QUI[(k + 2) % 5], 0, 296, 120, -1); g.drawImage(IMG.logo, 192 - 62, 2, 124, Math.round(124 * IMG.logo.height / IMG.logo.width)); lista(MEN, 192, 74, 17, true); if (puls.some(function (p) { return p[0] === 'no'; })) return ve('titulo'); mueveLista(MEN); },
+  menu: function () { fondoMenu(); var k = Math.floor(T / 200) % 5; cara(QUI[k], 0, -8, 120, 1); cara(QUI[(k + 2) % 5], 0, 296, 120, -1); g.drawImage(IMG.logo, 192 - 62, 2, 124, Math.round(124 * IMG.logo.height / IMG.logo.width)); lista(MEN, 192, 72, 15, true); if (puls.some(function (p) { return p[0] === 'no'; })) return ve('titulo'); mueveLista(MEN); },
   ayuda: function () {
     fondoMenu(); caja(6, 6, 372, 204, '#241840', '#8c70d8'); var tt = ['CONTROLES', 'GOLPES ESPECIALES', 'EL ESPECIAL DE CADA UNO'][pag]; txt(tt, 192, 15, '#ffe070', 1); var y = 32;
     function f(a, b, c) { txt(a, 14, y, c || '#fff'); if (b) txt(b, 370, y, '#a0dcff', 2); y += 12; }
@@ -168,13 +169,84 @@ var P = {
     zonas.push([0, 0, 76, 22, function () { SON.fx('atras'); if (ok[1]) ok[1] = 0; else if (ok[0]) ok = [0, 0]; else ve('menu'); }]); txt('← VOLVER', 6, 8, '#c8bce8');
   },
   vs: function () { R('#140c26', 0, 0, W, H); var e = Math.max(0, 16 - tp) * 14, q = [QUI[eli[0]], QUI[eli[1]]]; for (var y = 0; y < H; y += 2) { var k = 192 + (108 - y) * .35; R(y % 8 < 4 ? '#24409c' : '#1c3484', -e, y, k, 2); R(y % 8 < 4 ? '#a02840' : '#882038', k + e, y, W, 2); } g.save(); g.imageSmoothingEnabled = false; g.drawImage(IMG['cara_' + hojaDe(0, q)], 0, 0, 96, 96, 4 - e, 32, 192, 192); g.translate(W, 0); g.scale(-1, 1); g.drawImage(IMG['cara_' + hojaDe(1, q)], 0, 0, 96, 96, 4 - e, 24, 192, 192); g.restore(); im('r_' + q[0] + '_t', 6 + IMG['r_' + q[0] + '_t'].width / 2 - e, 22); im('r_' + q[1] + '_t', 378 - IMG['r_' + q[1] + '_t'].width / 2 + e, 194); if (tor) txt('COMBATE ' + (tor.n + 1) + ' DE 4', 378, 8, '#ffe070', 2); if (tp > 16) im('r_vs', 192, 108, Math.max(1, 3 - (tp - 16) * .25)); zonas.push([0, 0, W, H, function () { if (tp > 20) empieza(); }]); if (tp > 140 || (tp > 20 && puls.some(function (p) { return p[0] === 'ok'; }))) empieza(); puls = []; },
-  pelea: function () { pelea(); if (pausado) { g.globalAlpha = .72; R('#140c26', 0, 0, W, H); g.globalAlpha = 1; zonas = []; im('r_pausa', 192, 48); lista(PAU, 192, 88, 22, true); mueveLista(PAU); } },
+  pelea: function () { pelea(); if (pausado) { g.globalAlpha = .72; R('#140c26', 0, 0, W, H); g.globalAlpha = 1; zonas = []; im('r_pausa', 192, 48); lista(PAU, 192, 88, 22, true); mueveLista(PAU); } else if (menuOn) { g.globalAlpha = .88; R('#140c26', 60, 60, 264, 84); g.globalAlpha = 1; zonas = []; txt('EL COMBATE SIGUE EN MARCHA', 192, 72, '#ffe070', 1); lista(PAO, 192, 98, 24, true); mueveLista(PAO); } },
   final: function () {
     fondoMenu(); var a = C.ganador, q = [C.f[0].quien, C.f[1].quien]; caja(24, 22, 104, 104, a ? '#5c1c34' : '#1c2c6c', '#ffe070'); g.save(); g.beginPath(); g.rect(26, 24, 100, 100); g.clip(); cara(hojaDe(a, q), 1, 28, 28, 1); g.restore(); g.save(); g.globalAlpha = .8; caja(296, 62, 64, 64, '#34285c', '#8c70d8'); g.beginPath(); g.rect(298, 64, 60, 60); g.clip(); cara(hojaDe(1 - a, q), 2, 280, 62, -1); g.restore();
-    var ng = IMG['r_' + q[a] + '_s']; txt('GANA', 140, 32, '#ffe070'); g.drawImage(ng, 178, 34 - (ng.height >> 1)); var L = [], l = ''; frase.split(' ').forEach(function (w) { if ((l + ' ' + w).length > 18) { L.push(l); l = w; } else l = l ? l + ' ' + w : w; }); L.push(l); L.forEach(function (s, i) { txt(s.slice(0, Math.max(0, Math.floor(tp / 2) - i * 14)), 140, 64 + i * 13, '#fff'); }); var LF = modo === 1 && a === 0 ? SIG : FIN; lista(LF, 192, 150, 20, true); mueveLista(LF);
+    var ng = IMG['r_' + q[a] + '_s']; txt('GANA', 140, 32, '#ffe070'); g.drawImage(ng, 178, 34 - (ng.height >> 1)); var L = [], l = ''; frase.split(' ').forEach(function (w) { if ((l + ' ' + w).length > 18) { L.push(l); l = w; } else l = l ? l + ' ' + w : w; }); L.push(l); L.forEach(function (s, i) { txt(s.slice(0, Math.max(0, Math.floor(tp / 2) - i * 14)), 140, 64 + i * 13, '#fff'); }); var LF = modo === 5 ? FIO : modo === 1 && a === 0 ? SIG : FIN; if (modo === 5 && (on.rev[0] || on.rev[1])) txt(on.rev[0] ? 'ESPERANDO A TU RIVAL...' : '¡TU RIVAL QUIERE LA REVANCHA!', 192, 132, '#ffe070', 1); lista(LF, 192, 150, 20, true); mueveLista(LF);
   },
   campeon: campeon
 };
+/* ── dos jugadores online ── */
+function entra() { if (sala) { var c = sala; sala = ''; une(c); } else ve('intro'); }
+function deja() { if (red) { red.cierra(); red = null; } sinc = null; if (/sala=/.test(location.hash)) history.replaceState(null, '', location.pathname); }
+function corta(t) { if (!red) return; deja(); aviso = t; ve('corte'); SON.fx('atras'); di(t); }
+function conecta() { deja(); modo = 5; tor = null; aviso = ''; on = {ep: 0}; var r = red = new RED.Red(function (q, m) { if (red === r) llega(q, m); }); return r; }
+function creaSala() { conecta().crea(); ve('sala'); }
+function une(c) { dig = c; conecta().une(c); ve('uniendo'); }
+function llega(q, m) {
+  if (q === 'lista') { aviso = ''; if (pan === 'sala') di('Código de partida ' + red.cod.split('').join(' ')); }
+  else if (q === 'nadie') aviso = 'nadie';
+  else if (q === 'mal') corta(m);
+  else if (q === 'corte') corta('SE HA CORTADO LA CONEXIÓN CON TU RIVAL.');
+  else if (q === 'abierta') { SON.fx('ok'); eligeOn(1); di('Rival conectado'); }
+  else if (q === 'dato') {
+    if (m.t === 'hola') { if (m.v !== 3) corta('TENÉIS VERSIONES DISTINTAS. RECARGAD LA PÁGINA LOS DOS.'); }
+    else if (m.t === 'llena') corta('EN ESA PARTIDA YA HAY DOS JUGADORES.');
+    else if (m.t === 'adios') corta('TU RIVAL HA SALIDO DE LA PARTIDA.');
+    else if (m.t === 's') { if (m.ep > on.ep) eligeOn(m.ep); if (m.ep === on.ep && m.n > on.sn) { on.sn = m.n; if (m.ok && !on.ok[1]) SON.fx('ok'); on.e[1] = m.e; on.ok[1] = m.ok; } }
+    else if (m.t === 'va') { if (m.ep >= on.ep && red.yo) { on.ep = m.ep; esc = m.esc; eli = m.eli; ve('vs'); } }
+    else if (m.t === 'rev') { if (m.ep === on.ep) { on.rev[1] = 1; if (on.rev[0]) otra(); } }
+    else if (m.t === 'b') { if (sinc && m.ep === on.ep) sinc.recibe(m); else if (m.ep === on.ep + 1 && pan === 'final' && on.rev[0]) { on.rev[1] = 1; otra(); } }
+  }
+}
+function eligeOn(ep) { var a = on.e ? on.e[0] : red.yo ? 4 : 0; on = {ep: ep, e: [a, on.e ? on.e[1] : red.yo ? 0 : 4], ok: [0, 0], sn: 0, n: 0, rev: [0, 0]}; sinc = null; ve('elegiron'); cuenta(); }
+function cuenta() { red.envia({t: 's', ep: on.ep, n: ++on.n, e: on.e[0], ok: on.ok[0]}); }
+function mueveOn(k) { if (on.ok[0]) return; on.e[0] = (k + 5) % 5; SON.fx('mueve'); cuenta(); }
+function okOn() { SON.fx('ok'); if (!on.ok[0]) { on.ok[0] = 1; esc = CASA[QUI[on.e[0]]]; return cuenta(); } if (on.ok[1] && !red.yo) { eli = [on.e[0], on.e[1]]; red.envia({t: 'va', ep: on.ep, eli: eli, esc: esc}); ve('vs'); } }
+function otra() { on.ep++; empieza(); }
+function empiezaOn() { on.rev = [0, 0]; on.quieto = 0; sinc = new RED.Sinc(C, red.yo); }
+function mandaOn() { var m = sinc.manda(); m.ep = on.ep; red.envia(m); }
+function vivoOn(b) {
+  var ev = sinc.paso(menuOn ? 0 : b); mandaOn(); sucesos(ev); if (!red) return;
+  if (sinc && sinc.roto) { eligeOn(on.ep + 1); aviso = 'SE HA PERDIDO LA SINCRONÍA. EMPEZAD OTRA VEZ.'; } else if (sinc && sinc.parado > 1200) corta('TU RIVAL HA DEJADO DE RESPONDER.');
+}
+function pone(d) { if (d === '<') dig = dig.slice(0, -1); else if (dig.length < 5) dig += d; SON.fx('mueve'); if (dig.length === 5) { SON.fx('ok'); une(dig); } }
+function parte(t, y, c, a) { var l = ''; t.split(' ').concat('').forEach(function (w, i, L) { if (i === L.length - 1 || (l + ' ' + w).length > (a || 40)) { txt(l, 192, y, c, 1); y += 13; l = w; } else l = l ? l + ' ' + w : w; }); return y; }
+function atras(f) { zonas.push([0, 0, 80, 26, f]); txt('← VOLVER', 6, 8, '#c8bce8'); if (puls.some(function (p) { return p[0] === 'no'; })) { puls = []; f(); return true; } }
+function sal() { SON.fx('atras'); deja(); ve('online'); }
+var ONL = [['CREAR PARTIDA', creaSala], ['TENGO UN CÓDIGO', function () { dig = ''; ve('codigo'); }], ['VOLVER', function () { ve('menu'); }]];
+var PAO = [['SEGUIR', function () { menuOn = false; cur = 0; }], ['SALIR DE LA PARTIDA', function () { deja(); ve('menu'); }]];
+var FIO = [['REVANCHA', function () { if (on.rev[0]) return; on.rev[0] = 1; red.envia({t: 'rev', ep: on.ep}); if (on.rev[1]) otra(); }], ['CAMBIAR DE LUCHADOR', function () { eligeOn(on.ep + 1); }], ['SALIR', function () { deja(); ve('menu'); }]];
+P.online = function () { fondoMenu(); g.drawImage(IMG.logo, 130, 2, 124, Math.round(124 * IMG.logo.height / IMG.logo.width)); txt('2 JUGADORES ONLINE', 192, 78, '#ffe070', 1); lista(ONL, 192, 100, 22, true); parte('UNO CREA LA PARTIDA Y LE MANDA EL ENLACE O EL CÓDIGO AL OTRO.', 176, '#c8bce8', 42); if (puls.some(function (p) { return p[0] === 'no'; })) return ve('menu'); mueveLista(ONL); };
+P.sala = function () {
+  fondoMenu(); if (atras(sal)) return; puls = []; txt('CÓDIGO DE LA PARTIDA', 192, 30, '#ffe070', 1);
+  if (!red.lista) { txt('CONECTANDO' + '...'.slice(0, T / 20 % 4), 192, 80, '#fff', 1); $('#enlace').hidden = true; return; } $('#enlace').hidden = false;
+  for (var i = 0; i < 5; i++) { caja(92 + i * 41, 46, 36, 48, '#241840', '#ffe070'); grande(red.cod.charAt(i), 110 + i * 41, 58, 3); }
+  parte('MÁNDALE ESTE ENLACE A TU RIVAL. AL ABRIRLO EMPEZARÉIS A ELEGIR LUCHADOR.', 108, '#fff', 40); txt('ESPERANDO A TU RIVAL' + '...'.slice(0, T / 20 % 4), 192, 186, '#ffb070', 1); txt('NO CIERRES ESTA PÁGINA', 192, 201, '#c8bce8', 1);
+};
+function grande(s, x, y, e) { var a = letra('#fff'), k = LETRAS.indexOf(s); if (k > 0) g.drawImage(a, k % 16 * 8, (k >> 4) * 10, 8, 10, x - 4 * e, y - e, 8 * e, 10 * e); }
+P.codigo = function () {
+  fondoMenu(); if (atras(function () { SON.fx('atras'); ve('online'); })) return; puls = []; txt('CÓDIGO DE LA PARTIDA', 192, 26, '#ffe070', 1);
+  for (var i = 0; i < 5; i++) { caja(117 + i * 31, 40, 26, 34, '#241840', i === dig.length && T % 40 < 24 ? '#ffe070' : '#8c70d8'); if (dig[i]) grande(dig[i], 130 + i * 31, 49, 2); }
+  '123456789<0'.split('').forEach(function (d, i) { var x = 132 + i % 3 * 42, y = 84 + Math.floor(i / 3) * 31; caja(x, y, 36, 26, '#3c2c70', '#c8bce8'); grande(d === '<' ? '←' : d, x + 18, y + 5, 2); zonas.push([x - 3, y - 2, 42, 31, function () { pone(d); }]); });
+};
+P.uniendo = function () { fondoMenu(); if (atras(sal)) return; puls = []; txt('PARTIDA ' + dig, 192, 60, '#ffe070', 1); txt((red.con ? 'CONECTANDO CON TU RIVAL' : 'BUSCANDO LA PARTIDA') + '...'.slice(0, T / 20 % 4), 192, 92, '#fff', 1); if (aviso === 'nadie') parte('TODAVÍA NO LA ENCUENTRO. COMPROBAD EL CÓDIGO Y QUE EL OTRO JUGADOR TENGA EL JUEGO ABIERTO. SIGO INTENTÁNDOLO.', 122, '#ffb070', 38); };
+P.corte = function () { fondoMenu(); parte(aviso, 74, '#fff', 34); boton('VOLVER', 192, 140, function () { SON.fx('ok'); ve('online'); }); if (puls.some(function (p) { return p[0] === 'ok' || p[0] === 'no'; })) { SON.fx('ok'); ve('online'); } puls = []; };
+P.elegiron = function () {
+  fondoMenu(); var yo = red.yo, et = on.ok[0] && on.ok[1]; if (atras(function () { if (on.ok[0] && !et) { SON.fx('atras'); on.ok[0] = 0; cuenta(); } else { deja(); SON.fx('atras'); ve('online'); } })) return;
+  txt(et ? (yo ? 'TU RIVAL ELIGE ESCENARIO' : 'ELIGE ESCENARIO') : on.ok[0] ? 'ESPERANDO A TU RIVAL' : 'ELIGE LUCHADOR', 208, 8, '#ffe070', 1);
+  [0, 1].forEach(function (i) { var m = i === yo ? 0 : 1, x = i ? 266 : 14, q = [QUI[on.e[yo]], QUI[on.e[1 - yo]]]; caja(x, 22, 104, 104, i ? '#5c1c34' : '#1c2c6c', !on.ok[m] && T % 20 < 12 ? '#ffe070' : '#fff'); g.save(); g.beginPath(); g.rect(x + 2, 24, 100, 100); g.clip(); cara(hojaDe(i, q), on.ok[m] ? 1 : 0, x + 4, 28, i ? -1 : 1); g.restore(); txt(q[i], x + 52, 130, '#fff', 1); txt(m ? 'TU RIVAL' : 'TÚ', x + 52, 142, i ? '#ff8860' : '#58a8f8', 1); if (on.ok[m]) txt('¡LISTO!', x + 52, 112, '#ffe070', 1); });
+  if (!et) { im('r_vs', 192, 74); QUI.forEach(function (q, k) { var x = 88 + k * 42, s = on.e[0] === k; caja(x, 152, 40, 40, s ? '#8c2c50' : '#34285c', s ? '#ffe070' : '#8c70d8'); g.drawImage(IMG['cara_' + q], 14, 4, 66, 66, x + 2, 154, 36, 36); if (on.e[1] === k) R('#58c8ff', x + 4, 193, 32, 3); zonas.push([x, 148, 42, 48, function () { if (on.e[0] === k) { if (!on.ok[0]) okOn(); } else mueveOn(k); }]); }); txt(aviso && T % 400 < 300 && aviso !== 'nadie' ? aviso : document.body.classList.contains('tactil') ? 'TOCA OTRA VEZ PARA ELEGIR' : '← → Y INTRO', 192, 201, '#c8bce8', 1); }
+  else if (yo) txt('EN UN MOMENTO EMPEZÁIS' + '...'.slice(0, T / 20 % 4), 192, 174, '#fff', 1);
+  else { g.save(); g.beginPath(); g.rect(130, 34, 124, 78); g.clip(); g.drawImage(esq[esc], 126, 32, 142, 80); g.restore(); g.strokeStyle = '#ffe070'; g.lineWidth = 2; g.strokeRect(130, 34, 124, 78); txt(ESC[esc].n, 192, 160, '#fff', 1); txt('←', 150, 118, '#ffe070', 1); txt('→', 234, 118, '#ffe070', 1); zonas.push([124, 30, 66, 100, function () { esc = (esc + 2) % 3; SON.fx('mueve'); }], [190, 30, 66, 100, function () { esc = (esc + 1) % 3; SON.fx('mueve'); }]); boton('¡A LUCHAR!', 192, 182, okOn); }
+  puls.slice().forEach(function (p) { if (pan !== 'elegiron') return; var d = p[0] === 'iz' ? -1 : p[0] === 'de' ? 1 : 0; if (d) { if (et && !yo) { esc = (esc + d + 3) % 3; SON.fx('mueve'); } else mueveOn(on.e[0] + d); } else if (p[0] === 'ok' && (!on.ok[0] || et && !yo)) okOn(); }); puls = [];
+};
+$('#enlace').addEventListener('click', function () {
+  if (!red || !red.lista) return; SON.abre(); var b = this, u = location.origin + location.pathname + '#sala=' + red.cod, hecho = function (t) { b.textContent = t; setTimeout(function () { b.textContent = nomEnlace; }, 2200); };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({title: 'Chary Fighter', text: '¡Te reto a un combate en Chary Fighter! Código: ' + red.cod, url: u}).catch(function () {});
+  else (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { hecho('¡COPIADO!'); }, function () { hecho('USA EL CÓDIGO'); });
+}); var nomEnlace = navigator.share && matchMedia('(pointer:coarse)').matches ? 'ENVIAR ENLACE' : 'COPIAR ENLACE'; $('#enlace').textContent = nomEnlace;
+sala = (/sala=(\d{5})/.exec(location.hash) || [])[1] || '';
 var T0Y = 24, FOTO = [];
 function deAnim(q, a, t, ciclo) { var l = DATOS[q].a[a], n = l.reduce(function (s, e) { return s + e[1]; }, 0), k = 0; if (ciclo) t %= n; while (k < l.length - 1 && t >= l[k][1]) t -= l[k++][1]; return l[k][0]; }
 /* Intro: presentación, pelea en la calle con público y la cámara sube por el edificio hasta el logotipo */
@@ -232,16 +304,23 @@ function dibujaPelea() {
   combos.forEach(function (c, i) { if (!c) return; var x = i ? 372 : 12; if (c.n > 1) { txt(c.n + ' GOLPES', x, 50, T % 8 < 5 ? '#ffe070' : '#fff', i ? 2 : 0); txt(c.d + ' DE DAÑO', x, 61, '#fff', i ? 2 : 0); } else if (!c.n) txt('¡CONTRA!', x, 50, '#ff8860', i ? 2 : 0); });
   if (C.fase === 'intro') { var a0 = C.ronda === 1 ? 70 : 24; if (C.ft > a0 && C.ft < a0 + 78) im('r_ronda' + C.ronda, 192, 92, Math.max(1, 2.2 - (C.ft - a0) * .14)); }
   if (cartel) { var L0 = cartel.t0 || (cartel.t0 = cartel.t), u = L0 - cartel.t; im(cartel.n, 192, cartel.n === 'r_ko' ? 96 : /gana|empate/.test(cartel.n) ? 52 : 92, Math.max(1, 2.4 - u * .16)); if (cartel.per && u > 20) im('r_perfecto', 192, 78); }
+  if (modo === 5 && red && sinc) {
+    var yo5 = C.f[red.yo], a5 = MOTOR.FICHA[yo5.quien].alto; if (C.fase === 'pelea' ? C.ft > 45 && C.ft < 210 : C.fase === 'intro' && C.ft < (C.ronda === 1 ? 70 : 24)) { txt('TÚ', yo5.x - cam, SUELO - yo5.y - a5 - 24, '#58c8ff', 1); txt('↓', yo5.x - cam, SUELO - yo5.y - a5 - 13, '#58c8ff', 1); }
+    if (red.lat) txt(red.lat + ' MS', 192, 201, red.lat > 180 ? '#ff8860' : '#c8bce8', 1); if (sinc.parado > 45) { R('#140c26', 92, 100, 200, 20); txt('ESPERANDO A TU RIVAL...', 192, 106, '#fff', 1); }
+  }
   if (modo === 3) txt('ENTRENAMIENTO', 192, 193, '#c8bce8', 1);
 }
 function vivo() { // lo que avanza con cada paso de juego
+  if (modo === 5 && pan === 'pelea' && sinc) { var bo = lee(K1, KF, KU, KP) | mandoPad(0) | tac; if ((bo & 3) === 3) bo &= ~3; vivoOn(bo); if (pan === 'pelea') efectos(); return; }
   if (pan !== 'pelea' || pausado) return; var p1 = mandoPad(0), p2 = mandoPad(1), b0, b1;
   if (modo === 2) { b0 = lee(K1, KI) | p1 | tac; b1 = lee(KF, KU, KP) | p2; } else { b0 = lee(K1, KF, KU, KP) | p1 | tac; b1 = riv ? riv.piensa(C) : 0; }
-  if ((b0 & 3) === 3) b0 &= ~3; if ((b1 & 3) === 3) b1 &= ~3; sucesos(C.paso(b0, b1)); if (pan !== 'pelea') return;
+  if ((b0 & 3) === 3) b0 &= ~3; if ((b1 & 3) === 3) b1 &= ~3; sucesos(C.paso(b0, b1)); if (pan !== 'pelea') return; efectos();
+}
+function efectos() {
   fx = fx.filter(function (p) { p.t--; if (p.k === 'p') { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .93; p.vy *= .96; } return p.t > 0; }); if (tiembla > 0) tiembla--; if (flash > 0) flash--; if (luces[0] > 0) luces[0]--; if (cartel && --cartel.t <= 0) cartel = null; combos.forEach(function (c, i) { if (c && --c.t <= 0) combos[i] = null; });
 }
-function pelea() { if (!pausado) { var p = puls.some(function (q) { return q[0] === 'pausa' || q[0] === 'no'; }); puls = []; if (p) { pausado = true; cur = 0; SON.fx('atras'); } } dibujaPelea(); }
-function paso() { T++; tp++; if (pan === 'pelea' && !pausado) vivo(); else { mandoPad(0); mandoPad(1); } if (fund > 0) fund--; }
+function pelea() { if (!pausado && !menuOn) { var p = puls.some(function (q) { return q[0] === 'pausa' || q[0] === 'no'; }); puls = []; if (p) { if (modo === 5) menuOn = true; else pausado = true; cur = 0; SON.fx('atras'); } } dibujaPelea(); }
+function paso() { T++; tp++; if (pan === 'pelea' && !pausado) vivo(); else { mandoPad(0); mandoPad(1); if (modo === 5 && pan === 'final' && red && sinc && T % 4 === 0) mandaOn(); } if (fund > 0) fund--; }
 function pinta() { zonas = []; g.globalAlpha = 1; P[pan](); if (fund > 0) { g.globalAlpha = fund / 12; R('#140c26', 0, 0, W, H); g.globalAlpha = 1; } vis.imageSmoothingEnabled = false; vis.drawImage(base, 0, 0, lz.width, lz.height); }
 var ant = 0, acu = 0; function bucle(t) { requestAnimationFrame(bucle); acu += Math.min(100, t - ant); ant = t; var n = 0; while (acu >= 16.6 && n < 5) { acu -= 16.667; paso(); n++; } if (acu < 0) acu = 0; if (n) pinta(); }
 LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) listo(); }; i.src = 'img/' + n + '.png?v=2'; });
@@ -249,6 +328,6 @@ function listo() {
   QUI.concat(QUI.map(function (q) { return q + '2'; })).forEach(function (n) { var a = document.createElement('canvas'); a.width = IMG[n].width; a.height = IMG[n].height; var x = a.getContext('2d'); x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, a.width, a.height); blanco[n] = a; });
   ESC.forEach(function (e, i) { escenario(e.id, 128, 40); var a = document.createElement('canvas'); a.width = 142; a.height = 80; var x = a.getContext('2d'); x.drawImage(base, 0, 0, 142, 80); esq[i] = a; }); ve('entrada');
 }
-if (/prueba/.test(location.hash)) window.JUEGO = {estado: function () { return {pan: pan, cur: cur, modo: modo, C: C, esc: esc, pausado: pausado, tac: tac, tp: tp, tor: tor, eli: eli, ok: ok}; }, pasos: function (n) { while (n--) paso(); pinta(); }, ve: ve, pon: function (m, a, b, e) { ve('elegir'); modo = m; eli = [a, b]; esc = e; empieza(); }};
+if (/prueba/.test(location.hash)) window.JUEGO = {estado: function () { return {pan: pan, cur: cur, modo: modo, C: C, esc: esc, pausado: pausado, tac: tac, tp: tp, tor: tor, eli: eli, ok: ok, red: red, on: on, sinc: sinc}; }, pasos: function (n) { while (n--) paso(); pinta(); }, ve: ve, pon: function (m, a, b, e) { ve('elegir'); modo = m; eli = [a, b]; esc = e; empieza(); }};
 requestAnimationFrame(bucle);
 })();

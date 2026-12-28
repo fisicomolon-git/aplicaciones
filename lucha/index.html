@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#140c26">
-<meta name="description" content="Chary Fighter: juego de lucha uno contra uno en pixel art, con Chary, Cintia, Sara, Pedro y Antonio, para uno o dos jugadores, en ordenador, tableta y móvil.">
+<meta name="description" content="Chary Fighter: juego de lucha uno contra uno en pixel art, con Chary, Cintia, Sara, Pedro y Antonio, para uno o dos jugadores, también online, en ordenador, tableta y móvil.">
 <title>Chary Fighter</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23140c26' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23f4b68c' d='M3 5h9v6H3z'/%3E%3Cpath fill='%23d98a68' d='M3 9h9v2H3zM6 5h1v3H6zM9 5h1v3H9z'/%3E%3Cpath fill='%23f04840' d='M4 11h7v3H4z'/%3E%3C/svg%3E">
 <style>
@@ -23,6 +23,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .bot.act{opacity:1;transform:scale(.93)}
 #parar{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:44px;height:44px;border:0;background:none;color:#fff;opacity:0}
 @media (orientation:portrait){.tactil #marco{place-items:start center;padding-top:max(8vh,env(safe-area-inset-top))}#cruz{bottom:max(9vh,env(safe-area-inset-bottom));width:44vw}#botones{bottom:max(10vh,env(safe-area-inset-bottom));grid-template-columns:repeat(3,15vw)}}
+#enlace{display:none;position:fixed;transform:translate(-50%,0);z-index:3;padding:.55em 1.3em;border:2px solid #fff;border-radius:6px;background:#1c8c50;color:#fff;font-family:inherit;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #0c4c2c}
+.ensala #enlace:not([hidden]){display:block}
 #aviso{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 noscript{position:fixed;inset:0;display:grid;place-items:center}
 </style>
@@ -30,6 +32,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 <body>
 <h1 id="aviso" aria-live="polite">Chary Fighter</h1>
 <div id="marco"><canvas id="lienzo" width="384" height="216" tabindex="0" aria-label="Juego de lucha Chary Fighter"></canvas></div>
+<button id="enlace" type="button">ENVIAR ENLACE</button>
 <div id="mandos">
   <div id="cruz" aria-label="Dirección"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="44" fill="#140c26" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><g fill="#fff"><path data-d="4" d="M45 8l13 17H32z"/><path data-d="8" d="M45 82l13-17H32z"/><path data-d="1" d="M8 45l17-13v26z"/><path data-d="2" d="M82 45L65 32v26z"/></g></svg></div>
   <div id="botones">
@@ -42,9 +45,10 @@ FUERTE</button><button class="bot" data-b="512" style="--c:#7c2cb8">SÚPER</butt
   <button id="parar" aria-label="Pausa"></button>
 </div>
 <noscript>Este juego necesita JavaScript.</noscript>
-<script src="datos.js?v=2"></script>
-<script src="motor.js?v=2"></script>
-<script src="sonido.js?v=2"></script>
-<script src="juego.js?v=2"></script>
+<script src="datos.js?v=3"></script>
+<script src="motor.js?v=3"></script>
+<script src="sonido.js?v=3"></script>
+<script src="red.js?v=3"></script>
+<script src="juego.js?v=3"></script>
 </body>
 </html>
