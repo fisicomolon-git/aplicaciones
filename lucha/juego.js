@@ -17,7 +17,7 @@ function lee() { var b = 0; for (var i = 0; i < arguments.length; i++) for (var 
 var MENU = {ArrowUp: 'ar', KeyW: 'ar', ArrowDown: 'ab', KeyS: 'ab', ArrowLeft: 'iz', KeyA: 'iz', ArrowRight: 'de', KeyD: 'de', Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', KeyU: 'ok', KeyF: 'ok', Escape: 'no', Backspace: 'no', KeyP: 'pausa'};
 addEventListener('keydown', function (e) { if (e.ctrlKey || e.metaKey || e.altKey) return; SON.abre(); document.body.classList.remove('tactil'); if (/^(Arrow|Space|Numpad|Digit|Key|Enter|Escape|Backspace)/.test(e.code)) e.preventDefault(); if (e.repeat) return; tec[e.code] = 1; if (pan === 'codigo' && /^(Digit|Numpad)\d$/.test(e.code)) return pone(e.code.slice(-1)); if (pan === 'codigo' && e.code === 'Backspace') return pone('<'); var j = /^Arrow|Numpad/.test(e.code) ? 1 : 0; if (MENU[e.code]) puls.push([MENU[e.code], j]); });
 addEventListener('keyup', function (e) { delete tec[e.code]; });
-addEventListener('blur', function () { tec = {}; tac = 0; pinta_mandos(); if (pan === 'pelea' && modo !== 5 && C && C.fase !== 'acabado') pausado = true; });
+addEventListener('blur', function () { tec = {}; dedos = {}; tac = 0; pinta_mandos(); if (pan === 'pelea' && modo !== 5 && C && C.fase !== 'acabado') pausado = true; });
 document.addEventListener('visibilitychange', function () { SON.duerme(document.hidden); if (!document.hidden && red) red.despierta(); });
 addEventListener('hashchange', function () { if (/sala=\d{5}/.test(location.hash)) location.reload(); });
 var gpa = [{}, {}];
@@ -33,7 +33,8 @@ function junta() { tac = 0; for (var k in dedos) tac |= dedos[k]; pinta_mandos()
 function pinta_mandos() { $$('.bot').forEach(function (b) { b.classList.toggle('act', !!(tac & +b.dataset.b)); }); $$('#cruz [data-d]').forEach(function (p) { p.classList.toggle('act', !!(tac & +p.dataset.d)); }); }
 function botonEn(e) { var el = document.elementFromPoint(e.clientX, e.clientY); return el && el.classList.contains('bot') ? +el.dataset.b : 0; }
 $('#mandos').addEventListener('pointerdown', function (e) { SON.abre(); e.preventDefault(); if (e.target.id === 'parar') { puls.push(['pausa', 0]); return; } if (cruz.contains(e.target)) { dedos[e.pointerId] = dir(e); cruz.setPointerCapture(e.pointerId); } else { var b = botonEn(e); if (!b) return; dedos[e.pointerId] = b; if (e.target.releasePointerCapture) try { e.target.releasePointerCapture(e.pointerId); } catch (x) {} } junta(); });
-addEventListener('pointermove', function (e) { if (!(e.pointerId in dedos)) return; if (dedos[e.pointerId] < 16) dedos[e.pointerId] = dir(e); else { var b = botonEn(e); if (b) dedos[e.pointerId] = b; } junta(); });
+addEventListener('pointermove', function (e) { if (!(e.pointerId in dedos)) return; if (dedos[e.pointerId] < 16) dedos[e.pointerId] = dir(e); else return; junta(); }); // un dedo que resbala no aprieta el botón de al lado
+['touchend', 'touchcancel'].forEach(function (n) { addEventListener(n, function (e) { if (!e.touches.length && Object.keys(dedos).length) { dedos = {}; junta(); } }, {passive: true}); });
 ['pointerup', 'pointercancel'].forEach(function (n) { addEventListener(n, function (e) { if (e.pointerId in dedos) { delete dedos[e.pointerId]; junta(); } }); });
 addEventListener('contextmenu', function (e) { e.preventDefault(); });
 lz.addEventListener('pointerdown', function (e) { SON.abre(); if (e.pointerType === 'touch') document.body.classList.add('tactil'), mide(); var r = lz.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; for (var i = zonas.length - 1; i >= 0; i--) { var z = zonas[i]; if (x >= z[0] && y >= z[1] && x < z[0] + z[2] && y < z[1] + z[3]) { z[4](x, y); return; } } });
@@ -190,7 +191,7 @@ function llega(q, m) {
   else if (q === 'corte') corta('SE HA CORTADO LA CONEXIÓN CON TU RIVAL.');
   else if (q === 'abierta') { SON.fx('ok'); eligeOn(1); di('Rival conectado'); }
   else if (q === 'dato') {
-    if (m.t === 'hola') { if (m.v !== 3) corta('TENÉIS VERSIONES DISTINTAS. RECARGAD LA PÁGINA LOS DOS.'); }
+    if (m.t === 'hola') { if (m.v !== 4) corta('TENÉIS VERSIONES DISTINTAS. RECARGAD LA PÁGINA LOS DOS.'); }
     else if (m.t === 'llena') corta('EN ESA PARTIDA YA HAY DOS JUGADORES.');
     else if (m.t === 'adios') corta('TU RIVAL HA SALIDO DE LA PARTIDA.');
     else if (m.t === 's') { if (m.ep > on.ep) eligeOn(m.ep); if (m.ep === on.ep && m.n > on.sn) { on.sn = m.n; if (m.ok && !on.ok[1]) SON.fx('ok'); on.e[1] = m.e; on.ok[1] = m.ok; } }
@@ -322,7 +323,7 @@ function efectos() {
 function pelea() { if (!pausado && !menuOn) { var p = puls.some(function (q) { return q[0] === 'pausa' || q[0] === 'no'; }); puls = []; if (p) { if (modo === 5) menuOn = true; else pausado = true; cur = 0; SON.fx('atras'); } } dibujaPelea(); }
 function paso() { T++; tp++; if (pan === 'pelea' && !pausado) vivo(); else { mandoPad(0); mandoPad(1); if (modo === 5 && pan === 'final' && red && sinc && T % 4 === 0) mandaOn(); } if (fund > 0) fund--; }
 function pinta() { zonas = []; g.globalAlpha = 1; P[pan](); if (fund > 0) { g.globalAlpha = fund / 12; R('#140c26', 0, 0, W, H); g.globalAlpha = 1; } vis.imageSmoothingEnabled = false; vis.drawImage(base, 0, 0, lz.width, lz.height); }
-var ant = 0, acu = 0; function bucle(t) { requestAnimationFrame(bucle); acu += Math.min(100, t - ant); ant = t; var n = 0; while (acu >= 16.6 && n < 5) { acu -= 16.667; paso(); n++; } if (acu < 0) acu = 0; if (n) pinta(); }
+var ant = 0, acu = 0; function bucle(t) { requestAnimationFrame(bucle); acu += Math.min(100, t - ant); ant = t; var n = 0; while (acu >= 16.6 && n < 5) { acu -= 16.667; paso(); n++; } if (acu < 0 || n === 5) acu = 0; if (n) pinta(); }
 LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) listo(); }; i.src = 'img/' + n + '.png?v=2'; });
 function listo() {
   QUI.concat(QUI.map(function (q) { return q + '2'; })).forEach(function (n) { var a = document.createElement('canvas'); a.width = IMG[n].width; a.height = IMG[n].height; var x = a.getContext('2d'); x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, a.width, a.height); blanco[n] = a; });

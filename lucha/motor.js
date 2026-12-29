@@ -61,7 +61,7 @@ function golpeDe(f, a) { return ESP[f.quien][a] || MOV[a]; }
 function Luchador(i, quien) { this.i = i; this.quien = quien; this.gana = 0; this.sup = 0; this.nuevo(); }
 Luchador.prototype.nuevo = function () {
   this.x = this.i ? 400 : 240; this.y = 0; this.vx = 0; this.vy = 0; this.emp = 0; this.dir = this.i ? -1 : 1;
-  this.vida = VIDA; this.est = 'libre'; this.an = 'quieto'; this.k = 0; this.t = 0; this.pausa = 0; this.dado = 0; this.dt = 0; this.hist = []; this.ant = 0; this.guarda = 0; this.gt = 0; this.combo = 0; this.dcombo = 0; this.inv = 0; this.reb = 0; this.vuelta = 0; this.toca = 0; this.ab = 0; this.buf = 0; this.but = 0; this.presa = null;
+  this.vida = VIDA; this.est = 'libre'; this.an = 'quieto'; this.k = 0; this.t = 0; this.pausa = 0; this.dado = 0; this.dt = 0; this.hist = []; this.ant = 0; this.guarda = 0; this.gt = 0; this.combo = 0; this.dcombo = 0; this.inv = 0; this.reb = 0; this.recien = 0; this.bt = 0; this.vuelta = 0; this.toca = 0; this.ab = 0; this.buf = 0; this.but = 0; this.presa = null;
 };
 Luchador.prototype.pon = function (an, k) { this.an = an; this.k = k || 0; this.t = 0; };
 Luchador.prototype.cuadro = function () { var l = DATOS[this.quien].a[this.an]; return l[Math.min(this.k, l.length - 1)]; };
@@ -106,7 +106,7 @@ function secuencia(f) {
 }
 function num(f, b) { var a = (b & DE ? 1 : 0) - (b & IZ ? 1 : 0); a *= f.dir; var v = (b & AR ? 1 : 0) - (b & AB ? 1 : 0); return 5 + a + 3 * v; }
 Combate.prototype.empieza = function (f, a) {
-  f.est = 'ataca'; f.pon(a); f.dado = 0; f.toca = 0; f.vuelta = 0; f.buf = 0; f.recien = 1;
+  f.est = 'ataca'; f.pon(a); f.dado = 0; f.toca = 0; f.vuelta = 0; f.buf = 0; f.bt = 0; f.recien = JUNTOS;
   if (a !== 'sp' && a !== 'sk') f.vx = 0;
   f.ab = a.charAt(0) === 'a' && (a.length === 3) ? 1 : 0; if (MOV[a] && MOV[a].d && f.y === 0 && a !== 'agarra') f.emp += f.dir * FICHA[f.quien].zan;
   var g = golpeDe(f, a); if (g && g.invul) f.inv = g.invul;
@@ -138,7 +138,7 @@ Combate.prototype.golpea = function (a, v, g, o) { // a pega a v con g; o = {x, 
   var b = v.but, n = num(v, b), atras = o.dir ? ((b & (o.dir > 0 ? DE : IZ)) !== 0) : false, abajo = (b & AB) !== 0, libre = (v.est === 'libre' || v.est === 'cubre') && v.y === 0, cub;
   if (this.op.entreno && v.i === 1 && this.op.cubre) { atras = true; abajo = g.alt === 'b'; }
   cub = libre && atras && !(g.alt === 'b' && !abajo) && !(g.alt === 'a' && abajo);
-  a.dado = cub ? 1 : 2; this.para = Math.max(this.para, cub ? 6 : g.par); a.sup = Math.min(SUPER, a.sup + (cub ? g.d * .35 : g.d * .75));
+  olvida(v); a.dado = cub ? 1 : 2; this.para = Math.max(this.para, cub ? 6 : g.par); a.sup = Math.min(SUPER, a.sup + (cub ? g.d * .35 : g.d * .75));
   if (cub) {
     v.est = 'cubre'; v.gt = g.b; v.ab = abajo ? 1 : 0; v.pon(abajo ? 'cubre_ag' : 'cubre'); v.emp = o.dir * (g.p + 1); v.vx = 0; if (g.chip) v.vida = Math.max(1, v.vida - g.chip);
     this.di('cubre', {x: o.x, y: o.y, dir: o.dir}); return;
@@ -157,15 +157,19 @@ Combate.prototype.golpea = function (a, v, g, o) { // a pega a v con g; o = {x, 
   if (ko) this.acaba(a, v);
 };
 Combate.prototype.acaba = function (g, p) { if (this.fase !== 'pelea' || this.op.entreno) return; this.fase = 'ko'; this.ft = 0; this.fin = {gana: g ? g.i : -1, tipo: 'ko'}; this.lento = 70; this.di('ko'); };
+/* Pulsaciones guardadas: solo la última, y muy poco rato. No se guarda nada mientras le pegan, está en el suelo o se levanta,
+   ni lo que se aprieta a la vez que el golpe que ya está saliendo (aporrear cinco botones da un golpe, no cinco). */
+var GUARDA = 5, JUNTOS = 9;
+function anota(f, nue) { var no = f.est === 'dolor' || f.est === 'cae' || f.est === 'suelo' || f.est === 'levanta' || f.est === 'preso' || f.est === 'cubre' || f.est === 'fin'; if (no) olvida(f); else if (nue && f.recien <= 0) { f.buf = nue; f.bt = GUARDA; } if (f.recien > 0) f.recien--; }
+function olvida(f) { f.buf = 0; f.bt = 0; f.hist = []; }
 Combate.prototype.mueve = function (f, r, b) {
   var nue = b & ~f.ant & GOLPES, n = num(f, b), an = DATOS[f.quien].a, c, g, j = this.fase === 'pelea';
   f.ant = b; f.but = b; f.hist.push(n); if (f.hist.length > 40) f.hist.shift();
   if (f.inv > 0) f.inv--;
-  if (nue) { f.buf = nue; f.bt = 7; } else if (f.bt > 0) f.bt--; else f.buf = 0;
+  if (f.bt > 0) f.bt--; else f.buf = 0; anota(f, nue);
   // avanzar la animación
   f.t++; c = an[f.an][Math.min(f.k, an[f.an].length - 1)]; var cambia = false;
   if (f.t >= c[1]) { f.t = 0; f.k++; cambia = true; }
-  if (f.recien) { f.recien = 0; }
   var fin = f.k >= an[f.an].length;
   switch (f.est) {
   case 'pose': if (fin) { f.k = f.an === 'gana' ? 2 : f.an === 'quieto' ? 0 : an[f.an].length - 1; } break;
@@ -199,7 +203,7 @@ Combate.prototype.mueve = function (f, r, b) {
         this.balas.push({i: f.i, quien: f.quien, x: f.x + f.dir * 46, y: s ? o.sup || 62 : o.y, dir: f.dir, vy: o.cae && !s ? 1.3 : 0, cae: s ? 0 : o.cae, v: s ? 4.4 : o.v, r: s ? 26 : o.r, d: s ? 74 : o.d, g: s ? 5 : 1, s: s ? 1 : 0, t: 0, esp: 0}); this.di('lanza', {i: f.i, s: s, x: f.x + f.dir * 40, y: 66}); if (s) f.emp = -f.dir * 3;
       }
       if (f.an === 'agarra') {
-        if (f.k === 1) { if (Math.abs(f.x - r.x) < 44 && r.y === 0 && r.est !== 'suelo' && r.est !== 'levanta' && r.est !== 'cae' && r.inv <= 0 && this.fase === 'pelea') { r.est = 'preso'; r.pon('dolor_a'); r.vx = r.emp = 0; r.dir = -f.dir; f.presa = r; this.di('agarre', {x: r.x, y: 70}); } }
+        if (f.k === 1) { if (Math.abs(f.x - r.x) < 44 && r.y === 0 && r.est !== 'suelo' && r.est !== 'levanta' && r.est !== 'cae' && r.inv <= 0 && this.fase === 'pelea') { r.est = 'preso'; r.pon('dolor_a'); r.vx = r.emp = 0; olvida(r); r.dir = -f.dir; f.presa = r; this.di('agarre', {x: r.x, y: 70}); } }
         if (f.k === 2 && !f.presa) { f.pon('agarra', 4); }
         if (f.k === 3 && f.presa) { var v = f.presa; f.presa = null; v.combo = 0; v.est = 'libre'; v.x = f.x - f.dir * 14; v.y = 30; v.but = 0; this.golpea(f, v, {d: MOV.agarra.d, par: 10, der: [3.2, 3.2], fuerte: 1, alt: 'x'}, {x: v.x, y: 60, dir: -f.dir}); }
       }
@@ -235,9 +239,9 @@ Combate.prototype.fisica = function (f) {
 };
 Combate.prototype.paso = function (b0, b1) {
   this.ev.length = 0; var A = this.f[0], B = this.f[1], s = this, f = this.f, i; this.ft++;
-  if (this.oscuro > 0) { this.oscuro--; return this.ev; }
+  if (this.oscuro > 0) { this.oscuro--; A.ant = b0; B.ant = b1; return this.ev; }
   if (this.para > 0) { // parón del impacto: se guardan las pulsaciones
-    this.para--; [b0, b1].forEach(function (b, i) { var q = f[i], n = b & ~q.ant & GOLPES; q.ant = b; q.hist.push(num(q, b)); if (n) { q.buf = n; q.bt = 9; } }); return this.ev;
+    this.para--; [b0, b1].forEach(function (b, i) { var q = f[i], n = b & ~q.ant & GOLPES; q.ant = b; q.hist.push(num(q, b)); anota(q, n); }); return this.ev;
   }
   if (this.lento > 0) { this.lento--; if (this.lento % 3) return this.ev; }
   if (this.fase !== 'pelea') { b0 = b1 = 0; }
