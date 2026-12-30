@@ -271,7 +271,7 @@ function efectos() { fx = fx.filter(function (p) { p.t--; if (p.k === 'p') { p.x
 function paso() { T++; tp++; if (pan === 'juego' && !pausado) vivo(); else { mandoPad(0); mandoPad(1); } if (fund > 0) fund--; }
 function pinta() { zonas = []; g.globalAlpha = 1; P[pan](); if (fund > 0) { g.globalAlpha = fund / 14; R('#140c26', 0, 0, W, H); g.globalAlpha = 1; } vis.imageSmoothingEnabled = false; vis.drawImage(base, 0, 0, lz.width, lz.height); }
 var ant = 0, acu = 0; function bucle(t) { requestAnimationFrame(bucle); vigila(t - ant); acu += Math.min(120, t - ant); ant = t; var n = 0; while (acu >= 16.6 && n < 7) { acu -= 16.667; paso(); n++; } if (acu < 0 || n === 7) acu = 0; if (n) pinta(); }
-LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) { ve('entrada'); } }; i.src = 'img/' + n + '.png?v=2'; });
+LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) { ve('entrada'); } }; i.src = 'img/' + n + '.png?v=3'; });
 if (/prueba/.test(location.hash)) window.JUEGO = {estado: function () { return {pan: pan, C: C, fase: fase, pausado: pausado, dial: dial, tp: tp, esn: esn, S: S, nj: nj}; }, pasos: function (n) { while (n--) { paso(); } pinta(); }, ve: ve, pon: function (q, f, niv) { nj = q.length; eli = q.map(function (k) { return QUI.indexOf(k); }).concat([0]).slice(0, 2); ini = f; if (niv !== undefined) S.niv = niv; arranca(); entraFase(); }, escena: function (n, t, fi) { ve(fi ? 'final' : 'intro'); esn = n; est = t; }, sinDial: function () { dial = null; }, tras: tras};
 requestAnimationFrame(bucle);
 })();

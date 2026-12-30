@@ -90,6 +90,7 @@ P.libre = function (f) { f.est = 'libre'; f.gol = null; f.vx = f.vz = 0; this.po
 // ── golpes ──
 P.duele = function (a, t, d, g, dir, x, y) { // a quien pega (o null), t quien recibe
   if (t.inv > 0 || t.est === 'fin' || t.est === 'fuera' || t.est === 'suelo' || (t.vida <= 0)) return false;
+  if (!t.j && (t.est === 'cae' || t.est === 'lanzado' || t.est === 'levanta')) return false; // a un enemigo que cae no se le puede volver a dar hasta que está de pie
   d = Math.max(1, Math.round(d)); var fu = !!g.f; t.vida -= d; t.flash = 4; t.dirg = dir; this.ev('golpe', {x: x === undefined ? t.x : x, y: y === undefined ? t.y + t.alto * .6 : y, z: t.z, f: fu, dir: dir, j: t.j});
   this.para = Math.max(this.para, fu ? 6 : 3); if (t.preso) { this.suelta(t); } if (t.por) { t.por.preso = null; if (t.por.est === 'sujeta') this.libre(t.por); t.por = null; }
   if (a && a.j) { a.combo++; a.comboT = 100; a.magia = Math.min(100, a.magia + (g.esp ? 0 : fu ? 3 : 2)); this.suma(a, d * 10); a.ult = t; a.ultT = 150; }
