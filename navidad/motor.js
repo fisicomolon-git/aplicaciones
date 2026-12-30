@@ -51,11 +51,11 @@ var FASES = [
   {n: 'EL MERCADILLO', lar: 1960, mus: 'mercado', jefe: 'reina', reg: 'rg_cintia', de: 'CINTIA', ol: [[80, 'e1> a0> e1<'], [350, 'a0> a1< l0>|e2>* e1<'], [640, 'g0> l1>|a1> e0^ e0^'], [960, 'e2>* e3< a0>|g1> a1<|l0> l0<'], [1290, 'e3^ e3^ e1^|g0> a0<|a1> a1<']],
    ob: [[230, 44, 'barril', 'cascabel'], [410, 8, 'caja', 'turron'], [600, 42, 'caja2', 'baston'], [800, 8, 'barril', 'chocolate'], [1060, 42, 'caja', 'estrella'], [1200, 8, 'caja2', 'monton'], [1420, 42, 'barril', 'roscon'], [1660, 8, 'caja', 'baston'], [1880, 44, 'caja2', 'pavo']]},
   {n: 'EL LAGO HELADO', lar: 1960, mus: 'lago', jefe: 'nieve', reg: 'rg_chary', de: 'CHARY', hielo: 1, bonus: 1, ol: [[70, 'l0> l0< a1>'], [340, 'a2> a2< e3>|g1> l1>'], [650, 'e2>* e2<* a2>|a1^ a1^'], [970, 'g0> g1<|l1> l1< e3>'], [1300, 'a2> a2< a1^|e3>* e1< e3>|g1> l0<']],
-   ob: [[220, 10, 'mun', 'monton'], [380, 44, 'mun', 'turron'], [620, 8, 'barril', 'chocolate'], [840, 44, 'mun', 'baston'], [1100, 10, 'mun', 'roscon'], [1290, 42, 'barril', 'estrella'], [1500, 8, 'mun', 'monton'], [1720, 44, 'mun', 'pavo'], [1880, 8, 'barril', 'gorro']]},
+   ob: [[220, 10, 'mun', 'monton'], [380, 44, 'mun', 'turron'], [620, 8, 'barril', 'chocolate'], [840, 44, 'mun', 'baston'], [1100, 10, 'mun', 'roscon'], [1290, 42, 'barril', 'estrella'], [1500, 8, 'mun', 'monton'], [1720, 44, 'mun', 'pavo'], [1880, 8, 'barril', 'osito']]},
   {n: 'LA FÁBRICA', lar: 1960, mus: 'fabrica', jefe: 'casca', reg: 'rg_pedro', de: 'PEDRO', tren: 1, ol: [[70, 'e3> e3< e2>*'], [340, 'g1> e1> l1>|a2< a2>'], [650, 'l1> l1< g0>|e3>* e3<* a1>'], [980, 'g1> g1<|a2> a2< l0>|e3^ e3^ e3^'], [1300, 'g0> g1> l1<|a1> a2< e2>*|e3> e3< e3^']],
    ob: [[200, 44, 'barril', 'turron'], [420, 8, 'caja', 'baston'], [620, 44, 'barril', 'cascabel'], [820, 8, 'caja2', 'chocolate'], [1080, 44, 'barril', 'roscon'], [1240, 8, 'caja', 'estrella'], [1420, 44, 'caja2', 'baston'], [1640, 8, 'barril', 'pavo'], [1870, 44, 'caja', 'monton']]},
   {n: 'LA GUARIDA', lar: 1960, mus: 'guarida', jefe: 'grinch', reg: 'rg_estrella', de: 'TODOS', hielos: 1, ol: [[70, 'e3> a2< e3>|g1>'], [340, 'l1> l1< a2> a2<|e3>* e3<*'], [650, 'g1> g0< l0>|a2^ a2^ a1^'], [980, 'g1> e3> e3<|l1> l1< a2>|g0> g1<'], [1290, 'a2> a2< e3^ e3^|g1> g1< l1>|e3>* e3<* e2>*']],
-   ob: [[210, 8, 'caja', 'turron'], [400, 44, 'barril', 'monton'], [600, 8, 'caja2', 'chocolate'], [820, 44, 'caja', 'baston'], [1050, 8, 'barril', 'roscon'], [1240, 44, 'caja2', 'estrella'], [1400, 8, 'caja', 'turron'], [1560, 44, 'barril', 'gorro'], [1860, 8, 'caja2', 'pavo'], [1900, 44, 'caja', 'baston']]}
+   ob: [[210, 8, 'caja', 'turron'], [400, 44, 'barril', 'monton'], [600, 8, 'caja2', 'chocolate'], [820, 44, 'caja', 'baston'], [1050, 8, 'barril', 'roscon'], [1240, 44, 'caja2', 'estrella'], [1400, 8, 'caja', 'turron'], [1560, 44, 'barril', 'osito'], [1860, 8, 'caja2', 'pavo'], [1900, 44, 'caja', 'baston']]}
 ];
 var NIVEL = [{d: .7, v: .9, at: 0, vidas: 5, cre: 99, esp: 1.4}, {d: 1.1, v: 1.2, at: 1, vidas: 3, cre: 5, esp: .8}, {d: 1.7, v: 1.5, at: 2, vidas: 3, cre: 3, esp: .5}];
 function lim(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -280,7 +280,7 @@ P.paso3 = function () { // lo que vuela
       if (c.reg) { if (p.est !== 'libre') return; c.quita = 1; S.modo = 'ganada'; S.ft = 0; S.alza = p; p.est = 'alza'; p.vx = p.vz = 0; S.pon(p, 'alza'); S.pie().forEach(function (o) { if (o !== p) { o.est = 'gana'; o.y = 0; o.vx = o.vz = 0; S.pon(o, 'gana'); } }); S.ev('regalo', {q: c.q}); return; }
       if (COMIDA[c.q]) { if (p.vida >= p.max && c.t < 900) { if (p.est === 'libre' && c.q !== 'pavo' && c.t > 200) { /* se deja para cuando haga falta */ } return; } c.quita = 1; p.vida = Math.min(p.max, p.vida + COMIDA[c.q]); S.suma(p, 100); S.ev('come', {x: p.x, z: p.z, n: COMIDA[c.q], alto: p.alto}); }
       else if (PUNTOS[c.q]) { c.quita = 1; S.suma(p, PUNTOS[c.q]); S.ev('punto', {x: p.x, z: p.z, n: PUNTOS[c.q], alto: p.alto}); }
-      else if (c.q === 'gorro') { c.quita = 1; p.vidas++; S.ev('vida', {i: p.i, x: p.x, z: p.z}); } }); });
+      else if (c.q === 'osito') { c.quita = 1; p.vidas++; S.ev('vida', {i: p.i, x: p.x, z: p.z}); } }); });
   this.cosas = this.cosas.filter(function (c) { return !c.quita && c.x > S.cam - 60; });
 };
 // ── oleadas y cámara ──
