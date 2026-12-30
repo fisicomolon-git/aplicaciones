@@ -47,12 +47,36 @@ addEventListener('keydown',e=>{const k=MAPA[e.code];if(k&&est==='juego'){tec[k]=
   if(est==='juego'){if(e.code==='KeyH')claxon();if(e.code==='KeyC')vista=(vista+1)%3;if(e.code==='KeyR')recoloca();if(e.code==='KeyP'||e.code==='Escape')pausa(true)}else if(est==='pausa'&&(e.code==='KeyP'||e.code==='Escape'))pausa(false)});
 addEventListener('keyup',e=>{const k=MAPA[e.code];if(k)tec[k]=0});
 addEventListener('blur',()=>{for(const k in tec)tec[k]=0;if(est==='juego')pausa(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&est==='juego')pausa(true)});
-const ponTactil=()=>{document.body.classList.add('tactil');$('#tactil').hidden=false;$('#ayudaTeclas').hidden=true};if(movil)ponTactil();addEventListener('touchstart',ponTactil,{once:true,passive:true});
+const ponTactil=()=>{document.body.classList.add('tactil');$('#tactil').hidden=false;$('#ayudaTeclas').hidden=true};if(movil)ponTactil();addEventListener('touchstart',()=>{document.body.classList.remove('mando');$('#ayudaMando').hidden=true;ponTactil()},{passive:true});
 for(const [i,k] of [['#tIzq','izq'],['#tDer','der'],['#tGas','gas'],['#tFreno','freno'],['#tMano','mano']]){const b=$(i),f=v=>e=>{e.preventDefault();tac[k]=v;b.classList.toggle('on',!!v);if(v)try{b.setPointerCapture(e.pointerId)}catch{}};b.addEventListener('pointerdown',f(1));for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,f(0))}
 addEventListener('contextmenu',e=>e.preventDefault());
 let robot=null;                    // las pruebas pueden conducir solas
-function mandos(){if(robot)return robot();const p=navigator.getGamepads?.()[0]||null,b=i=>p?.buttons[i]?.value||0,ej=p&&Math.abs(p.axes[0])>.15?p.axes[0]:0;
-  return{gas:Math.max(tec.gas||0,tac.gas||0,b(7),b(0)),freno:Math.max(tec.freno||0,tac.freno||0,b(6),b(1)),giro:lim((tec.izq||tac.izq||0)-(tec.der||tac.der||0)-ej+b(14)-b(15),-1,1),mano:!!(tec.mano||tac.mano||b(5)||b(2))}}
+function mandos(){if(robot)return robot();
+  return{gas:Math.max(tec.gas||0,tac.gas||0,pad.gas),freno:Math.max(tec.freno||0,tac.freno||0,pad.freno),giro:lim((tec.izq||tac.izq||0)-(tec.der||tac.der||0)+pad.giro,-1,1),mano:!!(tec.mano||tac.mano||pad.mano)}}
+
+/* ================= mando de juego ================= */
+// Botones de la API Gamepad: 0 A/✕, 1 B/○, 2 X/□, 3 Y/△, 4 LB, 5 RB, 6 LT, 7 RT, 8 Select, 9 Start, 12-15 cruceta
+const pad={gas:0,freno:0,giro:0,mano:false};let padId=-1,padAntes=null,padNav=0,padEspera=0;
+const soltar=()=>Object.assign(pad,{gas:0,freno:0,giro:0,mano:false});
+const pulsado=p=>p.buttons.map(b=>b.pressed||b.value>.5);
+function leeMando(){
+  const ps=[...(navigator.getGamepads?.()||[])].filter(p=>p?.connected);
+  // manda el último que se ha tocado
+  const activo=ps.find(p=>p.index!==padId&&pulsado(p).some(Boolean));if(activo&&(padId<0||!ps.some(p=>p.index===padId&&pulsado(p).some(Boolean)))){padId=activo.index;padAntes=null}
+  const p=ps.find(q=>q.index===padId);if(!p){if(padId>=0){padId=-1;padAntes=null;soltar();if(est==='juego')pausa(true)}return}
+  const b=pulsado(p),nuevo=i=>!!b[i]&&!!padAntes&&!padAntes[i],v=i=>p.buttons[i]?.value||0,ax=p.axes[0]||0,ay=p.axes[1]||0;
+  if(b.some(Boolean)||Math.abs(ax)>.5){if(!document.body.classList.contains('mando')){document.body.classList.add('mando');document.body.classList.remove('tactil');$('#tactil').hidden=$('#ayudaTeclas').hidden=true;$('#ayudaMando').hidden=false}}
+  const a=Math.max(0,Math.abs(ax)-.14)/.86;
+  pad.gas=Math.max(v(7),v(0));pad.freno=Math.max(v(6),v(1));pad.mano=!!(b[5]||b[2]);pad.giro=lim(-Math.sign(ax)*Math.min(1,a)**1.35+(b[14]?1:0)-(b[15]?1:0),-1,1);
+  if(est==='juego'){if(nuevo(9))pausa(true);else{if(nuevo(3))vista=(vista+1)%3;if(nuevo(4))claxon();if(nuevo(8))recoloca()}}
+  else if(performance.now()>padEspera){const caja=['menu','pausa','fin'].map(q=>$('#'+q)).find(q=>!q.hidden),bs=caja?[...caja.querySelectorAll('button')]:[];
+    const dir=b[12]||b[14]||ay<-.55||ax<-.55?-1:b[13]||b[15]||ay>.55||ax>.55?1:0;
+    if(dir&&dir!==padNav&&bs.length){const k=bs.indexOf(document.activeElement);bs[k<0?0:(k+dir+bs.length)%bs.length].focus()}padNav=dir;
+    if(est==='pausa'&&(nuevo(9)||nuevo(1)))pausa(false);else if(nuevo(0)||nuevo(9)){const k=bs.indexOf(document.activeElement);bs[Math.max(0,k)]?.click()}}
+  padAntes=b}
+function vibra(ms,fuerte,suave){if(padId<0||!document.body.classList.contains('mando'))return;try{navigator.getGamepads()[padId]?.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:fuerte,weakMagnitude:suave})?.catch?.(()=>{})}catch{}}
+// el navegador solo deja sonar tras un clic, un toque o una tecla
+for(const n of ['pointerdown','keydown'])addEventListener(n,()=>ac?.resume());
 
 /* ================= coche del jugador ================= */
 const C=cocheAutoescuela();esc.add(C.o);
@@ -99,7 +123,7 @@ function conduce(dt){
 function rebota(nx,nz,pen,eje,tipo){J.x+=nx*pen;J.z+=nz*pen;const vn=J.vx*nx+J.vz*nz;if(vn>=0)return;J.vx-=nx*vn*1.35;J.vz-=nz*vn*1.35;const f=-vn;
   // gira el morro para salir resbalando en vez de quedarse clavado
   const tx=-nz,tz=nx,sg=Math.sign(J.vx*tx+J.vz*tz)||1,ob=Math.atan2(tx*sg,tz*sg),dif=angulo(ob-J.h);if(eje>0&&Math.abs(dif)<1.3)J.h=angulo(J.h+dif*Math.min(.3,f*.02));if(f>5)choca(f,tipo)}
-function choca(f,tipo){if(J.golpeT>0)return;J.golpeT=.9;son.choque(lim(f/16,.25,1));sacude=lim(f/22,.15,.8);if(est!=='juego')return;
+function choca(f,tipo){if(J.golpeT>0)return;J.golpeT=.9;son.choque(lim(f/16,.25,1));sacude=lim(f/22,.15,.8);if(est!=='juego')return;vibra(lim(f*16,120,380),lim(f/20,.2,1),.4);
   chispas(J.x+Math.sin(J.h)*1.9,J.z+Math.cos(J.h)*1.9);if(f>7&&lec){const grave=tipo==='coche'&&f>11;lec.faltas+=grave?2:1;total.faltas++;aviso(grave?'Falta grave':'Falta leve',tipo==='coche'?'Mantén la distancia de seguridad':al(['Eso era una pared','Los retrovisores están para algo','Anotado en la hoja de examen']),1.3,true);dice(al(lec.a.golpe))}}
 
 /* ================= tráfico ================= */
@@ -173,7 +197,7 @@ function preparaRuta(w){const e0=w.s.e,t=w.t;let mejor=null;
 const ritmo=()=>Math.min(26,13+total.alumnos*1.0);   // cada alumno deja un poco menos de margen
 function sube(w){subiendo=1.0;const p=w.a.m.o;tras=()=>{lec=preparaRuta(w);quita(w);C.alumno.visible=true;son.sube();dice(lec.a.hola,lec.a.n);const g=Math.round(lec.cps[0].d/ritmo()+2.5);suma(g);aviso(lec.L.n,`${lec.cps.length} checkpoints y destino`,2);ponGuia();pintaDestino()};tras.p=p;tras.x=p.position.x;tras.z=p.position.z}
 function ponGuia(){arcos.forEach((a,k)=>{const c=lec?.cps[lec.i+k];a.visible=!!c;if(c){a.position.set(c.x,0,c.z);a.rotation.y=c.e.hor?Math.PI/2:0;a.luz.material.opacity=k?.14:.5}});meta.visible=!!lec&&lec.i>=lec.cps.length-1;if(lec)meta.position.set(lec.s.x,0,lec.s.z)}
-function pasaCheck(){const c=lec.cps[lec.i];lec.i++;son.check();puntos+=100;const sig=lec.cps[lec.i],d=sig?sig.d:lec.dFin,g=Math.round(d/ritmo()+1);suma(g);aviso(sig?`Checkpoint ${lec.i} de ${lec.cps.length}`:'¡Último checkpoint!',sig?'':`Para en: ${lec.L.n}`,1.2);if(Math.random()<.6)dice(al(lec.a.bien));ponGuia();pintaDestino();void c}
+function pasaCheck(){const c=lec.cps[lec.i];lec.i++;son.check();vibra(110,0,.45);puntos+=100;const sig=lec.cps[lec.i],d=sig?sig.d:lec.dFin,g=Math.round(d/ritmo()+1);suma(g);aviso(sig?`Checkpoint ${lec.i} de ${lec.cps.length}`:'¡Último checkpoint!',sig?'':`Para en: ${lec.L.n}`,1.2);if(Math.random()<.6)dice(al(lec.a.bien));ponGuia();pintaDestino();void c}
 function entrega(){subiendo=.9;const L=lec,f=L.faltas,nota=f===0?'¡Clase perfecta!':f<3?'¡Buena clase!':'Hay que repasar…',base=L.t.base,bono=f===0?300:f<3?100:0,rap=modo==='reloj'?Math.round(Math.max(0,reloj))*2:0,g=base+bono+rap;puntos+=g;total.alumnos++;if(!f)total.perfectas++;son.llega();aviso(nota,`+${g} puntos, ${f===0?'sin faltas':f===1?'1 punto de falta':f+' puntos de falta'}`,2);dice(L.a.adios);suma(5);ultimo=L.a;
   lec=null;C.alumno.visible=false;ponGuia();const p=L.a.m.o;p.visible=true;p.position.set(L.s.ax,.12,L.s.az);p.rotation.y=L.s.h;tras=null;setTimeout(()=>{if(!esperan.some(w=>w.a===L.a)&&lec?.a!==L.a)p.visible=false},4500);while(esperan.length<6&&esperan.length<ALU.length-1)ponAlumno(esperan.every(w=>Math.hypot(w.s.x-J.x,w.s.z-J.z)>110));pintaDestino()}
 function suma(s){if(modo!=='reloj')return;reloj+=s;const m=$('#mas');m.textContent=`+${s} s`;m.classList.remove('ver');void m.offsetWidth;m.classList.add('ver')}
@@ -241,7 +265,7 @@ function pinceles(dt,ahora){
 }
 
 /* ================= pantallas ================= */
-function ver(p){for(const s of ['menu','pausa','fin'])$('#'+s).hidden=s!==p;$('#hud').hidden=p==='menu'||p==='fin'}
+function ver(p){for(const s of ['menu','pausa','fin'])$('#'+s).hidden=s!==p;$('#hud').hidden=p==='menu'||p==='fin';padEspera=performance.now()+(p==='fin'?900:200)}
 function limpia(){[...esperan].forEach(quita);lec=null;tras=null;subiendo=0;C.alumno.visible=false;ALU.forEach(a=>a.m.o.visible=false);ponGuia()}
 function salida(){const A=calles.find(e=>e.hor&&e.a===2*(COLS+1)+2);colocaEn(A.x-6,A.z+3,Math.PI/2)}   // en la puerta de la autoescuela
 function empieza(m){audio();modo=m;limpia();salida();puntos=0;reloj=45;segPrev=0;ultimo=null;total={alumnos:0,perfectas:0,faltas:0,estilo:0,t:0};ponAlumno(true);for(let i=0;i<5;i++)ponAlumno(false);$('#reloj').hidden=$('#mas').hidden=m!=='reloj';$('#btnPausa').style.top=m==='reloj'?'':'16px';est='juego';ver('');ultDest='';$('#bocadillo').classList.remove('ver');pintaDestino();aviso('¡En marcha!','Sigue la flecha hasta el primer alumno',2);document.activeElement?.blur()}
@@ -256,11 +280,11 @@ $('#bMusica').onclick=()=>{conMusica=!conMusica;guarda('musica',conMusica?'si':'
 
 /* ================= bucle ================= */
 let prev=0,acu=0,lento=0,cuadros=0,parado=false;const P=1/60;
-function cuadro(t){if(!parado)requestAnimationFrame(cuadro);const dt=Math.min((t-prev)/1000||P,.1);prev=t;
+function cuadro(t){if(!parado)requestAnimationFrame(cuadro);const dt=Math.min((t-prev)/1000||P,.1);prev=t;leeMando();
   if(est==='juego'||est==='fin'||est==='menu'){acu+=dt;while(acu>=P){paso(P);acu-=P}}
   musica();pinceles(dt,t);ren.render(esc,cam);
   // si el equipo va justo, baja la resolución y después quita sombras
   if(est==='juego'&&document.visibilityState==='visible'){cuadros++;lento+=dt;if(cuadros===90){if(lento/90>.028){if(calidad>.8){calidad=Math.max(.75,calidad*.75);talla()}else if(sol.castShadow)sol.castShadow=false}cuadros=0;lento=0}}}
 for(let i=0;i<20;i++)nuevoTraf(i);
 menu();$('#carga').remove();requestAnimationFrame(cuadro);
-export const pruebas={J,traf,esperan,nodos,calles,camino,calleCerca,objetivo,empieza,paso,dibuja:(t=0,n=1)=>{while(n--)pinceles(P,t);ren.render(esc,cam)},para:()=>{parado=true},robot:f=>{robot=f},get lec(){return lec},get reloj(){return reloj},set reloj(v){reloj=v},get puntos(){return puntos},get total(){return total},get est(){return est},colocaEn,cam,ren,esc};
+export const pruebas={J,traf,esperan,nodos,calles,camino,calleCerca,objetivo,empieza,paso,leeMando,mandos,dibuja:(t=0,n=1)=>{while(n--)pinceles(P,t);ren.render(esc,cam)},para:()=>{parado=true},robot:f=>{robot=f},get lec(){return lec},get reloj(){return reloj},set reloj(v){reloj=v},get puntos(){return puntos},get total(){return total},get est(){return est},colocaEn,cam,ren,esc};

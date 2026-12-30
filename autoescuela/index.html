@@ -15,7 +15,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#a9cfe6;font:700 16px/1.3 Overpass,"Trebuchet MS",sans-serif;color:var(--tinta);touch-action:none;-webkit-user-select:none;user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
-button:focus-visible{outline:4px solid var(--ambar);outline-offset:3px}
+button:focus-visible,.mando button:focus{outline:4px solid var(--ambar);outline-offset:3px}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums}
 
@@ -145,7 +145,8 @@ kbd{font:inherit;background:#fff;color:var(--tinta);border-radius:5px;padding:3p
   <p class="lema">Recoge a los alumnos, pasa todos los checkpoints y llega antes de que se acabe el tiempo.</p>
   <button class="modo panel" id="jugar"><b>Jornada de prácticas</b>Contra el reloj: cada checkpoint suma segundos</button>
   <button class="modo panel blanco" id="libre"><b>Clase tranquila</b>Sin reloj, para pasear por el pueblo</button>
-  <p class="teclas" id="ayudaTeclas"><kbd>Flechas</kbd> conducir &nbsp; <kbd>Espacio</kbd> freno de mano<br><kbd>H</kbd> claxon &nbsp; <kbd>C</kbd> cámara &nbsp; <kbd>R</kbd> volver a la calle &nbsp; <kbd>P</kbd> pausa</p>
+  <p class="teclas" id="ayudaTeclas"><kbd>Flechas</kbd> conducir &nbsp; <kbd>Espacio</kbd> freno de mano<br><kbd>H</kbd> claxon &nbsp; <kbd>C</kbd> cámara &nbsp; <kbd>R</kbd> volver a la calle &nbsp; <kbd>P</kbd> pausa<br>¿Tienes mando? Conéctalo y pulsa cualquier botón.</p>
+  <p class="teclas" id="ayudaMando" hidden><kbd>RT</kbd> o <kbd>A</kbd> gas &nbsp; <kbd>LT</kbd> o <kbd>B</kbd> freno &nbsp; <kbd>RB</kbd> o <kbd>X</kbd> derrape<br><kbd>LB</kbd> claxon &nbsp; <kbd>Y</kbd> cámara &nbsp; <kbd>Start</kbd> pausa<br><kbd>Select</kbd> volver a la calle</p>
   <p id="record"></p>
 </div></section>
 
