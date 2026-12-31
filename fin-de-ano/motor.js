@@ -32,6 +32,7 @@ var FICHA = {
   lola:     {alto: 97, ag: 71, ala: 14, paso: 1.85, def: 1.006, at: 0.994, largo: 2, zan: .4},
   cristina: {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 1.012, at: 0.985, largo: 2, zan: .4},
   juanan:   {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 0.936, at: 1.065, largo: 0, zan: 0},
+  tere:     {alto: 99, ag: 72, ala: 14, paso: 2, def: .94, at: 1.07, largo: 2, zan: .4},
   diana:    {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.014, at: 0.996, largo: 13, zan: 2.2, nina: 1},
   celia:    {alto: 77, ag: 59, ala: 12, paso: 2.2, def: 1.02, at: 0.98, largo: 13, zan: 2.2, nina: 1},
   alba:     {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.05, at: 0.95, largo: 13, zan: 2.2, nina: 1},
@@ -58,6 +59,8 @@ var ESP = {
   cristina: {sube: {tipo: 'remolino', gir: [44, 30, 100], d: 42, t: 22, b: 13, p: 1.2, alt: 'm', par: 7, fuerte: 1, der: [2.0, 5.0], esp: 1, chip: 7, invul: 5, golpes: 3, cada: 10}, avanza: con(VUELA, {pie: 1}), onda: {v: 4.2, r: 11, y: 66, d: 68}},
   // bola de nieve, trineo y cohete
   juanan:   {sube: con(ARR, {vx: .8, vy: 6.8, d: 116}), avanza: con(CARRO, {v: 5.4, d: 86}), onda: {v: 3.6, r: 12, y: 68, d: 74}},
+  // pastillas, venda que rueda por el suelo (otra bala) y jeringazo
+  tere:     {sube: con(ARR, {vy: 6.4, d: 114}), avanza: {tipo: 'tira', esp: 1}, onda: {v: 4.6, r: 9, y: 64, d: 66, sup: 60}, onda2: {v: 4.3, r: 11, y: 12, d: 76}},
   // pintalabios, brochazo y purpurina
   diana:    {sube: con(ARR, {vx: 1.4, vy: 6.1, gr: .24, d: 102, p: 2, par: 10, chip: 12, invul: 12, der: [1.8, 6], gir: [38, 16, 76]}), avanza: con(CARRO, {v: 5, d: 82}), onda: {v: 4, r: 10, y: 54, d: 70, sup: 50}},
   // bastón de caramelo, reno de palo y guirnalda de luces
@@ -126,7 +129,7 @@ Combate.prototype.empieza = function (f, a) {
   if (a === 'super') { f.sup = 0; this.oscuro = 34; f.inv = 40; this.di('super', {i: f.i, x: f.x, y: 60}); }
 };
 Combate.prototype.especial = function (f, a) {
-  if (a === 'lanza' && this.balas.some(function (b) { return b.i === f.i; })) return false;
+  if ((a === 'lanza' || a === 'avanza' && ESP[f.quien].onda2) && this.balas.some(function (b) { return b.i === f.i; })) return false;
   if (a === 'super' && f.sup < SUPER) return false;
   this.empieza(f, a); return true;
 };
@@ -211,8 +214,8 @@ Combate.prototype.mueve = function (f, r, b) {
       c = an[f.an][f.k];
       if (c[2] && an[f.an][f.k - 1][2] !== c[2] && c[2] !== 'sale') this.di('aire', {fuerte: g.fuerte});
       if (c[2] === 'sale') {
-        var o = ESP[f.quien].onda, s = f.an === 'super';
-        this.balas.push({i: f.i, quien: f.quien, x: f.x + f.dir * 46, y: s ? o.sup || 62 : o.y, dir: f.dir, vy: o.cae && !s ? 1.3 : 0, cae: s ? 0 : o.cae, v: s ? 4.4 : o.v, r: s ? 26 : o.r, d: s ? 74 : o.d, g: s ? 5 : 1, s: s ? 1 : 0, t: 0, esp: 0}); this.di('lanza', {i: f.i, s: s, x: f.x + f.dir * 40, y: 66}); if (s) f.emp = -f.dir * 3;
+        var E = ESP[f.quien], a2 = f.an === 'avanza', o = a2 ? E.onda2 : E.onda, s = f.an === 'super';
+        this.balas.push({i: f.i, quien: f.quien, x: f.x + f.dir * 46, y: s ? o.sup || 62 : o.y, dir: f.dir, vy: o.cae && !s ? 1.3 : 0, cae: s ? 0 : o.cae, v: s ? 4.4 : o.v, r: s ? 26 : o.r, d: s ? 74 : o.d, g: s ? 5 : 1, s: s ? 1 : 0, a: a2 ? 1 : 0, t: 0, esp: 0}); this.di('lanza', {i: f.i, s: s, a: a2, x: f.x + f.dir * 40, y: 66}); if (s) f.emp = -f.dir * 3;
       }
       if (f.an === 'agarra') {
         if (f.k === 1) { if (Math.abs(f.x - r.x) < 44 && r.y === 0 && r.est !== 'suelo' && r.est !== 'levanta' && r.est !== 'cae' && r.inv <= 0 && this.fase === 'pelea') { r.est = 'preso'; r.pon('dolor_a'); r.vx = r.emp = 0; olvida(r); r.dir = -f.dir; f.presa = r; this.di('agarre', {x: r.x, y: 70}); } }
