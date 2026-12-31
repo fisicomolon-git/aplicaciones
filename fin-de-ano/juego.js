@@ -427,7 +427,7 @@ function pelea() { if (!pausado && !menuOn) { var p = puls.some(function (q) { r
 function paso() { T++; tp++; if (pan === 'pelea' && !pausado) vivo(); else { mandoPad(0); mandoPad(1); if (modo === 5 && pan === 'final' && red && sinc && T % 4 === 0) mandaOn(); } if (fund > 0) fund--; }
 function pinta() { zonas = []; g.globalAlpha = 1; P[pan](); if (fund > 0) { g.globalAlpha = fund / 12; R('#140c26', 0, 0, W, H); g.globalAlpha = 1; } vis.imageSmoothingEnabled = false; vis.drawImage(base, 0, 0, lz.width, lz.height); }
 var ant = 0, acu = 0; function bucle(t) { requestAnimationFrame(bucle); vigila(t - ant); acu += Math.min(120, t - ant); ant = t; var n = 0; while (acu >= 16.6 && n < 7) { acu -= 16.667; paso(); n++; } if (acu < 0 || n === 7) acu = 0; if (n) pinta(); }
-LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) listo(); }; i.src = 'img/' + n + '.png?v=5'; });
+LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) listo(); }; i.src = 'img/' + n + '.png?v=6'; });
 function listo() {
   QUI.concat(QUI.map(function (q) { return q + '2'; })).forEach(function (n) { var a = document.createElement('canvas'); a.width = IMG[n].width; a.height = IMG[n].height; var x = a.getContext('2d'); x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, a.width, a.height); blanco[n] = a; });
   ESC.forEach(function (e, i) { escenario(e.id, 128, 40); var a = document.createElement('canvas'); a.width = 142; a.height = 80; var x = a.getContext('2d'); x.drawImage(base, 0, 0, 142, 80); esq[i] = a; }); ve('entrada');
