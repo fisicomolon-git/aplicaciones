@@ -25,7 +25,7 @@ var MOV = {
 var FICHA = {
   pedro:    {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 1.005, at: 0.995, largo: 0, zan: 0},
   chary:    {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 0.95, at: 1.055, largo: 2, zan: .4},
-  rebeca:   {alto: 95, ag: 70, ala: 14, paso: 2, def: 1.04, at: 0.96, largo: 3, zan: .5},
+  rebeca:   {alto: 87, ag: 65, ala: 13, paso: 2, def: 1.04, at: 0.96, largo: 7, zan: 1.1},
   juanma:   {alto: 104, ag: 75, ala: 15, paso: 1.75, def: 0.962, at: 1.038, largo: 0, zan: 0},
   peter:    {alto: 102, ag: 74, ala: 15, paso: 1.7, def: 0.957, at: 1.042, largo: 0, zan: 0},
   lola:     {alto: 97, ag: 71, ala: 14, paso: 1.85, def: 1.003, at: 0.997, largo: 2, zan: .4},
@@ -41,7 +41,7 @@ var ESP = {
   pedro:    {sube: con(ARR, {vy: 6.6, d: 126, der: [1.6, 6.4], chip: 16, invul: 14}), avanza: con(GIRA, {gir: [46, 36, 62], d: 72}), onda: {v: 3.7, r: 11, y: 70, d: 78}},
   chary:    {sube: con(ARR, {vx: 1.2, vy: 6.3, d: 112, invul: 12}), avanza: con(CARRO, {d: 92}), onda: {v: 3.9, r: 12, y: 13, d: 68, sup: 30}},
   // regalo, rueda de nieve y estrella
-  rebeca:   {sube: con(ARR, {vx: 1, vy: 6.2, d: 106, gir: [38, 20, 104]}), avanza: {tipo: 'rueda', v: 3.9, vueltas: 1, bajo: 58, d: 60, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.4], esp: 1, chip: 9, golpes: 2, cada: 12, gir: [28, 2, 58]}, onda: {v: 3.8, r: 11, y: 66, d: 72, cae: 1, sup: 56}},
+  rebeca:   {sube: con(ARR, {vx: 1, vy: 6.2, d: 106, gir: [36, 18, 96]}), avanza: {tipo: 'rueda', v: 3.9, vueltas: 1, bajo: 58, d: 60, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.4], esp: 1, chip: 9, golpes: 2, cada: 12, gir: [28, 2, 58]}, onda: {v: 3.8, r: 11, y: 61, d: 72, cae: 1, sup: 56}},
   // campanada, carrera de rebajas y puño de las doce
   juanma:   {sube: con(ARR, {vy: 6.5, d: 120}), avanza: con(CARRO, {v: 4.9, d: 84}), onda: {v: 3.3, r: 14, y: 66, d: 74}},
   // corcho, corcho humano y espuma al cielo
