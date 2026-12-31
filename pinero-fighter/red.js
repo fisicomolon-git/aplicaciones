@@ -67,7 +67,7 @@ Red.prototype.llama = function () { var s = this; if (!this.vivo || this.abierta
 Red.prototype.engancha = function (c) {
   var s = this; if (this.con && this.con !== c) try { this.con.close(); } catch (e) {} this.con = c; clearTimeout(this.tope);
   this.tope = setTimeout(function () { if (s.con !== c || s.abierta || !s.vivo) return; s.con = null; try { c.close(); } catch (e) {} if (s.yo) { if (++s.nored >= 2) s.avisa('mal', 'VUESTRAS REDES NO SE DEJAN CONECTAR. PROBAD CON LA MISMA WIFI.'); else s.llama(); } }, 14000);
-  c.on('open', function () { if (s.con !== c || !s.vivo) return; clearTimeout(s.tope); clearTimeout(s.rel); s.abierta = true; s.ult = Date.now(); s.envia({t: 'hola', v: 5}); s.avisa('abierta'); });
+  c.on('open', function () { if (s.con !== c || !s.vivo) return; clearTimeout(s.tope); clearTimeout(s.rel); s.abierta = true; s.ult = Date.now(); s.envia({t: 'hola', v: 6}); s.avisa('abierta'); });
   c.on('data', function (m) { if (s.con !== c || !s.vivo) return; s.ult = Date.now(); if (m.t === 'p') return s.envia({t: 'q', d: m.d}); if (m.t === 'q') { s.lat = Math.round(performance.now() - m.d); return; } s.avisa('dato', m); });
   c.on('close', function () { if (s.con === c && s.abierta && s.vivo) s.avisa('corte'); });
   c.on('error', function () {});

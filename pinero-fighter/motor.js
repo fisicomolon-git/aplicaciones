@@ -24,17 +24,18 @@ var MOV = {
 /* alto y ag: estatura de pie y agachado; def: cuánto le duelen los golpes; at: fuerza; largo y zan: lo que compensa los brazos cortos.
    A las niñas no se las puede agarrar, y cuando pierden se sientan mareadas. */
 var FICHA = {
-  pedro:    {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 1.004, at: 0.996, largo: 0, zan: 0},
-  chary:    {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 0.997, at: 1.000, largo: 2, zan: .4},
-  juanantonio: {alto: 103, ag: 75, ala: 15, paso: 1.75, def: 0.948, at: 1.053, largo: 0, zan: 0},
-  javier:   {alto: 101, ag: 73, ala: 14, paso: 1.95, def: 0.970, at: 1.030, largo: 0, zan: 0},
-  sergio:   {alto: 103, ag: 75, ala: 15, paso: 1.85, def: 0.961, at: 1.039, largo: 0, zan: 0},
-  raquel:   {alto: 97, ag: 71, ala: 14, paso: 1.9, def: 0.974, at: 1.026, largo: 2, zan: .4},
+  pedro:    {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 1.011, at: 0.989, largo: 0, zan: 0},
+  chary:    {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 0.984, at: 1.013, largo: 2, zan: .4},
+  juanantonio: {alto: 103, ag: 75, ala: 15, paso: 1.75, def: 0.955, at: 1.045, largo: 0, zan: 0},
+  javier:   {alto: 101, ag: 73, ala: 14, paso: 1.95, def: 0.964, at: 1.036, largo: 0, zan: 0},
+  sergio:   {alto: 103, ag: 75, ala: 15, paso: 1.85, def: 0.968, at: 1.031, largo: 0, zan: 0},
+  raquel:   {alto: 97, ag: 71, ala: 14, paso: 1.9, def: 0.976, at: 1.024, largo: 2, zan: .4},
   francis:  {alto: 104, ag: 75, ala: 15, paso: 1.7, def: 1.024, at: 0.974, largo: 0, zan: 0},
-  charo:    {alto: 93, ag: 69, ala: 14, paso: 1.8, def: 0.972, at: 1.028, largo: 4, zan: .7},
-  abuelo:   {alto: 102, ag: 74, ala: 15, paso: 1.65, def: 1.010, at: 0.985, largo: 0, zan: 0},
-  paula:    {alto: 91, ag: 68, ala: 13, paso: 2, def: 1.085, at: 0.918, largo: 7, zan: 1.2, nina: 1},
-  mario:    {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.016, at: 0.982, largo: 13, zan: 2.2, nina: 1},
+  charo:    {alto: 93, ag: 69, ala: 14, paso: 1.8, def: 0.985, at: 1.014, largo: 4, zan: .7},
+  abuelo:   {alto: 102, ag: 74, ala: 15, paso: 1.65, def: 1.014, at: 0.981, largo: 0, zan: 0},
+  paula:    {alto: 91, ag: 68, ala: 13, paso: 2, def: 1.086, at: 0.917, largo: 7, zan: 1.2, nina: 1},
+  mario:    {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.008, at: 0.990, largo: 13, zan: 2.2, nina: 1},
+  elfi:     {alto: 66, ag: 50, ala: 11, paso: 2.35, def: 1.014, at: 0.983, largo: 20, zan: 2.6, nina: 1},
   rebeca:   {alto: 87, ag: 65, ala: 13, paso: 2, def: 1.058, at: 0.943, largo: 7, zan: 1.1},
   juanma:   {alto: 104, ag: 75, ala: 15, paso: 1.75, def: 0.948, at: 1.053, largo: 0, zan: 0},
   peter:    {alto: 102, ag: 74, ala: 15, paso: 1.7, def: 0.963, at: 1.035, largo: 0, zan: 0},
@@ -46,7 +47,7 @@ var FICHA = {
   celia:    {alto: 77, ag: 59, ala: 12, paso: 2.2, def: 1.02, at: 0.98, largo: 13, zan: 2.2, nina: 1},
   alba:     {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.05, at: 0.95, largo: 13, zan: 2.2, nina: 1},
   cintia:   {alto: 86, ag: 66, ala: 13, paso: 2, def: 1.048, at: 0.944, largo: 9, zan: 1.5, nina: 1},
-  sara:     {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.052, at: 0.958, largo: 13, zan: 2.2, nina: 1}
+  sara:     {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.073, at: 0.938, largo: 13, zan: 2.2, nina: 1}
 };
 var ARR = {tipo: 'arriba', vx: 1.1, vy: 6.4, d: 116, t: 24, b: 18, p: 2, alt: 'm', par: 11, fuerte: 1, der: [1.6, 6.2], esp: 1, chip: 14, invul: 13, golpes: 1};
 var CARRO = {tipo: 'quad', d: 88, t: 24, b: 17, p: 5, alt: 'm', par: 12, fuerte: 1, der: [3, 4], esp: 1, chip: 14, golpes: 1};
@@ -74,6 +75,8 @@ var ESP = {
   paula:    {sube: {tipo: 'remolino', gir: [36, 30, 88], d: 40, t: 22, b: 13, p: 1.8, alt: 'm', par: 7, fuerte: 1, der: [2.0, 5.0], esp: 1, chip: 6, invul: 0, golpes: 2, cada: 12}, avanza: {tipo: 'rueda', v: 3.6, vueltas: 0, d: 56, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.6], esp: 1, chip: 9, golpes: 2, cada: 10, gir: [36, 6, 86]}, onda: {v: 4, r: 11, y: 62, d: 70, sup: 58}},
   // dinosaurio de peluche, al trote y estrella
   mario:    {sube: con(ARR, {vx: 1.4, vy: 6.1, gr: .24, d: 102, par: 10, chip: 12, invul: 12, der: [1.8, 6], gir: [34, 14, 78]}), avanza: con(CARRO, {v: 5.2, d: 82}), onda: {v: 3.8, r: 12, y: 54, d: 70, sup: 50}},
+  // rollo de papel higiénico, cochecito de juguete y caja sorpresa
+  elfi:     {sube: con(ARR, {vx: 1.4, vy: 6.4, gr: .25, d: 102, par: 10, chip: 12, invul: 12, der: [1.8, 6], gir: [32, 2, 64]}), avanza: con(CARRO, {v: 5.6, d: 80}), onda: {v: 4.2, r: 12, y: 46, d: 68, sup: 46}},
   // regalo, rueda de nieve y estrella
   rebeca:   {sube: con(ARR, {vx: 1, vy: 6.2, d: 106, gir: [36, 18, 96]}), avanza: {tipo: 'rueda', v: 3.9, vueltas: 1, bajo: 58, d: 60, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.4], esp: 1, chip: 9, golpes: 2, cada: 12, gir: [28, 2, 58]}, onda: {v: 3.8, r: 11, y: 61, d: 72, cae: 1, sup: 56}},
   // campanada, carrera de rebajas y puño de las doce
