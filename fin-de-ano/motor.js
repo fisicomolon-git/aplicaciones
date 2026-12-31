@@ -21,16 +21,20 @@ var MOV = {
   lanza: {esp: 1}, super: {esp: 1}, agarra: {d: 120, agarre: 1},
   sube: null, avanza: null
 };
-/* alto y ag: estatura de pie y agachado; def: cuánto le duelen los golpes; at: fuerza; largo y zan: lo que compensa los brazos cortos. */
+/* alto y ag: estatura de pie y agachado; def: cuánto le duelen los golpes; at: fuerza; largo y zan: lo que compensa los brazos cortos.
+   A las niñas no se las puede agarrar, y cuando pierden se sientan mareadas. */
 var FICHA = {
-  pedro:    {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 1.005, at: 0.995, largo: 0, zan: 0},
-  chary:    {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 0.95, at: 1.055, largo: 2, zan: .4},
-  rebeca:   {alto: 87, ag: 65, ala: 13, paso: 2, def: 1.04, at: 0.96, largo: 7, zan: 1.1},
-  juanma:   {alto: 104, ag: 75, ala: 15, paso: 1.75, def: 0.962, at: 1.038, largo: 0, zan: 0},
-  peter:    {alto: 102, ag: 74, ala: 15, paso: 1.7, def: 0.957, at: 1.042, largo: 0, zan: 0},
-  lola:     {alto: 97, ag: 71, ala: 14, paso: 1.85, def: 1.003, at: 0.997, largo: 2, zan: .4},
-  cristina: {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 1.03, at: 0.968, largo: 2, zan: .4},
-  juanan:   {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 0.967, at: 1.032, largo: 0, zan: 0}
+  pedro:    {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 1.021, at: 0.979, largo: 0, zan: 0},
+  chary:    {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 0.950, at: 1.055, largo: 2, zan: .4},
+  rebeca:   {alto: 87, ag: 65, ala: 13, paso: 2, def: 1.058, at: 0.943, largo: 7, zan: 1.1},
+  juanma:   {alto: 104, ag: 75, ala: 15, paso: 1.75, def: 0.948, at: 1.053, largo: 0, zan: 0},
+  peter:    {alto: 102, ag: 74, ala: 15, paso: 1.7, def: 0.963, at: 1.035, largo: 0, zan: 0},
+  lola:     {alto: 97, ag: 71, ala: 14, paso: 1.85, def: 1.006, at: 0.994, largo: 2, zan: .4},
+  cristina: {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 1.012, at: 0.985, largo: 2, zan: .4},
+  juanan:   {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 0.936, at: 1.065, largo: 0, zan: 0},
+  diana:    {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.014, at: 0.996, largo: 13, zan: 2.2, nina: 1},
+  cintia:   {alto: 86, ag: 66, ala: 13, paso: 2, def: 1.041, at: 0.950, largo: 9, zan: 1.5, nina: 1},
+  sara:     {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.057, at: 0.954, largo: 13, zan: 2.2, nina: 1}
 };
 var ARR = {tipo: 'arriba', vx: 1.1, vy: 6.4, d: 116, t: 24, b: 18, p: 2, alt: 'm', par: 11, fuerte: 1, der: [1.6, 6.2], esp: 1, chip: 14, invul: 13, golpes: 1};
 var CARRO = {tipo: 'quad', d: 88, t: 24, b: 17, p: 5, alt: 'm', par: 12, fuerte: 1, der: [3, 4], esp: 1, chip: 14, golpes: 1};
@@ -51,7 +55,13 @@ var ESP = {
   // las doce uvas, taconazo y melena al viento
   cristina: {sube: {tipo: 'remolino', gir: [44, 30, 100], d: 42, t: 22, b: 13, p: 1.2, alt: 'm', par: 7, fuerte: 1, der: [2.0, 5.0], esp: 1, chip: 7, invul: 5, golpes: 3, cada: 10}, avanza: con(VUELA, {pie: 1}), onda: {v: 4.2, r: 11, y: 66, d: 68}},
   // bola de nieve, trineo y cohete
-  juanan:   {sube: con(ARR, {vx: .8, vy: 6.8, d: 116}), avanza: con(CARRO, {v: 5.4, d: 86}), onda: {v: 3.6, r: 12, y: 68, d: 74}}
+  juanan:   {sube: con(ARR, {vx: .8, vy: 6.8, d: 116}), avanza: con(CARRO, {v: 5.4, d: 86}), onda: {v: 3.6, r: 12, y: 68, d: 74}},
+  // pintalabios, brochazo y purpurina
+  diana:    {sube: con(ARR, {vx: 1.4, vy: 6.1, gr: .24, d: 102, p: 2, par: 10, chip: 12, invul: 12, der: [1.8, 6], gir: [38, 16, 76]}), avanza: con(CARRO, {v: 5, d: 82}), onda: {v: 4, r: 10, y: 54, d: 70, sup: 50}},
+  // corazón, rueda lateral y estrella
+  cintia:   {sube: con(ARR, {vx: 1, vy: 6.2, d: 104, der: [1.8, 6], invul: 12, gir: [34, 20, 96]}), avanza: {tipo: 'rueda', v: 3.6, vueltas: 0, d: 62, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.6], esp: 1, chip: 9, golpes: 2, cada: 10, gir: [36, 6, 84]}, onda: {v: 3.5, r: 13, y: 58, d: 72, sup: 58}},
+  // globo de agua, croqueta y helicóptero
+  sara:     {sube: con(ARR, {vx: 1.5, vy: 6, gr: .24, d: 100, par: 10, der: [1.8, 6], chip: 12, invul: 12, gir: [38, 20, 70]}), avanza: {tipo: 'rueda', v: 4.2, vueltas: 1, bajo: 40, d: 60, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.4], esp: 1, chip: 9, golpes: 2, cada: 12, gir: [22, 2, 40]}, onda: {v: 3.8, r: 11, y: 58, d: 70, cae: 1, sup: 52}}
 };
 function golpeDe(f, a) { return ESP[f.quien][a] || MOV[a]; }
 function Luchador(i, quien) { this.i = i; this.quien = quien; this.gana = 0; this.sup = 0; this.nuevo(); }
@@ -127,7 +137,7 @@ Combate.prototype.ordena = function (f, r, b, nue) { // decide qué golpe sale; 
   if (nue & (ES | SU)) return this.especial(f, n <= 3 ? 'sube' : n % 3 === 0 || n % 3 === 1 ? 'avanza' : 'lanza');
   if (can) return false;
   if (n <= 3) { this.empieza(f, nue & PF ? 'apf' : nue & PG ? 'apF' : nue & KF ? 'akf' : 'akF'); return true; }
-  if ((nue & PG) && n !== 5 && Math.abs(f.x - r.x) < 40 && r.y === 0 && (r.est === 'libre' || r.est === 'ataca')) { this.empieza(f, 'agarra'); return true; }
+  if ((nue & PG) && n !== 5 && !FICHA[r.quien].nina && Math.abs(f.x - r.x) < 40 && r.y === 0 && (r.est === 'libre' || r.est === 'ataca')) { this.empieza(f, 'agarra'); return true; }
   this.empieza(f, nue & PF ? 'pf' : nue & PG ? 'pF' : nue & KF ? 'kf' : 'kF'); return true;
 };
 Combate.prototype.golpea = function (a, v, g, o) { // a pega a v con g; o = {x, y, bala}
@@ -256,7 +266,7 @@ Combate.prototype.paso = function (b0, b1) {
   });
   // ondas y ventoleras
   this.balas = this.balas.filter(function (b) {
-    b.t++; if (b.esp > 0) { b.esp--; b.x += b.dir * .5; } else b.x += b.dir * b.v; if (b.cae) { b.vy -= .07; b.y += b.vy; if (b.y < 8) { s.di('plof', {x: b.x, y: 6}); return false; } }
+    b.t++; if (b.esp > 0) { b.esp--; b.x += b.dir * .5; } else b.x += b.dir * b.v; if (b.cae) { b.vy -= .07; b.y += b.vy; if (b.y < 8) { s.di('plof', {x: b.x, y: 6, q: b.quien}); return false; } }
     var v = f[1 - b.i], h = v.caja(), z = {x0: b.x - b.r, x1: b.x + b.r, y0: b.y - b.r * 1, y1: b.y + b.r};
     if (v.est === 'ataca' && (ESP[v.quien][v.an] || {}).tipo === 'remolino' && !b.s && choca(z, v.pega())) { s.di('chocan', {x: b.x, y: b.y}); return false; }
     if (s.fase === 'pelea' && b.esp <= 0 && choca(z, h)) { b.g--; b.esp = 7; var ult = b.g <= 0; s.golpea(f[b.i], v, {d: b.d, t: 24, b: 16, p: b.s ? 2 : 4.4, alt: 'm', par: b.s ? 5 : 9, fuerte: 1, esp: 1, chip: b.s ? 9 : 12, der: b.s && ult ? [3.2, 5] : null}, {x: v.x - b.dir * 10, y: b.y, dir: b.dir}); if (ult) return false; }
