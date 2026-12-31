@@ -1,7 +1,7 @@
 /* Música y efectos hechos al vuelo con Web Audio; todo original. */
 var SON = (function () {
 'use strict';
-var ac = null, gm, gf, ruido, puesta = null, sig = 0, paso = 0, reloj = 0, vol = {m: 1, f: 1};
+var ac = null, gm, gf, ruido, puesta = null, sig = 0, paso = 0, reloj = 0, vol = {m: 1, f: 1}, dorm = false;
 var N = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
 function nota(s) { var a = s.charAt(1), k = N[s.charAt(0)] + (a === '#' ? 1 : a === 'b' ? -1 : 0) + 12 * (+s.charAt(s.length - 1) + 1); return 440 * Math.pow(2, (k - 69) / 12); }
 function mel(l) { var r = {}, t = 0; l.join(' ').split(/\s+/).forEach(function (w) { var p = w.split(':'); if (p[0] !== '-') r[t] = [nota(p[0]), +p[1]]; t += +p[1]; }); r.n = t; return r; }
@@ -21,7 +21,7 @@ Object.keys(MUS).forEach(function (k) { var m = MUS[k]; m.m = mel(m.m); m.ac = m
 function abre() {
   if (ac) { if (ac.state !== 'running') ac.resume(); return; }
   var C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C();
-  var c = ac.createDynamicsCompressor(); c.connect(ac.destination); gm = ac.createGain(); gf = ac.createGain(); gm.connect(c); gf.connect(c); gm.gain.value = .2 * vol.m; gf.gain.value = .55 * vol.f;
+  var c = ac.createDynamicsCompressor(); c.connect(ac.destination); gm = ac.createGain(); gf = ac.createGain(); gm.connect(c); gf.connect(c); gm.gain.value = .2 * vol.m; gf.gain.value = .8 * vol.f;
   ruido = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); var d = ruido.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   if (puesta) { var p = puesta; puesta = null; musica(p); } ac.resume();
 }
@@ -59,5 +59,5 @@ var FX = {
   super: function (t) { tono(80, .8, 'sawtooth', .35, t, 700); tono(120, .8, 'square', .14, t, 1050); rui(.8, .35, t, 300, 1, 'bandpass', 4000); }, chocan: function (t) { rui(.35, .9, t, 2400, .5, 'bandpass', 200); tono(500, .3, 'square', .22, t, 60); },
   ko: function (t) { tono(120, 1.1, 'sine', 1, t, 28); rui(.9, .9, t, 1500, .4, 'lowpass', 90); tono(620, .7, 'sawtooth', .2, t, 70); }, campana: function (t) { [0, .24].forEach(function (d) { tono(1180, .7, 'sine', .4, t + d); tono(1770, .5, 'sine', .22, t + d); tono(2950, .3, 'sine', .12, t + d); }); }, come: function (t) { [523, 659, 784].forEach(function (f, i) { tono(f, .12, 'square', .16, t + i * .06); }); }, punto: function (t) { tono(1320, .08, 'square', .14, t); tono(1760, .2, 'square', .14, t + .07); }, vida: function (t) { [659, 784, 1319, 1047, 1175, 1568].forEach(function (f, i) { tono(f, .13, 'square', .17, t + i * .09); }); }, coge: function (t) { tono(520, .07, 'square', .16, t, 900); }, rompe: function (t) { rui(.22, .8, t, 2600, .7, 'bandpass', 600); rui(.12, .5, t + .05, 4200, 1); }, explota: function (t) { rui(.55, 1, t, 900, .5, 'lowpass', 80); tono(110, .45, 'sine', 1, t, 28); }, aviso: function (t) { tono(880, .09, 'square', .18, t); tono(660, .12, 'square', .18, t + .1); }, risa: function (t) { [0, .13, .26, .39, .55].forEach(function (d, i) { tono(330 - i * 26, .1, 'sawtooth', .3, t + d, 210 - i * 14); }); }, vamos: function (t) { [0, .22].forEach(function (d) { tono(988, .1, 'square', .2, t + d); tono(1319, .1, 'square', .16, t + d + .08); }); }, tren: function (t) { [0, .3].forEach(function (d) { tono(740, .24, 'square', .16, t + d); tono(932, .24, 'square', .12, t + d); }); }, ay: function (t) { tono(520, .3, 'sawtooth', .2, t, 130); }, cristal: function (t) { [2400, 3100, 3900].forEach(function (f, i) { tono(f, .16, 'triangle', .18, t + i * .03, f * .7); }); }, bocadillo: function (t) { tono(440, .03, 'square', .07, t); }, sorpresa: function (t) { tono(300, .28, 'square', .2, t, 1100); }, pasos: function (t) { tono(180, .05, 'triangle', .25, t, 120); }, rayo: function (t) { rui(.12, .1, t, 5000, 3); }
 };
-return {abre: abre, musica: musica, fx: function (n) { if (ac && ac.state === 'running' && vol.f) FX[n](ac.currentTime + .001); }, vol: function (m, f) { vol.m = m; vol.f = f; if (ac) { gm.gain.value = .2 * m; gf.gain.value = .55 * f; } }, duerme: function (s) { if (ac) s ? ac.suspend() : ac.resume(); }};
+return {abre: abre, musica: musica, fx: function (n) { if (ac && ac.state !== 'running' && vol.f && !dorm) ac.resume(); if (ac && ac.state === 'running' && vol.f) FX[n](ac.currentTime + .001); }, vol: function (m, f) { vol.m = m; vol.f = f; if (ac) { gm.gain.value = .2 * m; gf.gain.value = .8 * f; } }, duerme: function (s) { dorm = s; if (ac) s ? ac.suspend() : ac.resume(); }};
 })();
