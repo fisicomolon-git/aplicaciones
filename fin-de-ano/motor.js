@@ -33,6 +33,8 @@ var FICHA = {
   cristina: {alto: 98, ag: 72, ala: 14, paso: 1.9, def: 1.012, at: 0.985, largo: 2, zan: .4},
   juanan:   {alto: 102, ag: 74, ala: 15, paso: 1.75, def: 0.936, at: 1.065, largo: 0, zan: 0},
   diana:    {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.014, at: 0.996, largo: 13, zan: 2.2, nina: 1},
+  celia:    {alto: 77, ag: 59, ala: 12, paso: 2.2, def: 1.02, at: 0.98, largo: 13, zan: 2.2, nina: 1},
+  alba:     {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.05, at: 0.95, largo: 13, zan: 2.2, nina: 1},
   cintia:   {alto: 86, ag: 66, ala: 13, paso: 2, def: 1.041, at: 0.950, largo: 9, zan: 1.5, nina: 1},
   sara:     {alto: 75, ag: 58, ala: 12, paso: 2.2, def: 1.057, at: 0.954, largo: 13, zan: 2.2, nina: 1}
 };
@@ -58,6 +60,10 @@ var ESP = {
   juanan:   {sube: con(ARR, {vx: .8, vy: 6.8, d: 116}), avanza: con(CARRO, {v: 5.4, d: 86}), onda: {v: 3.6, r: 12, y: 68, d: 74}},
   // pintalabios, brochazo y purpurina
   diana:    {sube: con(ARR, {vx: 1.4, vy: 6.1, gr: .24, d: 102, p: 2, par: 10, chip: 12, invul: 12, der: [1.8, 6], gir: [38, 16, 76]}), avanza: con(CARRO, {v: 5, d: 82}), onda: {v: 4, r: 10, y: 54, d: 70, sup: 50}},
+  // bastón de caramelo, reno de palo y guirnalda de luces
+  celia:    {sube: con(ARR, {vx: 1.4, vy: 6.1, gr: .24, d: 102, par: 10, chip: 12, invul: 12, der: [1.8, 6], gir: [38, 16, 76]}), avanza: con(CARRO, {v: 5.3, d: 82}), onda: {v: 4.1, r: 11, y: 54, d: 70, sup: 50}},
+  // peluche, bufandazo y zarpazo
+  alba:     {sube: con(ARR, {vx: 1.4, vy: 6.1, gr: .24, d: 102, par: 10, chip: 12, invul: 12, der: [1.8, 6], gir: [36, 20, 82]}), avanza: con(GIRA, {gir: [46, 28, 60], d: 64}), onda: {v: 3.6, r: 11, y: 54, d: 70, sup: 50}},
   // corazón, rueda lateral y estrella
   cintia:   {sube: con(ARR, {vx: 1, vy: 6.2, d: 104, der: [1.8, 6], invul: 12, gir: [34, 20, 96]}), avanza: {tipo: 'rueda', v: 3.6, vueltas: 0, d: 62, t: 22, b: 15, p: 3, alt: 'm', par: 8, fuerte: 1, der: [2, 3.6], esp: 1, chip: 9, golpes: 2, cada: 10, gir: [36, 6, 84]}, onda: {v: 3.5, r: 13, y: 58, d: 72, sup: 58}},
   // globo de agua, croqueta y helicóptero
