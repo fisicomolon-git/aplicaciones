@@ -21,9 +21,7 @@ var MENU = {ArrowUp: 'ar', KeyW: 'ar', ArrowDown: 'ab', KeyS: 'ab', ArrowLeft: '
 addEventListener('keydown', function (e) { if (e.ctrlKey || e.metaKey || e.altKey) return; SON.abre(); document.body.classList.remove('tactil'); if (/^(Arrow|Space|Numpad|Digit|Key|Enter|Escape|Backspace)/.test(e.code)) e.preventDefault(); if (e.repeat) return; tec[e.code] = 1; if (pan === 'codigo' && /^(Digit|Numpad)\d$/.test(e.code)) return pone(e.code.slice(-1)); if (pan === 'codigo' && e.code === 'Backspace') return pone('<'); var j = /^Arrow|Numpad/.test(e.code) ? 1 : 0; if (MENU[e.code]) puls.push([MENU[e.code], j]); });
 addEventListener('keyup', function (e) { delete tec[e.code]; });
 addEventListener('blur', function () { tec = {}; dedos = {}; tac = 0; pinta_mandos(); if (pan === 'pelea' && modo !== 5 && C && C.fase !== 'acabado') pausado = true; });
-document.addEventListener('visibilitychange', function () { SON.duerme(document.hidden); if (document.hidden) oculto = Date.now(); else if (red) red.vuelve(Date.now() - oculto); }); var oculto = 0;
-function guarda(o) { try { if (o) sessionStorage.setItem(PRES, JSON.stringify(o)); else sessionStorage.removeItem(PRES); } catch (e) {} }
-var PRES = 'sala-abierta' + location.pathname, mia = null; try { mia = JSON.parse(sessionStorage.getItem(PRES)); if (mia && Date.now() - mia.t > 18e5) mia = null; } catch (e) {} // si el móvil descarga la página mientras se manda el código, la sala se vuelve a abrir igual
+document.addEventListener('visibilitychange', function () { SON.duerme(document.hidden); if (!document.hidden && red) red.despierta(); });
 addEventListener('hashchange', function () { if (/sala=\d{5}/.test(location.hash)) location.reload(); });
 var gpa = [{}, {}];
 function mandoPad(i) {
@@ -266,19 +264,19 @@ var P = {
 };
 /* ── dos jugadores online ── */
 function entra() { if (sala) { var c = sala; sala = ''; une(c); } else ve('intro'); }
-function deja() { guarda(null); if (red) { red.cierra(); red = null; } sinc = null; if (/sala=/.test(location.hash)) history.replaceState(null, '', location.pathname); }
+function deja() { if (red) { red.cierra(); red = null; } sinc = null; if (/sala=/.test(location.hash)) history.replaceState(null, '', location.pathname); }
 function corta(t) { if (!red) return; deja(); aviso = t; ve('corte'); SON.fx('atras'); di(t); }
 function conecta() { deja(); modo = 5; tor = null; aviso = ''; on = {ep: 0}; var r = red = new RED.Red(function (q, m) { if (red === r) llega(q, m); }); return r; }
-function creaSala(o) { var m = o && o.c ? o : {}; conecta().crea(m.c, m.k); ve('sala'); }
+function creaSala() { conecta().crea(); ve('sala'); }
 function une(c) { dig = c; conecta().une(c); ve('uniendo'); }
 function llega(q, m) {
-  if (q === 'lista') { aviso = ''; if (!red.yo) guarda({c: red.cod, k: red.token, t: Date.now()}); if (pan === 'sala') di('Código de partida ' + red.cod.split('').join(' ')); }
+  if (q === 'lista') { aviso = ''; if (pan === 'sala') di('Código de partida ' + red.cod.split('').join(' ')); }
   else if (q === 'nadie') aviso = 'nadie';
   else if (q === 'mal') corta(m);
   else if (q === 'corte') corta('SE HA CORTADO LA CONEXIÓN CON TU RIVAL.');
-  else if (q === 'abierta') { guarda(null); SON.fx('ok'); eligeOn(1); di('Rival conectado'); }
+  else if (q === 'abierta') { SON.fx('ok'); eligeOn(1); di('Rival conectado'); }
   else if (q === 'dato') {
-    if (m.t === 'hola') { if (m.v !== 7) corta('TENÉIS VERSIONES DISTINTAS. RECARGAD LA PÁGINA LOS DOS.'); }
+    if (m.t === 'hola') { if (m.v !== 6) corta('TENÉIS VERSIONES DISTINTAS. RECARGAD LA PÁGINA LOS DOS.'); }
     else if (m.t === 'llena') corta('EN ESA PARTIDA YA HAY DOS JUGADORES.');
     else if (m.t === 'adios') corta('TU RIVAL HA SALIDO DE LA PARTIDA.');
     else if (m.t === 's') { if (m.ep > on.ep) eligeOn(m.ep); if (m.ep === on.ep && m.n > on.sn) { on.sn = m.n; if (m.ok && !on.ok[1]) SON.fx('ok'); on.e[1] = m.e; on.ok[1] = m.ok; } }
@@ -292,7 +290,7 @@ function cuenta() { red.envia({t: 's', ep: on.ep, n: ++on.n, e: on.e[0], ok: on.
 function mueveOn(k) { if (on.ok[0]) return; on.e[0] = (k + NQ) % NQ; SON.fx('mueve'); cuenta(); }
 function okOn() { SON.fx('ok'); if (!on.ok[0]) { on.ok[0] = 1; esc = CASA[QUI[on.e[0]]]; return cuenta(); } if (on.ok[1] && !red.yo) { eli = [on.e[0], on.e[1]]; red.envia({t: 'va', ep: on.ep, eli: eli, esc: esc}); ve('vs'); } }
 function otra() { on.ep++; empieza(); }
-function empiezaOn() { on.rev = [0, 0]; on.quieto = 0; sinc = new RED.Sinc(C, red.yo, red.lejos); }
+function empiezaOn() { on.rev = [0, 0]; on.quieto = 0; sinc = new RED.Sinc(C, red.yo); }
 function mandaOn() { var m = sinc.manda(); m.ep = on.ep; red.envia(m); }
 function vivoOn(b) {
   var ev = sinc.paso(menuOn ? 0 : b); mandaOn(); sucesos(ev); if (!red) return;
@@ -443,10 +441,10 @@ function pelea() { if (!pausado && !menuOn) { var p = puls.some(function (q) { r
 function paso() { T++; tp++; if (pan === 'pelea' && !pausado) vivo(); else { mandoPad(0); mandoPad(1); if (modo === 5 && pan === 'final' && red && sinc && T % 4 === 0) mandaOn(); } if (fund > 0) fund--; }
 function pinta() { zonas = []; g.globalAlpha = 1; P[pan](); if (fund > 0) { g.globalAlpha = fund / 12; R('#140c26', 0, 0, W, H); g.globalAlpha = 1; } vis.imageSmoothingEnabled = false; vis.drawImage(base, 0, 0, lz.width, lz.height); }
 var ant = 0, acu = 0; function bucle(t) { requestAnimationFrame(bucle); vigila(t - ant); acu += Math.min(120, t - ant); ant = t; var n = 0; while (acu >= 16.6 && n < 7) { acu -= 16.667; paso(); n++; } if (acu < 0 || n === 7) acu = 0; if (n) pinta(); }
-LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) listo(); }; i.src = 'img/' + n + '.png?v=3'; });
+LISTA.forEach(function (n) { var i = new Image(); i.onload = function () { IMG[n] = i; if (LISTA.every(function (k) { return IMG[k]; })) listo(); }; i.src = 'img/' + n + '.png?v=2'; });
 function listo() {
   QUI.concat(QUI.map(function (q) { return q + '2'; })).forEach(function (n) { var a = document.createElement('canvas'); a.width = IMG[n].width; a.height = IMG[n].height; var x = a.getContext('2d'); x.drawImage(IMG[n], 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, a.width, a.height); blanco[n] = a; });
-  ESC.forEach(function (e, i) { escenario(e.id, 128, 40); var a = document.createElement('canvas'); a.width = 142; a.height = 80; var x = a.getContext('2d'); x.drawImage(base, 0, 0, 142, 80); esq[i] = a; }); if (mia && !sala) creaSala(mia); else ve('entrada');
+  ESC.forEach(function (e, i) { escenario(e.id, 128, 40); var a = document.createElement('canvas'); a.width = 142; a.height = 80; var x = a.getContext('2d'); x.drawImage(base, 0, 0, 142, 80); esq[i] = a; }); ve('entrada');
 }
 if (/prueba/.test(location.hash)) window.JUEGO = {estado: function () { return {pan: pan, cur: cur, modo: modo, C: C, esc: esc, pausado: pausado, tac: tac, tp: tp, tor: tor, eli: eli, ok: ok, red: red, on: on, sinc: sinc}; }, pasos: function (n) { while (n--) paso(); pinta(); }, ve: ve, pon: function (m, a, b, e) { ve('elegir'); modo = m; eli = [a, b]; esc = e; empieza(); }};
 requestAnimationFrame(bucle);
